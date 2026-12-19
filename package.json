@@ -10,7 +10,8 @@
     "test": "vitest run",
     "seed": "tsx --env-file=.env scripts/seed-demo.ts",
     "spike": "tsx --env-file=.env scripts/spike.ts",
-    "pay-test": "tsx --env-file=.env scripts/pay-test.ts"
+    "pay-test": "tsx --env-file=.env scripts/pay-test.ts",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@noble/ed25519": "^3.3.0",
