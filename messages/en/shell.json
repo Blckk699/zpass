@@ -1,45 +1,90 @@
 {
   "navLabel": "Main",
   "myPasses": "My passes",
-  "organizers": "Organizers",
+  "passesShort": "Passes",
+  "organizers": "For organizers",
   "language": "Language",
-  "footerNote": "Testnet only · no accounts, no emails",
-  "kicker": "Private payments, anonymous access",
-  "heroTitle": "Pay in shielded ZEC. Get a pass nobody can trace to you.",
-  "heroBody": "ZPass sells tickets, courses and fundraiser donations without accounts or emails. Your pass lives in your browser and proves access with a signature.",
-  "tryDemo": "Try a demo",
-  "forOrganizers": "For organizers",
+  "footerNote": "Testnet only",
+  "heroTitle": "A ticket with no name on it",
+  "heroBody": "Pay in shielded ZEC and get an anonymous pass: a key in your browser. No email, no account.",
+  "tryDemo": "Open the demo",
+  "sell": "Sell with ZPass",
+  "sample": {
+    "type": "Event",
+    "title": "Zcash Meetup Almaty",
+    "meta": "20 Dec, 19:00 · SmArt.Point",
+    "yours": "Your pass",
+    "paid": "Paid"
+  },
   "howTitle": "How it works",
   "steps": {
     "pay": {
       "title": "Pay in shielded ZEC",
-      "body": "Scan a QR code. The payment is private and goes straight to the organizer."
+      "body": "Scan the QR with a Zcash wallet. The money goes straight to the organizer."
     },
     "pass": {
-      "title": "Get an anonymous pass",
-      "body": "A key pair is made in your browser. Only you hold it, no sign-up."
+      "title": "Get a pass",
+      "body": "A key is created in your browser. Only you have it. No sign-up."
     },
     "prove": {
-      "title": "Prove access with a signature",
-      "body": "At the door or before a lesson, sign a challenge. No name, no email."
+      "title": "Prove it with a signature",
+      "body": "At the door or before a lesson the browser signs a one-time challenge."
     }
   },
-  "demosTitle": "Three things you can sell",
+  "sellTitle": "What you can sell",
   "demos": {
     "meetup": {
-      "type": "Tickets",
-      "title": "Meetup tickets",
-      "body": "Limited seats, single-use check-in at the entrance."
+      "title": "Event tickets",
+      "body": "Limited seats, one entry per pass."
     },
     "course": {
-      "type": "Courses",
-      "title": "Paid course",
-      "body": "Unlock lessons and files with your pass."
+      "title": "Courses",
+      "body": "A page, a file or a private link opens with the pass."
     },
     "fundraiser": {
-      "type": "Fundraisers",
-      "title": "Fundraiser",
-      "body": "Donate any amount, see how funds are spent."
+      "title": "Fundraisers",
+      "body": "Any amount. Donors find their own payment; spending is public."
+    }
+  },
+  "demoLink": "Demo",
+  "whoTitle": "Who sees what",
+  "limitsTitle": "Limits",
+  "limitsBody": "Testnet only. The backup link works like a paper ticket: whoever holds it gets in. The service stores the organizer’s viewing key; self-hosting removes that trust.",
+  "who": {
+    "role": "Who",
+    "sees": "Sees",
+    "notSees": "Does not see",
+    "rows": {
+      "buyer": {
+        "role": "Buyer",
+        "sees": "Their own pass, key and payment",
+        "notSees": "Other buyers"
+      },
+      "organizer": {
+        "role": "Organizer",
+        "sees": "Amounts received and pass numbers",
+        "notSees": "Who paid: no name, email or sender address"
+      },
+      "service": {
+        "role": "ZPass service",
+        "sees": "The organizer’s incoming and outgoing payments, through a viewing key",
+        "notSees": "Who the buyer is; the pass private key"
+      },
+      "checker": {
+        "role": "Door checker",
+        "sees": "That pass no. … is valid",
+        "notSees": "Anything about the person"
+      },
+      "public": {
+        "role": "Public",
+        "sees": "A fundraiser’s feed: amount, day, pass number; described spends",
+        "notSees": "Donors and spend recipients"
+      },
+      "chain": {
+        "role": "Blockchain",
+        "sees": "That a shielded transaction happened",
+        "notSees": "Sender, receiver, amount, memo"
+      }
     }
   }
 }

@@ -1,21 +1,15 @@
+// README "Header" → Footer: one line of t-body-sm muted: Testnet only · For organizers · Who sees what · GitHub.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 export async function Footer() {
   const t = await getTranslations("shell");
   return (
-    <footer className="border-t border-border mt-16">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-muted">
-        <span>{t("footerNote")}</span>
-        <span className="flex items-center gap-4">
-          <Link href="/dashboard" className="underline underline-offset-4 hover:text-foreground sm:hidden">
-            {t("organizers")}
-          </Link>
-          <a href="https://github.com/Blckk699/zpass" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
-          GitHub
-          </a>
-        </span>
-      </div>
+    <footer className="zp-container mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-12 pb-8 t-body-sm text-text-muted lg:pb-12">
+      <span>{t("footerNote")}</span>
+      <Link href="/dashboard" className="hover:text-text">{t("organizers")}</Link>
+      <Link href="/#who" className="hover:text-text">{t("whoTitle")}</Link>
+      <a href="https://github.com/Blckk699/zpass" target="_blank" rel="noreferrer" className="hover:text-text">GitHub</a>
     </footer>
   );
 }
