@@ -1,9 +1,11 @@
 "use client";
-// "I already have a pass → Open course": creates an access challenge and sends the browser to /c/<id>,
-// which signs it with the pass from IndexedDB; on success /c sets the access cookie and redirects to /course/<offerId>.
+// "Open the course": creates an access challenge and sends the browser to /c/<id>, which signs it with the pass
+// from IndexedDB; on success /c sets the access cookie and redirects to /course/<offerId>.
+// `primary` = the screen's one ink button (locked /course page); otherwise a text button (offer page, under Buy).
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
 
 export function OpenCourseButton({ offerId, primary = false, short = false }: { offerId: string; primary?: boolean; short?: boolean }) {
   const t = useTranslations("course");
@@ -11,11 +13,13 @@ export function OpenCourseButton({ offerId, primary = false, short = false }: { 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   return (
-    <div>
-      <button
-        type="button"
-        className={`${primary ? "btn-primary" : "btn-secondary"} w-full sm:w-auto`}
-        disabled={busy}
+    <div className="flex flex-col gap-2">
+      <Button
+        variant={primary ? "primary" : "text"}
+        size={primary ? "lg" : "md"}
+        block={primary}
+        className={primary ? undefined : "self-start"}
+        loading={busy}
         onClick={async () => {
           setBusy(true);
           setErr(null);
@@ -34,9 +38,9 @@ export function OpenCourseButton({ offerId, primary = false, short = false }: { 
           }
         }}
       >
-        {busy ? t("opening") : t(short ? "goToCourse" : "openCourse")}
-      </button>
-      {err && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">{t(err)}</p>}
+        {t(short ? "goToCourse" : "openCourse")}
+      </Button>
+      {err && <p role="alert" className="text-body-sm text-danger">{t(err)}</p>}
     </div>
   );
 }

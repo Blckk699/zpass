@@ -1,7 +1,9 @@
 // /dashboard/new/course: create a course offer (page, file or link) for the logged-in organizer.
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getOrganizer } from "@/lib/session";
+import { getKztPerZec } from "@/lib/rates";
+import { ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { MAX_FILE_BYTES } from "@/app/course/_lib/content";
 import { NewCourseForm } from "./NewCourseForm";
 
@@ -10,19 +12,29 @@ export default async function NewCoursePage() {
   const org = await getOrganizer();
   if (!org) {
     return (
-      <main className="max-w-xl">
-        <h1 className="text-3xl font-semibold tracking-tight">{t("new.title")}</h1>
-        <p className="mt-3 text-muted">{t("new.loggedOut")}</p>
-        <Link href="/dashboard" className="btn-secondary mt-4">{t("new.toDashboard")}</Link>
+      <main>
+        <EmptyState
+          title={t("new.title")}
+          body={t("new.loggedOut")}
+          actions={<ButtonLink href="/dashboard" variant="primary" size="lg">{t("new.toDashboard")}</ButtonLink>}
+        />
       </main>
     );
   }
+  const rate = await getKztPerZec().catch(() => null);
   return (
-    <main className="max-w-2xl">
-      <Link href="/dashboard" className="text-sm text-accent-strong underline underline-offset-4">← {t("new.toDashboard")}</Link>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">{t("new.title")}</h1>
-      <p className="mt-1 text-muted">{t("new.subtitle")}</p>
-      <NewCourseForm maxFileMb={MAX_FILE_BYTES / 1024 / 1024} />
+    <main>
+      <NewCourseForm
+        maxFileMb={MAX_FILE_BYTES / 1024 / 1024}
+        kztPerZec={rate}
+        header={
+          <header className="flex flex-col gap-3">
+            <ButtonLink href="/dashboard" variant="text" className="self-start text-text-muted">{t("new.toDashboard")}</ButtonLink>
+            <h1 className="text-display-md">{t("new.title")}</h1>
+            <p className="text-body-lg text-text-muted">{t("new.subtitle")}</p>
+          </header>
+        }
+      />
     </main>
   );
 }

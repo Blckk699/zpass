@@ -5,11 +5,11 @@
   "approxKzt": "≈ {amount}",
   "empty": "No spending published yet.",
   "listTitle": "Spending",
-  "noDescription": "no description",
+  "noDescription": "No description",
   "pending": "unconfirmed",
   "txid": "Transaction",
   "unattached": "{count, plural, one {# more outgoing payment ({amount} ZEC) from the organizer's wallet is} other {# more outgoing payments ({amount} ZEC) from the organizer's wallet are}} not attached to any fundraiser.",
-  "viewingKeyNote": "Spends are read from the organizer's wallet with a viewing key, so they cannot be hidden from this list. An organizer could still pay from a second wallet that ZPass does not see.",
+  "viewingKeyNote": "Recipient addresses are not shown. The report covers the registered wallet only.",
   "testnetNote": "Testnet: TAZ valued at the ZEC rate for illustration.",
   "dashTitle": "Spending report",
   "dashIntro": "Outgoing payments from your wallet appear here automatically. Attach each one to a fundraiser and describe it: donors see the amount, day, short transaction id and your description, never the recipient's address.",
@@ -31,5 +31,8 @@
     "unauthorized": "Your session expired. Open your login link again.",
     "generic": "Could not save. Please try again."
   },
-  "noFundraisers": "You have no fundraisers yet. Create one to attach spends to it."
+  "noFundraisers": "You have no fundraisers yet. Create one to attach spends to it.",
+  "spentShare": "Spent {percent}% of raised",
+  "overspent": "Spent more than this fundraiser raised.",
+  "totalsNote": "Totals come from the organizer’s registered wallet."
 }

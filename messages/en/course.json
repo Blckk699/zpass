@@ -1,58 +1,70 @@
 {
   "label": "Course",
-  "openCourse": "I already have a pass → Open course",
+  "openCourse": "Open the course",
   "opening": "Opening…",
-  "goToCourse": "Open course",
+  "goToCourse": "Open the course",
   "starting": "Starting…",
   "purchaseError": "Could not start the payment. Please try again.",
   "openError": "Could not open the course. Please try again.",
   "rateLimited": "Too many attempts. Wait a minute and try again.",
   "slot": {
-    "buy": "Buy course",
-    "buyFor": "Buy course · {price}",
-    "havePass": "Bought it already? Your pass in this browser opens the course.",
+    "buy": "Buy the course",
+    "havePass": "Bought it already? The pass in this browser opens the course.",
     "haveAccess": "Your pass is confirmed in this browser."
   },
   "locked": {
-    "title": "This course needs a pass",
-    "body": "Open it with the pass you bought: this browser signs a one-time code with your key, and ZPass opens the course for 24 hours. No account and no email involved.",
-    "toOffer": "Course page and purchase"
+    "body": "The course opens with your pass. The browser signs a one-time challenge; it takes a second.",
+    "toOffer": "Buy the course",
+    "status": "Locked",
+    "noPass": "No pass in this browser?"
   },
   "file": {
-    "intro": "Course file:",
-    "download": "Download"
+    "download": "Download the file",
+    "note": "The file is served only while your access is open."
   },
   "link": {
-    "intro": "The course is available at this link:",
-    "open": "Open the course"
+    "open": "Open the link",
+    "title": "Private link",
+    "note": "Please keep the link to yourself: it is what you paid for."
   },
   "empty": "The organizer has not added content to this course yet.",
-  "sessionNote": "Access in this browser lasts 24 hours. After that, open the course again with your pass.",
+  "sessionNote": "Access stays open for 24 hours on this device. Then sign again: one tap.",
   "new": {
     "title": "New course",
-    "subtitle": "Sell access to a page, a file or a hidden link. Buyers pay in shielded ZEC and open it with their pass.",
+    "subtitle": "Content the buyer can open as often as they like.",
     "loggedOut": "Sign in to the dashboard first to create a course.",
     "toDashboard": "Dashboard",
     "fields": {
       "title": "Title",
-      "description": "Description (public)",
-      "price": "Price",
-      "kind": "Content",
+      "description": "Description",
+      "price": "Price in tenge",
+      "kind": "What the pass opens",
       "contentMd": "Course text (Markdown)",
       "file": "File",
-      "url": "Link"
+      "url": "Link",
+      "descriptionHint": "Public, on the course page. Plain text; blank lines start paragraphs."
     },
-    "kinds": { "page": "Page", "file": "File", "link": "Link" },
+    "kinds": {
+      "page": "Page",
+      "file": "File",
+      "link": "Private link"
+    },
     "kindHints": {
       "page": "Text with headings, lists and links",
       "file": "PDF, video, archive…",
       "link": "A private URL shown after access"
     },
     "mdHint": "Headings (#), lists (-), **bold**, *italic*, `code` and [links](https://…). HTML is shown as plain text.",
-    "fileHint": "Up to {mb} MB. Buyers download it only with a confirmed pass.",
+    "fileHint": "Up to {mb} MB. Stored on the ZPass server.",
     "urlHint": "Only http:// or https:// links.",
-    "create": "Create course",
-    "creating": "Creating…"
+    "create": "Publish the course",
+    "creating": "Creating…",
+    "priceHint": "Buyers pay in ZEC at a rate held for 20 minutes. It is not a settlement in tenge.",
+    "dropFile": "Drop a file here",
+    "chooseFile": "Choose a file",
+    "preview": "What buyers see",
+    "previewTitle": "Course title",
+    "cancel": "Cancel"
   },
   "errors": {
     "title_required": "Enter a title.",
@@ -68,5 +80,7 @@
     "unauthorized": "Your dashboard session has ended. Sign in again.",
     "forbidden": "Request refused.",
     "internal": "Something went wrong. Please try again."
-  }
+  },
+  "yourPass": "Your pass",
+  "openUntil": "Open until {date}"
 }

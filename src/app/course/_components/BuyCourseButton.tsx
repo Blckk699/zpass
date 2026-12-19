@@ -2,17 +2,20 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { startPurchase } from "@/components/pay/startPurchase";
+import { Button } from "@/components/ui/Button";
 
+/** The course offer's one primary action. The label never repeats the price: the shell shows it. */
 export function BuyCourseButton({ offerId, offerTitle, label }: { offerId: string; offerTitle: string; label: string }) {
   const t = useTranslations("course");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
   return (
-    <div>
-      <button
-        type="button"
-        className="btn-primary w-full sm:w-auto"
-        disabled={busy}
+    <div className="flex flex-col gap-2">
+      <Button
+        variant="primary"
+        size="lg"
+        block
+        loading={busy}
         onClick={async () => {
           setBusy(true);
           setErr(false);
@@ -24,9 +27,9 @@ export function BuyCourseButton({ offerId, offerTitle, label }: { offerId: strin
           }
         }}
       >
-        {busy ? t("starting") : label}
-      </button>
-      {err && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">{t("purchaseError")}</p>}
+        {label}
+      </Button>
+      {err && <p role="alert" className="text-body-sm text-danger">{t("purchaseError")}</p>}
     </div>
   );
 }
