@@ -1,0 +1,33 @@
+{
+  "title": "Pay with Zcash",
+  "scan": "Scan with a Zcash wallet",
+  "openWallet": "Open in wallet app",
+  "copyUri": "Copy payment request",
+  "copyAddress": "Copy address",
+  "copied": "Copied!",
+  "amount": "Amount",
+  "approx": "≈ {kzt} ₸",
+  "rate": "Rate: 1 ZEC ≈ {rate} ₸",
+  "testnetNote": "Testnet: TAZ is valued at the ZEC rate for demo purposes only.",
+  "expiresIn": "Price is held for {time}",
+  "expired": "The quote has expired. You can still pay: a late payment counts if it covers the price at the current rate.",
+  "memoNote": "Keep the memo as is: it links the payment to your pass. Payments without a memo are still matched by address.",
+  "status": {
+    "awaiting": "Waiting for your payment…",
+    "seen": "Payment seen, waiting for a block (about 30 s)",
+    "paid": "Paid! Your pass is ready.",
+    "underpaid": "Underpaid: received {received} ZEC of {quote} ZEC. Send the difference to the same address."
+  },
+  "received": "Received: {received} ZEC",
+  "txid": "Transaction",
+  "block": "Block {height}",
+  "memoMismatch": "The payment memo carries a different key. The pass is still valid because the payment was matched by address.",
+  "openPass": "Open your pass",
+  "savePass": "Save your pass backup link",
+  "passMissing": "The key for this pass is not stored in this browser. If you bought it on another device, open your backup link there.",
+  "wallets": "Tested on testnet with Zingo and Zkool. The wallet must support shielded (Orchard) payments with a memo.",
+  "notFound": "Order not found",
+  "fingerprint": "Pass fingerprint: {fp}",
+  "back": "Back to the offer",
+  "loading": "Loading…"
+}
