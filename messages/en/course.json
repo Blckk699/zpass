@@ -1,0 +1,72 @@
+{
+  "label": "Course",
+  "openCourse": "I already have a pass → Open course",
+  "opening": "Opening…",
+  "goToCourse": "Open course",
+  "starting": "Starting…",
+  "purchaseError": "Could not start the payment. Please try again.",
+  "openError": "Could not open the course. Please try again.",
+  "rateLimited": "Too many attempts. Wait a minute and try again.",
+  "slot": {
+    "buy": "Buy course",
+    "buyFor": "Buy course · {price}",
+    "havePass": "Bought it already? Your pass in this browser opens the course.",
+    "haveAccess": "Your pass is confirmed in this browser."
+  },
+  "locked": {
+    "title": "This course needs a pass",
+    "body": "Open it with the pass you bought: this browser signs a one-time code with your key, and ZPass opens the course for 24 hours. No account and no email involved.",
+    "toOffer": "Course page and purchase"
+  },
+  "file": {
+    "intro": "Course file:",
+    "download": "Download"
+  },
+  "link": {
+    "intro": "The course is available at this link:",
+    "open": "Open the course"
+  },
+  "empty": "The organizer has not added content to this course yet.",
+  "sessionNote": "Access in this browser lasts 24 hours. After that, open the course again with your pass.",
+  "new": {
+    "title": "New course",
+    "subtitle": "Sell access to a page, a file or a hidden link. Buyers pay in shielded ZEC and open it with their pass.",
+    "loggedOut": "Sign in to the dashboard first to create a course.",
+    "toDashboard": "Dashboard",
+    "fields": {
+      "title": "Title",
+      "description": "Description (public)",
+      "price": "Price",
+      "kind": "Content",
+      "contentMd": "Course text (Markdown)",
+      "file": "File",
+      "url": "Link"
+    },
+    "kinds": { "page": "Page", "file": "File", "link": "Link" },
+    "kindHints": {
+      "page": "Text with headings, lists and links",
+      "file": "PDF, video, archive…",
+      "link": "A private URL shown after access"
+    },
+    "mdHint": "Headings (#), lists (-), **bold**, *italic*, `code` and [links](https://…). HTML is shown as plain text.",
+    "fileHint": "Up to {mb} MB. Buyers download it only with a confirmed pass.",
+    "urlHint": "Only http:// or https:// links.",
+    "create": "Create course",
+    "creating": "Creating…"
+  },
+  "errors": {
+    "title_required": "Enter a title.",
+    "title_too_long": "The title is too long.",
+    "description_too_long": "The description is too long.",
+    "bad_price": "Enter a price in whole tenge (1 to 10 000 000).",
+    "bad_kind": "Choose the content type.",
+    "content_required": "Add the course text.",
+    "content_too_long": "The course text is too long.",
+    "bad_url": "Enter a full http:// or https:// link.",
+    "file_missing": "Choose a file.",
+    "file_too_large": "The file is larger than 50 MB.",
+    "unauthorized": "Your dashboard session has ended. Sign in again.",
+    "forbidden": "Request refused.",
+    "internal": "Something went wrong. Please try again."
+  }
+}
