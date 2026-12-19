@@ -12,7 +12,8 @@
     "spike": "tsx --env-file=.env scripts/spike.ts",
     "pay-test": "tsx --env-file=.env scripts/pay-test.ts",
     "db:generate": "drizzle-kit generate",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "worker": "tsx --env-file=.env scripts/worker.ts"
   },
   "dependencies": {
     "@noble/ed25519": "^3.3.0",
