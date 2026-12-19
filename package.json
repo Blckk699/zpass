@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "tsx --env-file=.env scripts/seed-demo.ts",
+    "spike": "tsx --env-file=.env scripts/spike.ts"
   },
   "dependencies": {
     "@noble/ed25519": "^3.3.0",

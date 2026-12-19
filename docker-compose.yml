@@ -1,0 +1,32 @@
+services:
+  zecd:
+    build: ./infra/zecd
+    environment:
+      ZECD_RPC_USER: ${ZECD_RPC_USER:-zpass}
+      ZECD_RPC_PASSWORD: ${ZECD_RPC_PASSWORD:?set ZECD_RPC_PASSWORD in .env}
+      ZECD_SERVER: ${ZECD_SERVER:-https://testnet.zec.rocks:443}
+    volumes:
+      - zecd-data:/data
+    ports:
+      # RPC on localhost only: the app reaches it from the host in dev, or over the compose network.
+      - "127.0.0.1:18232:18232"
+      - "127.0.0.1:9233:9233"
+    restart: unless-stopped
+
+  # Test-only "buyer" wallet for scripted end-to-end payments (`docker compose --profile test up -d`).
+  zecd-buyer:
+    profiles: ["test"]
+    build: ./infra/zecd
+    environment:
+      ZECD_RPC_USER: ${ZECD_RPC_USER:-zpass}
+      ZECD_RPC_PASSWORD: ${ZECD_RPC_PASSWORD:?set ZECD_RPC_PASSWORD in .env}
+      ZECD_SERVER: ${ZECD_SERVER:-https://testnet.zec.rocks:443}
+    volumes:
+      - zecd-buyer-data:/data
+    ports:
+      - "127.0.0.1:18233:18232"
+    restart: unless-stopped
+
+volumes:
+  zecd-data:
+  zecd-buyer-data:
