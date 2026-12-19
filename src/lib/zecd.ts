@@ -42,6 +42,9 @@ export interface ZTx {
   memoStr?: string;
   memo?: string;
   diversifier_index?: number;
+  blockheight?: number;
+  blocktime?: number; // unix seconds
+  change?: boolean;
 }
 
 export interface ValidateAddress {
