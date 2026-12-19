@@ -10,7 +10,17 @@ import { FundraiserSlot } from "@/components/slots/FundraiserSlot";
 import { SpendingSlot } from "@/components/slots/SpendingSlot";
 import type { OfferPublic } from "@/components/slots/types";
 
-async function loadOffer(slug: string) {
+/** Next passes dynamic params percent-encoded for non-ASCII; decode defensively (old slugs may contain Cyrillic). */
+function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
+async function loadOffer(rawSlug: string) {
+  const slug = decodeSlug(rawSlug);
   const row = getDb()
     .select({
       id: schema.offers.id, slug: schema.offers.slug, type: schema.offers.type, title: schema.offers.title,
