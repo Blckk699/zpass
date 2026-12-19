@@ -185,7 +185,8 @@ export async function syncAll(deps: SyncDeps = {}): Promise<{ results: SyncResul
   const db = deps.db ?? getDb();
   const results: SyncResult[] = [];
   const errors: { organizerId: string; error: string }[] = [];
-  for (const { id } of db.select({ id: organizers.id }).from(organizers).all()) {
+  for (const { id, ufvk } of db.select({ id: organizers.id, ufvk: organizers.ufvk }).from(organizers).all()) {
+    if (!ufvk) continue; // organizer created, wallet not connected yet (#10)
     try {
       results.push(await syncOrganizer(id, { ...deps, db }));
     } catch (e) {

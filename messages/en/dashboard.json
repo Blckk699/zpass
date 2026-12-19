@@ -20,5 +20,6 @@
   "toolsTitle": "Tools",
   "spends": "Spending",
   "wallet": "Wallet",
-  "checkerLink": "Door check link"
+  "checkerLink": "Door check link",
+  "loginCta": "Sign in or create an organizer"
 }

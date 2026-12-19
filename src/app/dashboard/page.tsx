@@ -21,6 +21,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <p className="mt-4 rounded-xl border border-border bg-surface p-4 text-sm text-muted">
           <code className="font-mono text-foreground">/dashboard?k=&lt;token&gt;</code>
         </p>
+        <Link href="/login" className="btn-primary mt-6 inline-flex">{t("loginCta")}</Link>
       </main>
     );
   }
