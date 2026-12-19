@@ -1,0 +1,25 @@
+"use server";
+import { redirect } from "next/navigation";
+import { getOrganizer } from "@/lib/session";
+import { createEvent, parseEventInput, type EventField, type FieldError } from "@/app/check/_lib/events";
+
+export interface NewEventState {
+  errors?: Partial<Record<EventField, FieldError>>;
+  values?: Record<string, string>;
+}
+
+const FIELDS = ["title", "description", "price", "capacity", "startsAt", "startsLocal"] as const;
+
+export async function createEventAction(_prev: NewEventState, formData: FormData): Promise<NewEventState> {
+  const org = await getOrganizer();
+  if (!org) redirect("/dashboard");
+  const raw: Record<string, string> = {};
+  for (const f of FIELDS) {
+    const v = formData.get(f);
+    raw[f] = typeof v === "string" ? v : "";
+  }
+  const parsed = parseEventInput(raw);
+  if (!parsed.ok) return { errors: parsed.errors, values: raw };
+  const ev = createEvent(org.id, parsed.value);
+  redirect(`/dashboard/new/event/${ev.id}`);
+}

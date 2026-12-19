@@ -1,0 +1,92 @@
+{
+  "new": {
+    "title": "New event",
+    "back": "Dashboard",
+    "lead": "Sell tickets for shielded ZEC. Guests get an anonymous pass and show it at the door — no names, no emails.",
+    "optional": "(optional)",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "price": "Ticket price",
+      "capacity": "Seats",
+      "startsAt": "Date and time"
+    },
+    "placeholders": {
+      "title": "Zcash meetup in Almaty",
+      "description": "What, where, who should come"
+    },
+    "payoutNote": "Payments go straight to your shielded wallet. Prices are in tenge; each buyer pays the ZEC equivalent at the current rate.",
+    "submit": "Create event",
+    "creating": "Creating…",
+    "errors": {
+      "required": "Required.",
+      "tooLong": "Too long.",
+      "notInteger": "Enter a whole number.",
+      "tooSmall": "Must be at least 1.",
+      "tooLarge": "Too large.",
+      "invalidDate": "Pick a date and time.",
+      "past": "This date is in the past."
+    }
+  },
+  "links": {
+    "title": "Event links",
+    "created": "Event is live",
+    "offer": "Public event page",
+    "offerHint": "Share this link: guests buy tickets here.",
+    "openOffer": "Open the event page",
+    "checker": "Door check link",
+    "checkerWarning": "Keep this link private. Anyone who has it can admit guests. Send it only to your door staff, and don't post it in public chats.",
+    "checkerHint": "Open it on a phone or tablet at the entrance. Guests scan the code with their phone camera; the screen turns green or red.",
+    "openChecker": "Open door check",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "slot": {
+    "seatsLeft": "{left, plural, one {# seat left} other {# seats left}} of {capacity}",
+    "soldOut": "Sold out",
+    "soldOutHint": "All tickets are sold.",
+    "soldLabel": "Tickets sold",
+    "buy": "Buy ticket",
+    "buyWithPrice": "Buy ticket · {price}"
+  },
+  "checker": {
+    "title": "Door check",
+    "door": "Door check",
+    "loading": "Loading",
+    "admitted": "Admitted",
+    "qrLabel": "Check-in QR code",
+    "scan": "Scan with your phone camera",
+    "scanHint": "Open the link in the browser where you bought the ticket. Your name is never shown.",
+    "rotates": "The code refreshes every 45 seconds",
+    "private": "Staff screen · do not share the link",
+    "offline": "Reconnecting…",
+    "rateLimited": "Too many requests. Pausing for a few seconds…",
+    "ok": "Admitted",
+    "rejected": "Not admitted",
+    "passNo": "Pass № {fp}",
+    "tapNext": "Tap for the next guest",
+    "reason": {
+      "not_paid": "This ticket isn't paid yet",
+      "already_used": "This ticket was already used to enter",
+      "bad_signature": "The pass key doesn't match this ticket",
+      "wrong_event": "This ticket is for a different event",
+      "expired": "The code expired. Scan the new one",
+      "unknown_order": "Unknown ticket",
+      "other": "The pass could not be checked"
+    },
+    "gate": {
+      "noToken": {
+        "title": "Link is incomplete",
+        "body": "The door check link has no access key. Copy the full link from the organizer dashboard, including everything after #."
+      },
+      "forbidden": {
+        "title": "Wrong access key",
+        "body": "This door check link is not valid for this event. Ask the organizer for the current link."
+      },
+      "notFound": {
+        "title": "Event not found",
+        "body": "This link doesn't lead to an event. Check that it was copied in full."
+      }
+    }
+  }
+}
