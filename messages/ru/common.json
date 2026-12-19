@@ -1,6 +1,4 @@
 {
-  "common": {
-    "appName": "ZPass",
-    "tagline": "Pay in shielded ZEC, get an anonymous pass."
-  }
+  "appName": "ZPass",
+  "tagline": "Платите shielded ZEC — получайте анонимный пропуск."
 }
