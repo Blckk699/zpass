@@ -1,22 +1,44 @@
 "use client";
-import { useState } from "react";
+// README "Field", "AmountInput", "Choice" (tabs), "Surface" and artboard Org-New-Course: label + underline fields in
+// columns 1–7, the content type as tabs, the file drop area as a tonal block, one ink "Publish the course";
+// the buyer preview is the one tonal block in columns 9–12 on desktop.
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatKzt } from "@/components/shell/format";
+import { AmountInput } from "@/components/ui/AmountInput";
+import { Button, ButtonLink, buttonClass } from "@/components/ui/Button";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { Kind } from "@/components/ui/Status";
+import { Surface } from "@/components/ui/Surface";
+import { cx } from "@/components/ui/cx";
 
-type Kind = "page" | "file" | "link";
+type ContentKind = "page" | "file" | "link";
+const KINDS: ContentKind[] = ["page", "file", "link"];
 
-const field = "mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-base outline-none focus:outline-2 focus:outline-accent-strong";
+/** Which field an API error belongs to; the rest are shown under the form. */
+const FIELD_OF: Record<string, "title" | "description" | "price" | "content"> = {
+  title_required: "title", title_too_long: "title", description_too_long: "description", bad_price: "price",
+  content_required: "content", content_too_long: "content", bad_url: "content", file_missing: "content", file_too_large: "content",
+};
 
-export function NewCourseForm({ maxFileMb }: { maxFileMb: number }) {
+export function NewCourseForm({ maxFileMb, kztPerZec, header }: { maxFileMb: number; kztPerZec?: number | null; header?: ReactNode }) {
   const t = useTranslations("course");
+  const tOffer = useTranslations("offer");
+  const locale = useLocale();
   const router = useRouter();
-  const [kind, setKind] = useState<Kind>("page");
+  const [kind, setKind] = useState<ContentKind>("page");
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    if (!/^\d+$/.test(price) || Number(price) < 1) return setErr("bad_price");
     if (kind === "file") {
       const f = fd.get("file");
       if (!(f instanceof File) || f.size === 0) return setErr("file_missing");
@@ -35,67 +57,113 @@ export function NewCourseForm({ maxFileMb }: { maxFileMb: number }) {
     }
   }
 
-  const errKey = err && t.has(`errors.${err}`) ? `errors.${err}` : "errors.internal";
+  const errText = err ? t(t.has(`errors.${err}`) ? `errors.${err}` : "errors.internal") : null;
+  const errAt = (f: "title" | "description" | "price" | "content") => (err && FIELD_OF[err] === f ? errText : undefined);
+  const formErr = err && !FIELD_OF[err] ? errText : null;
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-5" encType="multipart/form-data">
-      <label className="text-sm font-medium">
-        {t("new.fields.title")}
-        <input name="title" required maxLength={200} className={field} />
-      </label>
-      <label className="text-sm font-medium">
-        {t("new.fields.description")}
-        <textarea name="description" rows={3} maxLength={5000} className={field} />
-      </label>
-      <label className="text-sm font-medium">
-        {t("new.fields.price")}
-        <div className="mt-1 flex items-center rounded-xl border border-border bg-surface px-3 focus-within:outline-2 focus-within:outline-accent-strong">
-          <input name="price" required inputMode="numeric" pattern="[0-9]*" placeholder="5000" className="h-11 w-full bg-transparent text-base outline-none" />
-          <span aria-hidden className="text-muted">₸</span>
-        </div>
-      </label>
+    <div className="zp-cols gap-y-12">
+      <div className="flex min-w-0 flex-col gap-8 lg:col-span-7">
+        {header}
+        <form onSubmit={onSubmit} className="flex flex-col gap-8" encType="multipart/form-data" noValidate>
+          <Field label={t("new.fields.title")} error={errAt("title")}>
+            {(p) => <Input {...p} name="title" required maxLength={200} autoComplete="off" value={title} onChange={(e) => setTitle(e.target.value)} />}
+          </Field>
+          <Field label={t("new.fields.description")} hint={t("new.fields.descriptionHint")} error={errAt("description")}>
+            {(p) => <Textarea {...p} name="description" rows={3} maxLength={5000} />}
+          </Field>
+          <div className="flex flex-col">
+            <AmountInput
+              label={t("new.fields.price")}
+              value={price}
+              onChange={setPrice}
+              kztPerZec={kztPerZec}
+              locale={locale}
+              hint={t("new.priceHint")}
+              error={errAt("price")}
+            />
+            <input type="hidden" name="price" value={price} />
+          </div>
 
-      <fieldset>
-        <legend className="text-sm font-medium">{t("new.fields.kind")}</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
-          {(["page", "file", "link"] as const).map((k) => (
-            <label key={k} className={`card flex cursor-pointer items-start gap-2 p-3 text-sm ${kind === k ? "outline-2 outline-accent-strong" : ""}`}>
-              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="mt-1" />
-              <span>
-                <span className="font-medium">{t(`new.kinds.${k}`)}</span>
-                <span className="block text-muted">{t(`new.kindHints.${k}`)}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+          <div className="flex flex-col gap-4">
+            <p id="course-kind" className="zp-field__label">{t("new.fields.kind")}</p>
+            <div role="tablist" aria-labelledby="course-kind" className="zp-tabs">
+              {KINDS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={kind === k}
+                  aria-controls="course-content"
+                  className="zp-tab min-h-11"
+                  onClick={() => { setKind(k); setErr(null); }}
+                >
+                  {t(`new.kinds.${k}`)}
+                </button>
+              ))}
+            </div>
+            <input type="hidden" name="kind" value={kind} />
+            <div id="course-content" role="tabpanel" aria-labelledby="course-kind">
+              {kind === "page" && (
+                <Field label={t("new.fields.contentMd")} hint={t("new.mdHint")} error={errAt("content")}>
+                  {(p) => <Textarea {...p} mono name="contentMd" rows={12} required placeholder={"# Lesson 1\n\nText, **bold**, [links](https://…)"} />}
+                </Field>
+              )}
+              {kind === "file" && (
+                <div className="flex flex-col gap-2">
+                  <label
+                    className={cx(
+                      "zp-surface relative flex cursor-pointer flex-col items-start gap-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-text",
+                      dragging && "bg-surface-strong",
+                    )}
+                    onDragEnter={() => setDragging(true)}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={() => setDragging(false)}
+                  >
+                    <span className="text-body-strong break-all">{fileName ?? t("new.dropFile")}</span>
+                    <span className={buttonClass({ size: "sm", className: "bg-bg" })} aria-hidden>{t("new.chooseFile")}</span>
+                    {/* Covers the block, so a drop anywhere lands on the native input. */}
+                    <input
+                      type="file"
+                      name="file"
+                      required
+                      aria-label={t("new.fields.file")}
+                      aria-describedby="course-file-help"
+                      aria-invalid={errAt("content") ? true : undefined}
+                      className="absolute inset-0 cursor-pointer opacity-0"
+                      onChange={(e) => { setFileName(e.target.files?.[0]?.name ?? null); setErr(null); }}
+                    />
+                  </label>
+                  <p id="course-file-help" className={errAt("content") ? "zp-field__error" : "zp-field__hint"}>
+                    {errAt("content") ?? t("new.fileHint", { mb: maxFileMb })}
+                  </p>
+                </div>
+              )}
+              {kind === "link" && (
+                <Field label={t("new.fields.url")} hint={t("new.urlHint")} error={errAt("content")}>
+                  {(p) => <Input {...p} mono type="url" name="url" required placeholder="https://" autoComplete="off" />}
+                </Field>
+              )}
+            </div>
+          </div>
 
-      {kind === "page" && (
-        <label className="text-sm font-medium">
-          {t("new.fields.contentMd")}
-          <textarea name="contentMd" rows={12} required className={`${field} font-mono text-sm`} placeholder={"# Lesson 1\n\nText, **bold**, [links](https://…)"} />
-          <span className="mt-1 block font-normal text-muted">{t("new.mdHint")}</span>
-        </label>
-      )}
-      {kind === "file" && (
-        <label className="text-sm font-medium">
-          {t("new.fields.file")}
-          <input type="file" name="file" required className={field} />
-          <span className="mt-1 block font-normal text-muted">{t("new.fileHint", { mb: maxFileMb })}</span>
-        </label>
-      )}
-      {kind === "link" && (
-        <label className="text-sm font-medium">
-          {t("new.fields.url")}
-          <input type="url" name="url" required placeholder="https://" className={field} />
-          <span className="mt-1 block font-normal text-muted">{t("new.urlHint")}</span>
-        </label>
-      )}
-
-      {err && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{t(errKey)}</p>}
-      <div>
-        <button type="submit" className="btn-primary" disabled={busy}>{busy ? t("new.creating") : t("new.create")}</button>
+          {formErr && <p role="alert" className="text-body-sm text-danger">{formErr}</p>}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button type="submit" variant="primary" size="lg" loading={busy} className="max-sm:w-full">{t("new.create")}</Button>
+            <ButtonLink href="/dashboard" variant="text">{t("new.cancel")}</ButtonLink>
+          </div>
+        </form>
       </div>
-    </form>
+
+      <aside className="flex flex-col gap-3 lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9 lg:self-start">
+        <p className="zp-field__label">{t("new.preview")}</p>
+        <Surface className="flex flex-col gap-2">
+          <Kind>{tOffer("type.course")}</Kind>
+          <p className={cx("text-title-md break-words", !title.trim() && "text-text-muted")}>{title.trim() || t("new.previewTitle")}</p>
+          <p className="text-body-strong">{price ? formatKzt(Number(price), locale) : "— ₸"}</p>
+          <p className="text-body-sm text-text-muted">{t("new.fields.kind")}: {t(`new.kinds.${kind}`).toLocaleLowerCase(locale)}</p>
+        </Surface>
+      </aside>
+    </div>
   );
 }

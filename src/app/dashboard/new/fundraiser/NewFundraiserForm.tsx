@@ -1,34 +1,93 @@
 "use client";
-import { useActionState } from "react";
-import { useTranslations } from "next-intl";
+// README "Field", "AmountInput", "Choice" and artboard Org-New-Fundraiser: label + underline fields in columns 1–7,
+// what becomes public as a plain section with one checkbox, one ink "Publish the fundraiser"; the donor preview is the
+// one tonal block in columns 9–12 on desktop.
+import { useActionState, useState, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatKzt } from "@/components/shell/format";
+import { AmountInput } from "@/components/ui/AmountInput";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Checkbox, Field, Input, Textarea } from "@/components/ui/Field";
+import { Kind } from "@/components/ui/Status";
+import { Surface } from "@/components/ui/Surface";
+import { cx } from "@/components/ui/cx";
 import { createFundraiser } from "./actions";
 import { DESCRIPTION_MAX, TITLE_MAX, type FundraiserFormState } from "./validate";
 
-const field = "mt-1 block w-full rounded-xl border border-border bg-surface px-3 text-base outline-none focus:outline-2 focus:outline-accent-strong";
-
-export function NewFundraiserForm() {
+export function NewFundraiserForm({ header }: { header?: ReactNode }) {
   const t = useTranslations("fundraiser");
+  const tOffer = useTranslations("offer");
+  const locale = useLocale();
   const [state, action, pending] = useActionState<FundraiserFormState, FormData>(createFundraiser, {});
+  const [title, setTitle] = useState("");
+  const [goal, setGoal] = useState("");
+  const [agreed, setAgreed] = useState(false); // controlled: survives the form reset after a refused submit
+  const err = state.error;
+
   return (
-    <form action={action} className="card flex flex-col gap-5 p-5">
-      <label className="text-sm font-medium">
-        {t("title")}
-        <input name="title" defaultValue={state.values?.title} required maxLength={TITLE_MAX} autoComplete="off" className={`${field} h-11`} />
-      </label>
-      <label className="text-sm font-medium">
-        {t("description")}
-        <textarea name="description" defaultValue={state.values?.description} rows={6} maxLength={DESCRIPTION_MAX} className={`${field} py-2`} />
-        <span className="mt-1 block text-xs font-normal text-muted">{t("descriptionHint")}</span>
-      </label>
-      <label className="text-sm font-medium">
-        {t("goal")}
-        <input name="goal" defaultValue={state.values?.goal} inputMode="numeric" pattern="[0-9 ]*" autoComplete="off" placeholder="500000" className={`${field} h-11 sm:max-w-xs`} />
-        <span className="mt-1 block text-xs font-normal text-muted">{t("goalHint")}</span>
-      </label>
-      {state.error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{t(state.error)}</p>}
-      <div>
-        <button type="submit" className="btn-primary" disabled={pending}>{pending ? t("creating") : t("create")}</button>
+    <div className="zp-cols gap-y-12">
+      <div className="flex min-w-0 flex-col gap-8 lg:col-span-7">
+        {header}
+        <form action={action} className="flex flex-col gap-8">
+          <Field label={t("title")} error={err === "errTitle" ? t("errTitle") : undefined}>
+            {(p) => (
+              <Input
+                {...p}
+                name="title"
+                defaultValue={state.values?.title}
+                required
+                maxLength={TITLE_MAX}
+                autoComplete="off"
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label={t("description")} hint={t("descriptionHint")} error={err === "errDescription" ? t("errDescription") : undefined}>
+            {(p) => <Textarea {...p} name="description" defaultValue={state.values?.description} rows={6} maxLength={DESCRIPTION_MAX} />}
+          </Field>
+          <div className="flex flex-col">
+            <AmountInput
+              label={t("goal")}
+              value={goal}
+              onChange={setGoal}
+              locale={locale}
+              hint={t("goalHint")}
+              error={err === "errGoal" ? t("errGoal") : undefined}
+            />
+            <input type="hidden" name="goal" value={goal} />
+          </div>
+
+          <section aria-labelledby="fund-public" className="flex flex-col gap-3">
+            <h2 id="fund-public" className="text-title-sm">{t("publicTitle")}</h2>
+            <p className="zp-measure text-text-muted">{t("publicBody")}</p>
+            <Checkbox name="agree" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)}>{t("publicAgree")}</Checkbox>
+          </section>
+
+          {err === "loggedOut" && <p role="alert" className="text-body-sm text-danger">{t("loggedOut")}</p>}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button type="submit" variant="primary" size="lg" loading={pending} className="max-sm:w-full">{t("create")}</Button>
+            <ButtonLink href="/dashboard" variant="text">{t("cancel")}</ButtonLink>
+          </div>
+        </form>
       </div>
-    </form>
+
+      <aside className="flex flex-col gap-3 lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9 lg:self-start">
+        <p className="zp-field__label">{t("preview")}</p>
+        <Surface className="flex flex-col gap-3">
+          <Kind>{tOffer("type.fundraiser")}</Kind>
+          <p className={cx("text-title-md break-words", !title.trim() && "text-text-muted")}>{title.trim() || t("previewTitle")}</p>
+          <div className="zp-fig">
+            <span className="zp-fig__k">{t("raised")}</span>
+            <span className="zp-fig__v">0 <span className="text-label text-text-muted">ZEC</span></span>
+          </div>
+          {goal && Number(goal) > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="zp-bar" aria-hidden><span style={{ width: "0%" }} /></div>
+              <p className="text-body-sm text-text-muted">{t("ofGoal", { percent: 0, goal: formatKzt(Number(goal), locale) })}</p>
+            </div>
+          )}
+        </Surface>
+      </aside>
+    </div>
   );
 }

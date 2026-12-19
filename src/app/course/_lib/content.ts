@@ -2,10 +2,11 @@
 // Validation of new course offers, safe storage of uploaded files, and the access gate for content.
 import fs from "node:fs";
 import path from "node:path";
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { getDb, schema, type DB } from "../../../db";
 import type { ContentKind } from "../../../db/schema";
 import { hasAccess } from "../../../lib/challenges";
+import { fingerprint } from "../../../lib/protocol";
 import { newId, randomHex, slugify } from "../../../lib/ids";
 
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -238,4 +239,25 @@ export function getCourseContent(
     if (url) return { kind: "link", url };
   }
   return { kind: "none" };
+}
+
+/**
+ * What the unlocked course page shows about the session: until when it is open and the pass number that opened it.
+ * Null without a live session for this offer (same rule as `hasAccess`).
+ */
+export function getAccessInfo(
+  offerId: string,
+  token: string | null | undefined,
+  opts: { db?: DB; now?: number } = {},
+): { expiresAt: number; fingerprint: string } | null {
+  if (!token || typeof token !== "string") return null;
+  const db = opts.db ?? getDb();
+  if (!hasAccess(offerId, token, opts)) return null;
+  const row = db
+    .select({ expiresAt: schema.accessSessions.expiresAt, pubkey: schema.orders.pubkey })
+    .from(schema.accessSessions)
+    .innerJoin(schema.orders, eq(schema.orders.id, schema.accessSessions.orderId))
+    .where(and(eq(schema.accessSessions.token, token), eq(schema.orders.offerId, offerId), gt(schema.accessSessions.expiresAt, opts.now ?? Date.now())))
+    .get();
+  return row ? { expiresAt: row.expiresAt, fingerprint: fingerprint(row.pubkey) } : null;
 }

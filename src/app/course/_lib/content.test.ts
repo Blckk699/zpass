@@ -11,6 +11,7 @@ import {
   cleanFileName,
   contentDisposition,
   contentTypeFor,
+  getAccessInfo,
   getCourseContent,
   getCourseMeta,
   insertCourse,
@@ -56,6 +57,17 @@ async function accessToken(offerId: string, orderId: string, status: "paid" | "a
 }
 
 describe("access gating", () => {
+  it("reports the session expiry and the pass number only with a live session", async () => {
+    const p = await accessToken("page", "o1");
+    if (!p?.ok) throw new Error("respond failed");
+    const info = getAccessInfo("page", p.accessToken, { db, now: T0 + 2 });
+    expect(info?.fingerprint).toMatch(/^[0-9a-f]{16}$/);
+    expect(info!.expiresAt).toBeGreaterThan(T0 + 2);
+    expect(getAccessInfo("link", p.accessToken, { db, now: T0 + 2 })).toBeNull();
+    expect(getAccessInfo("page", "bogus", { db, now: T0 + 2 })).toBeNull();
+    expect(getAccessInfo("page", p.accessToken, { db, now: T0 + 25 * 3600_000 })).toBeNull();
+  });
+
   it("returns no content without a token or with a bogus token", () => {
     expect(getCourseContent("page", undefined, { db, now: T0 })).toBeNull();
     expect(getCourseContent("page", "", { db, now: T0 })).toBeNull();

@@ -1,27 +1,32 @@
 "use client";
-// Fundraiser UI (ticket #8): progress toward the goal, donate form and the public feed. Rows whose fingerprint
-// matches a pass stored in this browser are highlighted; the match happens only here, the server never learns it.
+// Fundraiser UI (ticket #8, README "FundTotals", "AmountInput", "DonationRow", artboard Fund): one big "Raised"
+// figure, a 4 px bar toward the goal, the tenge amount on an underline with ≤3 presets and one ink button, then the
+// public feed as hairline rows (pass number · amount · day). Rows whose pass number matches a pass stored in this
+// browser carry the gold "Your donation" mark; the match happens only here, the server never learns it.
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { startPurchase } from "@/components/pay/startPurchase";
 import { formatKzt } from "@/components/shell/format";
+import { AmountInput } from "@/components/ui/AmountInput";
+import { Button } from "@/components/ui/Button";
+import { Note } from "@/components/ui/Note";
+import { PassNumber, YoursMark } from "@/components/ui/PassNumber";
+import { Rows } from "@/components/ui/Table";
 import { getPassesForOffer } from "@/lib/pass-store";
 import { fingerprint, zatToZec } from "@/lib/protocol";
+import { shortDay } from "@/app/course/_lib/dates";
 import type { FundraiserFeed } from "@/app/api/fundraisers/feed";
 
 const PRESETS = [1000, 5000, 10000];
 const MIN_KZT = 100; // MIN_DONATION_KZT in src/lib/orders.ts (server-only module)
 const POLL_MS = 15_000;
+const UTC5_MS = 5 * 60 * 60 * 1000;
 
-function localeTag(locale: string) {
-  return locale === "kk" ? "kk-KZ" : locale === "ru" ? "ru-RU" : "en-GB";
-}
-
-function formatDay(day: string, locale: string) {
-  // `day` is already the UTC+5 calendar day; format it as a date without shifting it again.
-  // Browsers' kk-KZ data renders "2026 M12 19", so Kazakh gets the local numeric form.
-  if (locale === "kk") return day.split("-").reverse().join(".");
-  return new Intl.DateTimeFormat(localeTag(locale), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+/** `day` is already the UTC+5 calendar day ("2026-12-19"): "today" or "19 дек". */
+function formatDay(day: string, locale: string, todayLabel: string) {
+  if (day === new Date(Date.now() + UTC5_MS).toISOString().slice(0, 10)) return todayLabel;
+  // 07:00 UTC is noon in UTC+5: the same calendar day.
+  return shortDay(Date.parse(`${day}T07:00:00Z`), locale);
 }
 
 export function FundraiserDonate({
@@ -80,76 +85,78 @@ export function FundraiserDonate({
   const raisedKzt = feed?.raisedKztApprox ?? null;
   const percent = goal && raisedKzt != null ? Math.min(100, Math.floor((raisedKzt / goal) * 100)) : null;
   const rate = feed?.rateKzt ?? null;
+  const count = feed?.count ?? 0;
+  const sub = [raisedKzt != null ? t("approxKzt", { amount: formatKzt(raisedKzt, locale) }) : null, t("donations", { count })]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Totals and progress */}
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">{t("raised")}</p>
-        <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-3xl font-semibold tabular-nums">{zatToZec(feed?.raisedZat ?? 0)} ZEC</span>
-          {raisedKzt != null && (
-            <span className="text-muted tabular-nums">{t("approxKzt", { amount: formatKzt(raisedKzt, locale) })}</span>
-          )}
-        </p>
+    <div className="flex flex-col gap-10">
+      {/* FundTotals: the raised figure is the headline of the slot. */}
+      <div className="flex flex-col gap-4">
+        <div className="zp-fig zp-fig--lead">
+          <span className="zp-fig__k">{t("raised")}</span>
+          <span className="zp-fig__v break-all">
+            {zatToZec(feed?.raisedZat ?? 0)}<span className="ml-2 text-title-md text-text-muted">ZEC</span>
+          </span>
+          <span className="text-caption text-text-muted tabular-nums">{sub}</span>
+        </div>
         {goal != null && percent != null && (
-          <div className="mt-3">
+          <div className="flex flex-col gap-2">
             <div
+              className="zp-bar"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={percent}
               aria-label={t("ofGoal", { percent, goal: formatKzt(goal, locale) })}
-              className="h-2.5 w-full overflow-hidden rounded-full bg-border/60"
             >
-              <div className="h-full rounded-full bg-accent-strong transition-[width] duration-500" style={{ width: `${percent}%` }} />
+              <span style={{ width: `${percent}%` }} />
             </div>
-            <p className="mt-1.5 text-sm text-muted tabular-nums">{t("ofGoal", { percent, goal: formatKzt(goal, locale) })}</p>
+            <p className="text-body-sm text-text-muted tabular-nums">{t("ofGoal", { percent, goal: formatKzt(goal, locale) })}</p>
           </div>
         )}
-        <p className="mt-2 text-sm text-muted">{t("donations", { count: feed?.count ?? 0 })}</p>
       </div>
 
-      <DonateForm offerId={offerId} offerTitle={offerTitle} />
+      <div className="flex flex-col gap-3">
+        <DonateForm offerId={offerId} offerTitle={offerTitle} rate={rate} />
+        <Note>{t("privacy")}</Note>
+      </div>
 
-      <p className="text-xs text-muted">{t("privacy")}</p>
-
-      {/* Public feed */}
-      <section aria-labelledby={`feed-${offerId}`}>
-        <h3 id={`feed-${offerId}`} className="text-sm font-semibold">{t("feedTitle")}</h3>
-        {myRows > 0 && <p className="mt-1 text-sm text-accent-strong">{t("yourCount", { count: myRows })}</p>}
-        {pending && <p className="mt-1 text-sm text-muted">{t("pendingHint")}</p>}
-        {feedError && <p role="status" className="mt-1 text-sm text-red-700 dark:text-red-400">{t("feedError")}</p>}
+      {/* Public feed (DonationRow). */}
+      <section aria-labelledby={`feed-${offerId}`} className="zp-sec">
+        <h2 id={`feed-${offerId}`}>{t("feedTitle")}</h2>
+        {feedError && <p role="status" className="text-body-sm text-warning">{t("feedError")}</p>}
+        {pending && <Note>{t("pendingHint")}</Note>}
         {donations.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">{t("feedEmpty")}</p>
+          <p className="text-text-muted">{t("feedEmpty")}</p>
         ) : (
-          <ul className="mt-2 divide-y divide-border rounded-xl border border-border">
+          <Rows>
             {donations.map((d, i) => {
               const isMine = mine.has(d.fingerprint);
+              const kzt = rate != null ? t("approxKzt", { amount: formatKzt(Math.round((d.amountZat / 1e8) * rate), locale) }) : null;
               return (
-                <li
-                  key={`${d.fingerprint}-${i}`}
-                  className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2.5 text-sm ${isMine ? "bg-accent-strong/10" : ""}`}
-                  data-mine={isMine || undefined}
-                >
-                  <span className="font-medium tabular-nums">{zatToZec(d.amountZat)} ZEC</span>
-                  {rate != null && (
-                    <span className="text-muted tabular-nums">{t("approxKzt", { amount: formatKzt(Math.round((d.amountZat / 1e8) * rate), locale) })}</span>
-                  )}
-                  <span className="text-muted">{formatDay(d.day, locale)}</span>
-                  <code className="font-mono text-xs text-muted">{t("fingerprint", { fp: d.fingerprint })}</code>
-                  {isMine && <span className="ml-auto font-medium text-accent-strong">{t("yours")}</span>}
+                <li key={`${d.fingerprint}-${i}`} data-mine={isMine || undefined} className="items-start">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <PassNumber value={d.fingerprint} />
+                    {isMine && <YoursMark>{t("yours")}</YoursMark>}
+                  </div>
+                  <p className="zp-amt">
+                    <span>{zatToZec(d.amountZat)} ZEC</span>
+                    <small>{[kzt, formatDay(d.day, locale, t("today"))].filter(Boolean).join(" · ")}</small>
+                  </p>
                 </li>
               );
             })}
-          </ul>
+          </Rows>
         )}
+        {myRows > 0 && <Note>{t("yoursNote")}</Note>}
       </section>
     </div>
   );
 }
 
-function DonateForm({ offerId, offerTitle }: { offerId: string; offerTitle?: string }) {
+function DonateForm({ offerId, offerTitle, rate }: { offerId: string; offerTitle?: string; rate: number | null }) {
   const t = useTranslations("fundraiser");
   const locale = useLocale();
   const [amount, setAmount] = useState("");
@@ -157,9 +164,10 @@ function DonateForm({ offerId, offerTitle }: { offerId: string; offerTitle?: str
   const [err, setErr] = useState(false);
   const n = Number(amount);
   const valid = amount !== "" && Number.isInteger(n) && n >= MIN_KZT;
+  const tooSmall = amount !== "" && n < MIN_KZT;
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-5"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!valid) return;
@@ -173,43 +181,21 @@ function DonateForm({ offerId, offerTitle }: { offerId: string; offerTitle?: str
         }
       }}
     >
-      <div role="group" aria-label={t("presets")} className="flex flex-wrap gap-2">
-        {PRESETS.map((p) => (
-          <button
-            key={p}
-            type="button"
-            aria-pressed={n === p}
-            onClick={() => setAmount(String(p))}
-            className={`rounded-full border px-3.5 py-1.5 text-sm font-medium tabular-nums transition-colors ${
-              n === p ? "border-accent-strong bg-accent-strong/10 text-foreground" : "border-border hover:border-accent-strong"
-            }`}
-          >
-            {formatKzt(p, locale)}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <label className="flex-1 text-sm font-medium">
-          {t("amount")}
-          <div className="mt-1 flex items-center rounded-xl border border-border bg-surface px-3 focus-within:outline-2 focus-within:outline-accent-strong">
-            <input
-              name="amountKzt"
-              inputMode="numeric"
-              autoComplete="off"
-              value={amount}
-              placeholder="5000"
-              onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 8))}
-              className="h-11 w-full bg-transparent text-base outline-none"
-            />
-            <span aria-hidden className="text-muted">₸</span>
-          </div>
-        </label>
-        <button type="submit" className="btn-primary" disabled={!valid || busy}>
-          {busy ? t("starting") : t("donate")}
-        </button>
-      </div>
-      {amount !== "" && n < MIN_KZT && <p className="text-sm text-muted">{t("minAmount", { amount: formatKzt(MIN_KZT, locale) })}</p>}
-      {err && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{t("donateError")}</p>}
+      <AmountInput
+        label={t("amount")}
+        name="amountKzt"
+        value={amount}
+        onChange={setAmount}
+        kztPerZec={rate}
+        presets={PRESETS}
+        min={MIN_KZT}
+        locale={locale}
+        error={tooSmall ? t("minAmount", { amount: formatKzt(MIN_KZT, locale) }) : undefined}
+      />
+      <Button type="submit" variant="primary" size="lg" block className="sm:w-auto sm:self-start sm:min-w-56" disabled={!valid} loading={busy}>
+        {t("donate")}
+      </Button>
+      {err && <p role="alert" className="text-body-sm text-danger">{t("donateError")}</p>}
     </form>
   );
 }
