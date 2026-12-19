@@ -38,6 +38,11 @@ export function Facts({
 }
 
 /** Rows separated by hairlines (PassRow, DonationRow, SpendRow): `<Rows><li>…</li></Rows>`. */
-export function Rows({ children, className, flush }: { children: ReactNode; className?: string; flush?: boolean }) {
-  return <ul className={cx("zp-list", flush && "zp-list--flush", className)}>{children}</ul>;
+export function Rows({
+  children,
+  className,
+  flush,
+  ...rest
+}: { children: ReactNode; className?: string; flush?: boolean } & Omit<React.HTMLAttributes<HTMLUListElement>, "children" | "className">) {
+  return <ul {...rest} className={cx("zp-list", flush && "zp-list--flush", className)}>{children}</ul>;
 }

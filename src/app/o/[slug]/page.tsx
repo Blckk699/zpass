@@ -119,10 +119,6 @@ export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
 
           {isFund && (
             <>
-              <section aria-label={t("actionLabel")} className="flex flex-col gap-4">
-                {slot}
-              </section>
-              {notes}
               <section aria-labelledby="spending" className="zp-sec">
                 <h2 id="spending">{t("spendingTitle")}</h2>
                 <SpendingSlot offer={offer} />
@@ -130,6 +126,14 @@ export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
             </>
           )}
         </div>
+
+        {/* Fundraisers: the donate block sits in the right column on desktop and right after the description on phones. */}
+        {isFund && (
+          <aside aria-label={t("actionLabel")} className="order-first flex flex-col gap-6 lg:order-none lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9 lg:self-start">
+            {slot}
+            {notes}
+          </aside>
+        )}
 
         {!isFund && (
           <aside aria-label={t("actionLabel")} className="flex flex-col gap-6 lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9">
