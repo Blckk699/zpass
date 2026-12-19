@@ -1,20 +1,32 @@
 "use client";
+// /p/<orderId> (README "Pass"): the pass block first, then "At the door", "Backup link", "Payment" as plain
+// sections. Without the key in this browser: a title and the restore field.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { fingerprint } from "@/lib/protocol";
 import { importBackup, stripFragment } from "@/lib/pass-backup";
 import { getPass, type StoredPass } from "@/lib/pass-store";
+import { formatKzt } from "@/components/shell/format";
 import { BackupLinkBox } from "./BackupLinkBox";
+import { PassCard } from "./PassCard";
+import { RestoreForm } from "./RestoreForm";
 import { StatusBadge, type PassStatus } from "./StatusBadge";
+import { groupDigits, zec8, type PassMeta } from "./meta";
 
 interface OrderInfo {
   status: PassStatus;
   fingerprint?: string;
+  amountKzt?: number;
+  receivedZat?: number;
+  quoteZat?: number;
+  txid?: string | null;
+  blockHeight?: number | null;
 }
 
-export function PassView({ orderId }: { orderId: string }) {
+export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | null }) {
   const t = useTranslations("pass");
+  const locale = useLocale();
   const [state, setState] = useState<"loading" | "missing" | "ready">("loading");
   const [pass, setPass] = useState<StoredPass | null>(null);
   const [order, setOrder] = useState<OrderInfo | null>(null);
@@ -55,7 +67,15 @@ export function PassView({ orderId }: { orderId: string }) {
         const r = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, { cache: "no-store" });
         if (r.ok) {
           const d = await r.json();
-          next = { status: d.status, fingerprint: d.fingerprint };
+          next = {
+            status: d.status,
+            fingerprint: d.fingerprint,
+            amountKzt: d.amountKzt,
+            receivedZat: d.receivedZat,
+            quoteZat: d.quoteZat,
+            txid: d.txid,
+            blockHeight: d.blockHeight,
+          };
         }
       } catch {
         /* offline: keep last known state */
@@ -71,32 +91,83 @@ export function PassView({ orderId }: { orderId: string }) {
     };
   }, [orderId, state]);
 
-  if (state === "loading") return <p className="p-6 text-zinc-500">{t("loading")}</p>;
+  if (state === "loading") {
+    return (
+      <main className="zp-narrow pt-6 pb-16 lg:pt-12">
+        <p className="text-text-muted" role="status">{t("loading")}</p>
+      </main>
+    );
+  }
 
   if (!pass) {
     return (
-      <main className="mx-auto max-w-md space-y-4 p-6 text-center">
-        <h1 className="text-2xl font-bold">{t("missing.title")}</h1>
-        <p className="text-zinc-600">{importFailed ? t("missing.badLink") : t("missing.body")}</p>
-        <Link href="/my" className="inline-block underline">{t("my.title")}</Link>
+      <main className="zp-narrow flex flex-col gap-8 pt-6 pb-16 lg:pt-12">
+        <div className="flex flex-col gap-3">
+          <h1 className="text-display-md text-balance">{t("missing.title")}</h1>
+          <p className="text-text-muted">{t("missing.body")}</p>
+        </div>
+        <RestoreForm initialError={importFailed} />
+        <Link href="/my" className="self-start underline decoration-1 underline-offset-[3px]">
+          {t("allPasses")}
+        </Link>
       </main>
     );
   }
 
   const fp = order?.fingerprint ?? fingerprint(pass.pubkeyHex);
+  const title = meta?.title ?? pass.offerTitle ?? t("untitled");
+  const paid = order?.status === "paid";
   return (
-    <main className="mx-auto max-w-md space-y-5 p-4 sm:p-6">
-      <header className="space-y-2">
-        <p className="text-sm text-zinc-500">{t("title")}</p>
-        <h1 className="text-2xl font-bold break-words">{pass.offerTitle ?? t("untitled")}</h1>
-        <StatusBadge status={order?.status ?? "unknown"} />
-        {order && order.status !== "paid" && <p className="text-sm text-zinc-500">{t("polling")}</p>}
-      </header>
-      <p className="text-sm">
-        {t("fingerprint")}: <code className="rounded bg-zinc-100 px-2 py-1 font-mono">{fp}</code>
-      </p>
+    <main className="zp-narrow flex flex-col gap-8 pt-6 pb-16 lg:pt-12">
+      <h1 className="sr-only">{t("title")}</h1>
+      <PassCard
+        type={meta?.type}
+        title={title}
+        when={meta?.when}
+        fingerprint={fp}
+        own
+        status={<StatusBadge status={order?.status ?? "unknown"} donation={meta?.type === "fundraiser"} />}
+      />
+
+      {meta?.type !== "fundraiser" && meta?.type !== "course" && (
+        <section className="zp-sec" aria-labelledby="door-title">
+          <h2 id="door-title">{t("atDoor.title")}</h2>
+          <p className="zp-measure">{t("atDoor.body")}</p>
+        </section>
+      )}
+
       <BackupLinkBox pass={pass} />
-      <Link href="/my" className="block text-center underline text-sm">{t("my.title")}</Link>
+
+      {paid && order && (
+        <section className="zp-sec" aria-labelledby="payment-title">
+          <h2 id="payment-title">{t("payment.title")}</h2>
+          <dl className="zp-kv zp-kv--split">
+            <dt>{t("payment.paid")}</dt>
+            <dd>
+              {order.amountKzt != null && <>{formatKzt(order.amountKzt, locale)}{" · "}</>}
+              <span className="font-mono">{zec8(order.receivedZat ?? order.quoteZat ?? 0)} ZEC</span>
+            </dd>
+            {order.blockHeight != null && (
+              <>
+                <dt>{t("payment.block")}</dt>
+                <dd className="font-mono">{groupDigits(order.blockHeight)}</dd>
+              </>
+            )}
+            {order.txid && (
+              <>
+                <dt>{t("payment.tx")}</dt>
+                <dd className="font-mono" title={order.txid}>
+                  {order.txid.slice(0, 4)}…{order.txid.slice(-4)}
+                </dd>
+              </>
+            )}
+          </dl>
+        </section>
+      )}
+
+      <Link href="/my" className="self-start underline decoration-1 underline-offset-[3px]">
+        {t("allPasses")}
+      </Link>
     </main>
   );
 }

@@ -1,11 +1,17 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+// /c/<challengeId> (README "ChallengeResult", top change #6). The guest's browser signs the door/course challenge
+// with the pass stored here. Accepted / denied: the whole screen is signal green / red, content anchored to the
+// bottom (thumb zone), mirroring the checker tablet. Not paid, stale code, no pass, network: a plain page with what
+// to do, because nothing was denied.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { signChallenge } from "@/lib/crypto";
 import { getPassesForOffer, type StoredPass } from "@/lib/pass-store";
 import { fingerprint, type ChallengePurpose } from "@/lib/protocol";
+import { Button, ButtonLink, Icon, Note, PassNumber, Spinner, buttonClass, cx } from "@/components/ui";
+import { RestoreForm } from "@/components/pass/RestoreForm";
 
 type Failure =
   | "not_paid"
@@ -27,6 +33,12 @@ type State =
   | { kind: "failed"; reason: Failure; pass?: StoredPass };
 
 const KNOWN: Failure[] = ["not_paid", "already_used", "bad_signature", "wrong_event", "expired", "unknown_order"];
+/** Refusals: the pass was checked and is not valid here. Shown in full red. */
+const DENIED: Failure[] = ["already_used", "bad_signature", "wrong_event", "unknown_order"];
+/** "Подписываем…" stays at least this long so the state reads as a step, not a flash. */
+const MIN_SIGNING_MS = 400;
+/** Pass number on green/red: groups 1–3 at 72% white, the last group white (README "PassNumber"). */
+const ON_SIGNAL = "!text-white/72 [&_b]:!text-signal-ink";
 
 interface Props {
   challengeId: string;
@@ -46,6 +58,8 @@ export function ChallengeResponder({ challengeId, offerId, offerSlug, offerTitle
   const submit = useCallback(
     async (pass: StoredPass) => {
       setState({ kind: "submitting", pass });
+      const minWait = new Promise((r) => setTimeout(r, MIN_SIGNING_MS));
+      let next: State;
       try {
         const sig = await signChallenge(pass.secretHex, purpose, challengeId, offerId);
         const res = await fetch(`/api/challenges/${challengeId}/respond`, {
@@ -53,18 +67,22 @@ export function ChallengeResponder({ challengeId, offerId, offerSlug, offerTitle
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ orderId: pass.orderId, pubkey: pass.pubkeyHex, sig }),
         });
-        if (res.status === 429) return setState({ kind: "failed", reason: "rate_limited", pass });
-        const data = (await res.json().catch(() => null)) as { ok?: boolean; reason?: string } | null;
-        if (data?.ok) {
-          setState({ kind: "success", pass });
-          if (purpose === "access") setTimeout(() => router.replace(`/course/${offerId}`), 700);
-          return;
+        if (res.status === 429) {
+          next = { kind: "failed", reason: "rate_limited", pass };
+        } else {
+          const data = (await res.json().catch(() => null)) as { ok?: boolean; reason?: string } | null;
+          if (data?.ok) next = { kind: "success", pass };
+          else {
+            const reason = KNOWN.includes(data?.reason as Failure) ? (data!.reason as Failure) : "network";
+            next = { kind: "failed", reason, pass };
+          }
         }
-        const reason = KNOWN.includes(data?.reason as Failure) ? (data!.reason as Failure) : "network";
-        setState({ kind: "failed", reason, pass });
       } catch {
-        setState({ kind: "failed", reason: "network", pass });
+        next = { kind: "failed", reason: "network", pass };
       }
+      await minWait;
+      setState(next);
+      if (next.kind === "success" && purpose === "access") setTimeout(() => router.replace(`/course/${offerId}`), 700);
     },
     [challengeId, offerId, purpose, router],
   );
@@ -80,92 +98,134 @@ export function ChallengeResponder({ challengeId, offerId, offerSlug, offerTitle
     })();
   }, [open, offerId, submit]);
 
-  const heading = t(purpose === "checkin" ? "heading.checkin" : "heading.access");
-  const backLink = (
-    <Link href={`/o/${offerSlug}`} className="text-sm underline underline-offset-4">
-      {t("backToOffer")}
-    </Link>
+  const checkin = purpose === "checkin";
+  const passLine = (pass?: StoredPass) => (
+    <div className="flex flex-col">
+      <span className="text-body-strong break-words">{offerTitle}</span>
+      {pass && <PassNumber value={fingerprint(pass.pubkeyHex)} />}
+    </div>
   );
 
+  // Accepted: full green.
   if (state.kind === "success") {
     return (
-      <Screen tone="ok">
-        <Big>{t(purpose === "checkin" ? "success.checkin" : "success.access")}</Big>
-        <p className="text-lg">{offerTitle}</p>
-        <p className="font-mono text-base">{t("passNo", { fp: fingerprint(state.pass.pubkeyHex) })}</p>
-        <p className="text-base opacity-90">{t(purpose === "checkin" ? "success.checkinHint" : "success.accessHint")}</p>
-      </Screen>
+      <Signal tone="admit">
+        <Icon name="check" size="signal" />
+        <div className="flex flex-col gap-3">
+          <h1 className="text-[56px] leading-[56px] font-semibold tracking-[-0.03em] text-balance">
+            {t(checkin ? "success.checkin" : "success.access")}
+          </h1>
+          <p className="text-body-lg">{t(checkin ? "success.checkinHint" : "success.accessHint")}</p>
+        </div>
+        <div className="flex flex-col">
+          <span className="text-body-strong break-words">{offerTitle}</span>
+          <PassNumber value={fingerprint(state.pass.pubkeyHex)} size="lg" className={ON_SIGNAL} />
+        </div>
+      </Signal>
     );
   }
 
-  if (state.kind === "failed") {
-    const retryable = state.reason === "network" || state.reason === "rate_limited";
+  // Denied: full red, the reason, the fix, one white button.
+  if (state.kind === "failed" && DENIED.includes(state.reason)) {
+    const reason = state.reason as "already_used" | "bad_signature" | "wrong_event" | "unknown_order";
     return (
-      <Screen tone="bad">
-        <Big>{t("failed.title")}</Big>
-        <p className="text-lg">{t(`reason.${state.reason}`)}</p>
-        {state.pass && <p className="font-mono text-sm opacity-90">{t("passNo", { fp: fingerprint(state.pass.pubkeyHex) })}</p>}
-        {!retryable && (
-          <p className="text-base opacity-90">{t(purpose === "checkin" ? "failed.checkinHint" : "failed.accessHint")}</p>
-        )}
-        {retryable && state.pass && (
-          <button
-            onClick={() => submit(state.pass!)}
-            className="mt-2 rounded-xl bg-white px-6 py-3 text-lg font-semibold text-red-700 active:scale-[0.98]"
-          >
-            {t("retry")}
-          </button>
-        )}
-        {purpose === "access" && !retryable && (
-          <Link href={`/o/${offerSlug}`} className="mt-2 rounded-xl bg-white px-6 py-3 text-lg font-semibold text-red-700">
+      <Signal tone="deny">
+        <Icon name="x" size="signal" />
+        <div className="flex flex-col gap-3">
+          <h1 className="text-[56px] leading-[56px] font-semibold tracking-[-0.03em] text-balance">{t("failed.title")}</h1>
+          <p className="text-title-md">{t(`reason.${reason}`)}</p>
+          <p>{t(`fix.${reason}`)}</p>
+        </div>
+        {state.pass && <PassNumber value={fingerprint(state.pass.pubkeyHex)} size="lg" className={ON_SIGNAL} />}
+        {checkin ? (
+          <Link href="/my" className={buttonClass({ size: "lg", block: true, className: "is-on-signal" })}>
+            {t("myPasses")}
+          </Link>
+        ) : (
+          <Link href={`/o/${offerSlug}`} className={buttonClass({ size: "lg", block: true, className: "is-on-signal" })}>
             {t("backToOffer")}
           </Link>
         )}
-      </Screen>
+      </Signal>
     );
   }
 
-  if (state.kind === "closed") {
+  // Not paid yet: a plain page, the title in warning.
+  if (state.kind === "failed" && state.reason === "not_paid") {
     return (
-      <Screen tone="neutral">
-        <Big>{t("closed.title")}</Big>
-        <p className="text-lg text-neutral-600">
-          {t(purpose === "checkin" ? "closed.checkin" : "closed.access")}
-        </p>
-        {purpose === "access" && backLink}
-      </Screen>
+      <Plain alert>
+        <div className="flex flex-col gap-3">
+          <h1 className="text-display-md text-balance text-warning">{t("notPaid.title")}</h1>
+          <p className="text-text-muted">{t("notPaid.body")}</p>
+        </div>
+        {passLine(state.pass)}
+        {state.pass && (
+          <ButtonLink href={`/p/${encodeURIComponent(state.pass.orderId)}`} variant="primary" size="lg" block>
+            {t("notPaid.check")}
+          </ButtonLink>
+        )}
+      </Plain>
     );
   }
 
-  if (state.kind === "noPass") {
+  // Stale code (the challenge closed before or while signing).
+  if (state.kind === "closed" || (state.kind === "failed" && state.reason === "expired")) {
+    const pass = state.kind === "failed" ? state.pass : undefined;
     return (
-      <Screen tone="neutral">
-        <Big>{t("noPass.title")}</Big>
-        <p className="text-lg text-neutral-700">{t("noPass.body")}</p>
-        <p className="text-sm text-neutral-500">{t("noPass.hint")}</p>
-        <Link href="/my" className="text-sm underline underline-offset-4">
-          {t("noPass.myPasses")}
-        </Link>
-      </Screen>
+      <Plain alert={state.kind === "failed"}>
+        <div className="flex flex-col gap-3">
+          <h1 className="text-display-md text-balance">{t("stale.title")}</h1>
+          <p className="text-text-muted">{t(checkin ? "stale.checkin" : "stale.access")}</p>
+        </div>
+        {passLine(pass)}
+        {!checkin && (
+          <ButtonLink href={`/o/${offerSlug}`} variant="primary" size="lg" block>
+            {t("backToOffer")}
+          </ButtonLink>
+        )}
+      </Plain>
     );
   }
+
+  // Network trouble or rate limit: nothing was decided, offer a retry.
+  if (state.kind === "failed") {
+    return (
+      <Plain alert>
+        <div className="flex flex-col gap-3">
+          <h1 className="text-display-md text-balance">{t("retryTitle")}</h1>
+          <p className="text-text-muted">{t(`reason.${state.reason as "network" | "rate_limited"}`)}</p>
+        </div>
+        {passLine(state.pass)}
+        {state.pass && (
+          <Button variant="primary" size="lg" block onClick={() => submit(state.pass!)}>
+            {t("retry")}
+          </Button>
+        )}
+      </Plain>
+    );
+  }
+
+  if (state.kind === "noPass") return <NoPass />;
 
   if (state.kind === "choose") {
     return (
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-6">
-        <p className="text-sm uppercase tracking-wide text-neutral-500">{heading}</p>
-        <h1 className="text-2xl font-semibold">{offerTitle}</h1>
-        <p className="text-neutral-700">{t("choose")}</p>
-        <ul className="flex flex-col gap-3">
+      <main className="zp-narrow flex flex-1 flex-col gap-8 pt-6 pb-16">
+        <div className="flex flex-col gap-3">
+          <p className="text-body-sm text-text-muted">{t(checkin ? "heading.checkin" : "heading.access")}</p>
+          <h1 className="text-display-md text-balance">{offerTitle}</h1>
+          <p className="text-text-muted">{t("choose")}</p>
+        </div>
+        <ul className="zp-list zp-list--flush">
           {state.passes.map((p) => (
-            <li key={p.orderId}>
+            <li key={p.orderId} className="!p-0">
               <button
+                type="button"
                 onClick={() => submit(p)}
-                className="w-full rounded-xl border border-neutral-300 px-4 py-4 text-left active:bg-neutral-100"
+                className="flex w-full items-baseline justify-between gap-4 py-3.5 text-left"
               >
-                <span className="block font-mono text-lg">{t("passNo", { fp: fingerprint(p.pubkeyHex) })}</span>
-                <span className="block text-sm text-neutral-500">
-                  {new Date(p.createdAt).toLocaleString()}
+                <PassNumber value={fingerprint(p.pubkeyHex)} size="lg" />
+                <span className="text-body-sm whitespace-nowrap text-text-muted">
+                  <ChosenDate ms={p.createdAt} />
                 </span>
               </button>
             </li>
@@ -175,27 +235,93 @@ export function ChallengeResponder({ challengeId, offerId, offerSlug, offerTitle
     );
   }
 
+  // loading / submitting: "Signing…"
+  const pass = state.kind === "submitting" ? state.pass : undefined;
   return (
-    <Screen tone="neutral">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-300 border-t-neutral-800" aria-hidden />
-      <p className="text-sm uppercase tracking-wide text-neutral-500">{heading}</p>
-      <Big>{t("checking")}</Big>
-      <p className="text-lg text-neutral-600">{offerTitle}</p>
-    </Screen>
+    <Plain>
+      <Spinner />
+      <div className="flex flex-col gap-3">
+        <h1 className="text-display-md">{t("signing")}</h1>
+        <p className="text-text-muted">{t("signingBody")}</p>
+      </div>
+      {passLine(pass)}
+    </Plain>
   );
 }
 
-function Screen({ tone, children }: { tone: "ok" | "bad" | "neutral"; children: React.ReactNode }) {
-  const bg = tone === "ok" ? "bg-green-600 text-white" : tone === "bad" ? "bg-red-600 text-white" : "bg-white text-neutral-900";
+function ChosenDate({ ms }: { ms: number }) {
+  const locale = useLocale();
+  const tag = locale === "kk" ? "kk-KZ" : locale === "ru" ? "ru-RU" : "en-GB";
+  return <>{new Date(ms).toLocaleString(tag, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</>;
+}
+
+/** No pass in this browser: two steps to the backup link, the paste field on demand. */
+function NoPass() {
+  const t = useTranslations("challenge");
+  const [pasting, setPasting] = useState(false);
   return (
-    <main className={`flex w-full flex-1 flex-col ${bg}`} role={tone === "neutral" ? undefined : "status"} aria-live="polite">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+    <Plain alert>
+      <div className="flex flex-col gap-3">
+        <h1 className="text-display-md text-balance">{t("noPass.title")}</h1>
+        <p className="text-text-muted">{t("noPass.body")}</p>
+      </div>
+      <ol className="zp-list zp-list--flush">
+        <li>
+          <span className="w-4 flex-none font-mono text-text-muted">1</span>
+          <span>{t("noPass.step1")}</span>
+        </li>
+        <li>
+          <span className="w-4 flex-none font-mono text-text-muted">2</span>
+          <span>{t("noPass.step2")}</span>
+        </li>
+      </ol>
+      {pasting ? (
+        <RestoreForm autoFocus />
+      ) : (
+        <div className="flex flex-col gap-1">
+          <Button variant="primary" size="lg" block onClick={() => setPasting(true)}>
+            {t("noPass.paste")}
+          </Button>
+          <ButtonLink href="/my" variant="text" block>
+            {t("allPasses")}
+          </ButtonLink>
+        </div>
+      )}
+      <Note>{t("noPass.inApp")}</Note>
+    </Plain>
+  );
+}
+
+/** A plain page on bg, content anchored to the bottom (thumb zone). `alert`: the result is announced. */
+function Plain({ children, alert }: { children: ReactNode; alert?: boolean }) {
+  return (
+    <main className="zp-narrow flex min-h-[calc(100svh-8rem)] flex-1 flex-col justify-end gap-6 pt-6 pb-12">
+      <div className="flex flex-col gap-6" role={alert ? "alert" : undefined}>
         {children}
       </div>
     </main>
   );
 }
 
-function Big({ children }: { children: React.ReactNode }) {
-  return <h1 className="text-4xl font-bold leading-tight">{children}</h1>;
+/** Full-bleed signal screen over the whole viewport, wordmark on top, result anchored to the bottom. */
+function Signal({ tone, children }: { tone: "admit" | "deny"; children: ReactNode }) {
+  const locale = useLocale();
+  return (
+    <main
+      className={cx(
+        "zp-signal zp-signal--phone fixed inset-0 z-[600] overflow-y-auto",
+        tone === "deny" && "zp-signal--deny",
+      )}
+    >
+      <div className="flex items-center justify-between text-label">
+        <Link href="/" className="text-[17px] leading-6 font-semibold tracking-[-0.03em] text-signal-ink no-underline">
+          ZPass
+        </Link>
+        <span aria-hidden>{locale === "kk" ? "KZ" : locale.toUpperCase()}</span>
+      </div>
+      <div className="mx-auto flex w-full max-w-[440px] flex-col gap-6" role="alert">
+        {children}
+      </div>
+    </main>
+  );
 }

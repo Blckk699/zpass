@@ -1,41 +1,51 @@
 {
   "heading": { "checkin": "Entry check", "access": "Course access" },
-  "checking": "Checking your pass…",
-  "passNo": "Pass № {fp}",
+  "signing": "Signing…",
+  "signingBody": "The key stays in this browser.",
   "backToOffer": "Back to the offer page",
+  "myPasses": "My passes",
+  "allPasses": "All passes in this browser",
   "retry": "Try again",
-  "choose": "This browser has several passes for this offer. Choose the one to use:",
+  "retryTitle": "Could not check the pass",
+  "choose": "This browser has several passes for this offer. Choose one.",
   "success": {
-    "checkin": "Welcome in!",
-    "checkinHint": "Your pass is accepted. The staff screen shows it too.",
+    "checkin": "You’re in",
+    "checkinHint": "Pass accepted. The checker sees it too.",
     "access": "Access granted",
     "accessHint": "Opening the course…"
   },
-  "failed": {
-    "title": "Not accepted",
-    "checkinHint": "Ask the staff to show a fresh code if you want to try again.",
-    "accessHint": "Go back to the offer page and open the course again."
-  },
+  "failed": { "title": "Not accepted" },
   "reason": {
-    "not_paid": "This pass isn't paid yet. Wait until the payment is confirmed and try again.",
-    "already_used": "This pass has already been used to enter.",
-    "bad_signature": "The key in this browser doesn't match this pass.",
-    "wrong_event": "This pass is for a different event or course.",
-    "expired": "This code has expired or was already used. Scan a fresh one.",
-    "unknown_order": "ZPass doesn't know this pass.",
+    "already_used": "This pass has already been used.",
+    "wrong_event": "This pass is for something else.",
+    "bad_signature": "The key in this browser does not match the pass.",
+    "unknown_order": "ZPass does not know this pass.",
     "rate_limited": "Too many attempts. Wait a minute and try again.",
-    "network": "Couldn't reach the server. Check your connection and try again."
+    "network": "Could not reach the server. Check your connection and try again."
   },
-  "closed": {
-    "title": "This code has expired",
-    "checkin": "Codes at the entrance change every minute. Scan the one on the staff screen now.",
+  "fix": {
+    "already_used": "One pass, one entry.",
+    "wrong_event": "Find the right one in “My passes”.",
+    "bad_signature": "Open your backup link to restore the right key.",
+    "unknown_order": "Find the right one in “My passes”."
+  },
+  "notPaid": {
+    "title": "This pass is not paid yet",
+    "body": "Wait for the payment to confirm, about 30 seconds, then scan a new code.",
+    "check": "Check the payment"
+  },
+  "stale": {
+    "title": "This code is stale",
+    "checkin": "Door codes change every 45 seconds. Scan the one on the screen now.",
     "access": "Open the course again from the offer page."
   },
   "noPass": {
-    "title": "Pass not found in this browser",
-    "body": "Open your backup link (from the pass page) in this browser and scan again.",
-    "hint": "Passes live in the browser where you bought them. If your camera opened a different browser, open the backup link there or scan from your usual browser.",
-    "myPasses": "Passes in this browser"
+    "title": "No pass in this browser",
+    "body": "The pass lives where you bought it. The camera may have opened another browser.",
+    "step1": "Open your backup link in this browser.",
+    "step2": "Scan the code on the checker’s screen again.",
+    "paste": "Paste a backup link",
+    "inApp": "Opened inside Telegram or another app? Choose “Open in browser” in its menu and scan again."
   },
   "notFound": {
     "title": "Code not found",
