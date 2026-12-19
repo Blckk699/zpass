@@ -1,4 +1,25 @@
 {
   "appName": "ZPass",
-  "tagline": "Pay in shielded ZEC, get an anonymous pass."
+  "tagline": "Pay in shielded ZEC and get an anonymous pass.",
+  "testnet": "testnet",
+  "system": {
+    "errorTitle": "Something broke on our side",
+    "errorBody": "Your pass and payment are safe. Try again in a minute.",
+    "toHome": "To the home page",
+    "tryAgain": "Try again",
+    "linkCopied": "Link copied",
+    "requestCopied": "Payment request copied",
+    "offline": "No connection. Trying again…",
+    "retry": "Retry",
+    "tooMany": "Too many attempts. Wait a minute.",
+    "orderNotFoundTitle": "Order not found",
+    "orderNotFoundBody": "We do not know this order. If you paid, the pass is still in “My passes”."
+  },
+  "status": {
+    "awaiting": "Awaiting payment",
+    "confirming": "Confirming",
+    "paid": "Paid",
+    "underpaid": "Underpaid",
+    "used": "Used at the door"
+  }
 }

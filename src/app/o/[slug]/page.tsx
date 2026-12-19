@@ -1,9 +1,17 @@
+// Offer page (README "OfferHeader", Screens: Offer-Event, Offer-Event-Desktop, Fund). No cover: type word, title,
+// organizer with a verified Status, facts as a two-column list, prose. Price + the slot's buy action sit in
+// columns 9–12 on desktop and after the content on phones. Slots own their insides (#6 #7 #8 #9).
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getDb, schema } from "@/db";
+import { getKztPerZec } from "@/lib/rates";
 import { Text } from "@/components/shell/Text";
 import { formatKzt } from "@/components/shell/format";
+import { Facts } from "@/components/ui/Table";
+import { Note } from "@/components/ui/Note";
+import { PriceBlock } from "@/components/ui/PriceBlock";
+import { Kind, Status } from "@/components/ui/Status";
 import { EventSlot } from "@/components/slots/EventSlot";
 import { CourseSlot } from "@/components/slots/CourseSlot";
 import { FundraiserSlot } from "@/components/slots/FundraiserSlot";
@@ -38,10 +46,29 @@ async function loadOffer(rawSlug: string) {
   return { offer: offer as OfferPublic, orgName, orgUrl, verified };
 }
 
+/** "Sunday, 20 December, 19:00" in Astana time (UTC+5), same shape in every language. */
+function formatStart(ms: number, locale: string): string {
+  const tag = locale === "kk" ? "kk-KZ" : locale === "ru" ? "ru-RU" : "en-GB";
+  const parts = new Intl.DateTimeFormat(tag, {
+    weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Etc/GMT-5",
+  }).formatToParts(new Date(ms));
+  const p = (type: string) => parts.find((x) => x.type === type)?.value ?? "";
+  const weekday = p("weekday");
+  return `${weekday.charAt(0).toLocaleUpperCase(tag) + weekday.slice(1)}, ${p("day")} ${p("month")}, ${p("hour")}:${p("minute")}`;
+}
+
+async function rate(): Promise<number | null> {
+  try {
+    return await getKztPerZec();
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata({ params }: PageProps<"/o/[slug]">) {
   const { slug } = await params;
   const data = await loadOffer(slug);
-  return { title: data?.offer.title ?? "ZPass" };
+  return data ? { title: data.offer.title } : {};
 }
 
 export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
@@ -51,55 +78,81 @@ export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
   const { offer, orgName, verified } = data;
   const t = await getTranslations("offer");
   const locale = await getLocale();
+  const kztPerZec = offer.priceKzt != null || offer.type === "fundraiser" ? await rate() : null;
 
-  const typeLabel = t(`type.${offer.type}`);
-  const startsAt = offer.startsAt
-    ? new Intl.DateTimeFormat(locale === "kk" ? "kk-KZ" : locale === "ru" ? "ru-RU" : "en-GB", { dateStyle: "long", timeStyle: "short" }).format(new Date(offer.startsAt))
-    : null;
+  const isFund = offer.type === "fundraiser";
+  const facts = [
+    offer.startsAt ? { key: "when", label: t("when"), value: formatStart(offer.startsAt, locale) } : null,
+    offer.goalKzt != null ? { key: "goal", label: t("goal"), value: formatKzt(offer.goalKzt, locale) } : null,
+  ].filter((f): f is NonNullable<typeof f> => f != null);
+
+  const slot =
+    offer.type === "event" ? <EventSlot offer={offer} /> :
+    offer.type === "course" ? <CourseSlot offer={offer} /> :
+    <FundraiserSlot offer={offer} />;
+
+  const notes = (
+    <div className="flex flex-col gap-2">
+      <Note>{t("privacyNote")} {t("passNote")}</Note>
+      {kztPerZec && <Note>{t("rateNote", { rate: formatKzt(Math.round(kztPerZec), locale) })}</Note>}
+    </div>
+  );
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
-      <p className="text-sm font-medium text-accent-strong">{typeLabel}</p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl text-balance">{offer.title}</h1>
-      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
-        <span>{t("by", { name: orgName })}</span>
-        {verified && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-medium text-foreground">
-            <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" className="text-accent-strong"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            {t("verified")}
-          </span>
+    <main className="zp-container pt-6 pb-12 lg:pt-12">
+      <div className="zp-cols">
+        <div className="flex min-w-0 flex-col gap-8 lg:col-span-7">
+          <header className="flex flex-col gap-2">
+            <Kind>{t(`type.${offer.type}`)}</Kind>
+            <h1 className={offer.title.length > 40 ? "text-title-lg lg:text-display-lg" : "text-display-md lg:text-display-lg"}>
+              {offer.title}
+            </h1>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-text-muted">{orgName}</span>
+              {verified && <Status kind="verified">{t("verified")}</Status>}
+            </p>
+          </header>
+
+          {facts.length > 0 && <Facts items={facts} />}
+
+          {offer.descriptionMd && <Text>{offer.descriptionMd}</Text>}
+
+          {isFund && (
+            <>
+              <section aria-label={t("actionLabel")} className="flex flex-col gap-4">
+                {slot}
+              </section>
+              {notes}
+              <section aria-labelledby="spending" className="zp-sec">
+                <h2 id="spending">{t("spendingTitle")}</h2>
+                <SpendingSlot offer={offer} />
+              </section>
+            </>
+          )}
+        </div>
+
+        {!isFund && (
+          <aside aria-label={t("actionLabel")} className="flex flex-col gap-6 lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9">
+            {offer.priceKzt != null && (
+              <>
+                <PriceBlock
+                  className="lg:hidden"
+                  kzt={formatKzt(offer.priceKzt, locale)}
+                  zec={kztPerZec ? (offer.priceKzt / kztPerZec).toFixed(8) : null}
+                />
+                <PriceBlock
+                  className="hidden lg:flex"
+                  size="lg"
+                  kzt={formatKzt(offer.priceKzt, locale)}
+                  zec={kztPerZec ? (offer.priceKzt / kztPerZec).toFixed(8) : null}
+                />
+              </>
+            )}
+            {slot}
+            {notes}
+          </aside>
         )}
-      </p>
-
-      {(startsAt || offer.priceKzt != null || offer.goalKzt != null) && (
-        <dl className="mt-6 grid grid-cols-2 gap-3">
-          {offer.priceKzt != null && (
-            <div className="card p-4"><dt className="text-xs text-muted">{t("price")}</dt><dd className="mt-1 text-xl font-semibold">{formatKzt(offer.priceKzt, locale)}</dd></div>
-          )}
-          {offer.goalKzt != null && (
-            <div className="card p-4"><dt className="text-xs text-muted">{t("goal")}</dt><dd className="mt-1 text-xl font-semibold">{formatKzt(offer.goalKzt, locale)}</dd></div>
-          )}
-          {startsAt && (
-            <div className="card p-4"><dt className="text-xs text-muted">{t("when")}</dt><dd className="mt-1 text-sm font-medium">{startsAt}</dd></div>
-          )}
-        </dl>
-      )}
-
-      {offer.descriptionMd && <div className="mt-6"><Text>{offer.descriptionMd}</Text></div>}
-
-      <section className="mt-8 card p-5" aria-label={t("actionLabel")}>
-        {offer.type === "event" && <EventSlot offer={offer} />}
-        {offer.type === "course" && <CourseSlot offer={offer} />}
-        {offer.type === "fundraiser" && <FundraiserSlot offer={offer} />}
-        <p className="mt-4 text-xs text-muted">{t("privacyNote")}</p>
-      </section>
-
-      {offer.type === "fundraiser" && (
-        <section className="mt-8">
-          <h2 className="text-lg font-semibold">{t("spendingTitle")}</h2>
-          <div className="mt-3"><SpendingSlot offer={offer} /></div>
-        </section>
-      )}
+      </div>
     </main>
   );
 }

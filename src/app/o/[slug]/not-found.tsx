@@ -1,13 +1,20 @@
-import Link from "next/link";
+// README "EmptyState" (Screens: Sys-Offer-404): code, title, one sentence, one button, anchored to the bottom.
 import { getTranslations } from "next-intl/server";
+import { ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export default async function NotFound() {
   const t = await getTranslations("offer");
   return (
-    <main className="mx-auto max-w-2xl px-4 py-20 text-center">
-      <h1 className="text-2xl font-semibold">{t("notFoundTitle")}</h1>
-      <p className="mt-2 text-muted">{t("notFoundBody")}</p>
-      <Link href="/" className="btn-secondary mt-6">{t("backHome")}</Link>
+    <main className="zp-container flex min-h-[60vh] flex-1 flex-col pt-8 pb-12">
+      <EmptyState
+        className="max-w-[440px]"
+        fill
+        code="404"
+        title={t("notFoundTitle")}
+        body={t("notFoundBody")}
+        actions={<ButtonLink href="/" variant="primary" size="lg">{t("backHome")}</ButtonLink>}
+      />
     </main>
   );
 }
