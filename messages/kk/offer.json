@@ -1,0 +1,25 @@
+{
+  "type": {
+    "event": "Іс-шара",
+    "course": "Курс",
+    "fundraiser": "Жинақ"
+  },
+  "by": "ұйымдастырушы: {name}",
+  "verified": "Мекенжай расталған",
+  "price": "Бағасы",
+  "goal": "Мақсат",
+  "when": "Басталуы",
+  "actionLabel": "Сатып алу",
+  "buyTicket": "Билет алу",
+  "buyCourse": "Курсты алу",
+  "donate": "Қайырымдылық жасау",
+  "donationAmount": "Сомасы",
+  "starting": "Іске қосылуда…",
+  "purchaseError": "Төлемді бастау мүмкін болмады. Қайталап көріңіз.",
+  "privacyNote": "Shielded ZEC-пен төлем. Аккаунт пен email қажет емес.",
+  "spendingTitle": "Қаражат неге жұмсалды",
+  "spendingEmpty": "Шығындар әлі жарияланбаған.",
+  "notFoundTitle": "Ұсыныс табылмады",
+  "notFoundBody": "Бұл сілтеме белсенді ұсынысқа апармайды.",
+  "backHome": "Басты бетке"
+}

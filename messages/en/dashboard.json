@@ -1,0 +1,23 @@
+{
+  "loggedOutTitle": "Organizer dashboard",
+  "loggedOutBody": "Open the private login link you received from the ZPass team. It looks like this and signs you in on this device.",
+  "welcome": "Your offers and sales at a glance.",
+  "verified": "Address verified",
+  "createTitle": "Create an offer",
+  "create": {
+    "event": "Event",
+    "course": "Course",
+    "fundraiser": "Fundraiser"
+  },
+  "offersTitle": "Your offers",
+  "noOffers": "No offers yet. Create the first one above.",
+  "types": {
+    "event": "Event",
+    "course": "Course",
+    "fundraiser": "Fundraiser"
+  },
+  "paidOrders": "{count, plural, one {# paid order} other {# paid orders}}",
+  "toolsTitle": "Tools",
+  "spends": "Spending",
+  "wallet": "Wallet"
+}

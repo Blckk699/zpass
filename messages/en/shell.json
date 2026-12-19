@@ -1,0 +1,45 @@
+{
+  "navLabel": "Main",
+  "myPasses": "My passes",
+  "organizers": "Organizers",
+  "language": "Language",
+  "footerNote": "Testnet only · no accounts, no emails",
+  "kicker": "Private payments, anonymous access",
+  "heroTitle": "Pay in shielded ZEC. Get a pass nobody can trace to you.",
+  "heroBody": "ZPass sells tickets, courses and fundraiser donations without accounts or emails. Your pass lives in your browser and proves access with a signature.",
+  "tryDemo": "Try a demo",
+  "forOrganizers": "For organizers",
+  "howTitle": "How it works",
+  "steps": {
+    "pay": {
+      "title": "Pay in shielded ZEC",
+      "body": "Scan a QR code. The payment is private and goes straight to the organizer."
+    },
+    "pass": {
+      "title": "Get an anonymous pass",
+      "body": "A key pair is made in your browser. Only you hold it, no sign-up."
+    },
+    "prove": {
+      "title": "Prove access with a signature",
+      "body": "At the door or before a lesson, sign a challenge. No name, no email."
+    }
+  },
+  "demosTitle": "Three things you can sell",
+  "demos": {
+    "meetup": {
+      "type": "Tickets",
+      "title": "Meetup tickets",
+      "body": "Limited seats, single-use check-in at the entrance."
+    },
+    "course": {
+      "type": "Courses",
+      "title": "Paid course",
+      "body": "Unlock lessons and files with your pass."
+    },
+    "fundraiser": {
+      "type": "Fundraisers",
+      "title": "Fundraiser",
+      "body": "Donate any amount, see how funds are spent."
+    }
+  }
+}
