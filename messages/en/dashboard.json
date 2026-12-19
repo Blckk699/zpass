@@ -19,5 +19,6 @@
   "paidOrders": "{count, plural, one {# paid order} other {# paid orders}}",
   "toolsTitle": "Tools",
   "spends": "Spending",
-  "wallet": "Wallet"
+  "wallet": "Wallet",
+  "checkerLink": "Door check link"
 }

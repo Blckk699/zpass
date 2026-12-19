@@ -19,5 +19,6 @@
   "paidOrders": "{count, plural, one {# төленген тапсырыс} other {# төленген тапсырыс}}",
   "toolsTitle": "Құралдар",
   "spends": "Шығындар",
-  "wallet": "Әмиян"
+  "wallet": "Әмиян",
+  "checkerLink": "Кіруді тексеру сілтемесі"
 }

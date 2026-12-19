@@ -68,6 +68,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{o.title}</p>
                   <Link href={`/o/${o.slug}`} className="text-sm text-accent-strong underline underline-offset-4">/o/{o.slug}</Link>
+                  {o.type === "event" && (
+                    <Link href={`/dashboard/new/event/${o.id}`} className="ml-3 text-sm text-muted underline underline-offset-4">
+                      {t("checkerLink")}
+                    </Link>
+                  )}
                 </div>
                 <span className="rounded-full bg-border/60 px-2.5 py-0.5 text-xs font-medium">{t(`types.${o.type}`)}</span>
                 <span className="text-sm text-muted tabular-nums">{t("paidOrders", { count: paid.get(o.id) ?? 0 })}</span>
