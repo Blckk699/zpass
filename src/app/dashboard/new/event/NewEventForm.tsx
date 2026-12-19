@@ -1,10 +1,14 @@
 "use client";
-import { useActionState, useState } from "react";
-import { useTranslations } from "next-intl";
+// README "Organizer forms" (Org-New-Event): label + underline fields in columns 1–7, the buyer preview as the one
+// tonal block in columns 9–12, one note, one ink primary.
+import { useActionState, useState, useSyncExternalStore } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ButtonLink, Button } from "@/components/ui/Button";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { Kind } from "@/components/ui/Status";
+import { Note } from "@/components/ui/Note";
+import { formatKzt } from "@/components/shell/format";
 import { createEventAction, type NewEventState } from "./actions";
-
-const input =
-  "mt-1 block w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-base outline-none focus:outline-2 focus:outline-accent-strong aria-[invalid=true]:border-red-600";
 
 function defaultStart(): string {
   // Next Saturday-ish: a week from now at 19:00, in the organizer's local time.
@@ -14,85 +18,116 @@ function defaultStart(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+const noop = () => () => {};
+
+type Preview = { title: string; price: string; capacity: string; startsLocal: string };
+
+function digits(v: string): number | null {
+  const s = v.replace(/[\s\u00a0\u202f]/g, "");
+  return /^\d+$/.test(s) ? Number(s) : null;
+}
+
 export function NewEventForm() {
   const t = useTranslations("event");
+  const locale = useLocale();
   const [state, formAction, pending] = useActionState<NewEventState, FormData>(createEventAction, {});
   const [start] = useState(defaultStart);
   const v = state.values ?? {};
   const err = state.errors ?? {};
+  const [preview, setPreview] = useState<Preview>({
+    title: v.title ?? "",
+    price: v.price ?? "",
+    capacity: v.capacity ?? "",
+    startsLocal: v.startsLocal || start,
+  });
 
-  const fieldError = (f: keyof NonNullable<NewEventState["errors"]>) =>
-    err[f] ? (
-      <p id={`${f}-err`} role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">
-        {t(`new.errors.${err[f]}`)}
-      </p>
-    ) : null;
+  const errorText = (f: keyof NonNullable<NewEventState["errors"]>) =>
+    err[f] ? t(f === "capacity" && err[f] === "tooSmall" ? "new.errors.seatsTooSmall" : `new.errors.${err[f]}`) : undefined;
+
+  const dateTag = locale === "kk" ? "kk-KZ" : locale === "ru" ? "ru-RU" : "en-GB";
+  // Server and browser differ in time zone and ICU data: format the date only after hydration.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  const startMs = mounted && preview.startsLocal ? new Date(preview.startsLocal).getTime() : NaN;
+  const when = Number.isFinite(startMs)
+    ? new Intl.DateTimeFormat(dateTag, {
+        // Browsers ship no Kazakh month names ("M12"): numeric date there.
+        ...(locale === "kk" ? { day: "2-digit", month: "2-digit", year: "numeric" } : { weekday: "long", day: "numeric", month: "long" }),
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(startMs)
+    : null;
+  const price = digits(preview.price);
+  const seats = digits(preview.capacity);
 
   return (
-    <form
-      className="mt-8 flex flex-col gap-5"
-      action={(fd) => {
-        // The browser knows the organizer's time zone: send the start as unix ms.
-        const local = fd.get("startsLocal");
-        const ms = typeof local === "string" && local ? new Date(local).getTime() : NaN;
-        fd.set("startsAt", Number.isFinite(ms) ? String(ms) : "");
-        formAction(fd);
-      }}
-    >
-      <label className="text-sm font-medium">
-        {t("new.fields.title")}
-        <input
-          name="title" required maxLength={120} defaultValue={v.title} placeholder={t("new.placeholders.title")}
-          aria-invalid={!!err.title} aria-describedby={err.title ? "title-err" : undefined} className={input}
-        />
-        {fieldError("title")}
-      </label>
+    <div className="zp-cols mt-10">
+      <form
+        className="flex flex-col gap-8 lg:col-span-7"
+        onInput={(e) => {
+          const fd = new FormData(e.currentTarget);
+          const g = (k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : "");
+          setPreview({ title: g("title"), price: g("price"), capacity: g("capacity"), startsLocal: g("startsLocal") });
+        }}
+        action={(fd) => {
+          // The browser knows the organizer's time zone: send the start as unix ms.
+          const local = fd.get("startsLocal");
+          const ms = typeof local === "string" && local ? new Date(local).getTime() : NaN;
+          fd.set("startsAt", Number.isFinite(ms) ? String(ms) : "");
+          formAction(fd);
+        }}
+      >
+        <Field label={t("new.fields.title")} error={errorText("title")}>
+          {(p) => <Input {...p} name="title" required maxLength={120} defaultValue={v.title} placeholder={t("new.placeholders.title")} />}
+        </Field>
 
-      <label className="text-sm font-medium">
-        {t("new.fields.description")} <span className="font-normal text-muted">{t("new.optional")}</span>
-        <textarea
-          name="description" rows={4} maxLength={5000} defaultValue={v.description} placeholder={t("new.placeholders.description")}
-          aria-invalid={!!err.description} className={`${input} resize-y`}
-        />
-        {fieldError("description")}
-      </label>
+        <Field label={t("new.fields.description")} hint={t("new.hints.description")} error={errorText("description")}>
+          {(p) => <Textarea {...p} name="description" rows={4} maxLength={5000} defaultValue={v.description} placeholder={t("new.placeholders.description")} />}
+        </Field>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <label className="text-sm font-medium">
-          {t("new.fields.price")}
-          <div className="relative">
-            <input
-              name="price" required inputMode="numeric" pattern="[0-9 ]*" defaultValue={v.price} placeholder="5000"
-              aria-invalid={!!err.price} className={`${input} pr-9`}
-            />
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">₸</span>
-          </div>
-          {fieldError("price")}
-        </label>
-        <label className="text-sm font-medium">
-          {t("new.fields.capacity")}
-          <input
-            name="capacity" required inputMode="numeric" pattern="[0-9 ]*" defaultValue={v.capacity} placeholder="50"
-            aria-invalid={!!err.capacity} className={input}
-          />
-          {fieldError("capacity")}
-        </label>
-      </div>
+        <Field label={t("new.fields.price")} hint={t("new.hints.price")} error={errorText("price")}>
+          {(p) => (
+            <span className="relative block">
+              <Input {...p} name="price" required inputMode="numeric" pattern="[0-9 ]*" defaultValue={v.price} placeholder="5000" className="pr-8" />
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 flex items-center text-text-muted">₸</span>
+            </span>
+          )}
+        </Field>
 
-      <label className="text-sm font-medium">
-        {t("new.fields.startsAt")}
-        <input
-          type="datetime-local" name="startsLocal" required defaultValue={v.startsLocal || start}
-          aria-invalid={!!err.startsAt} className={input}
-        />
-        {fieldError("startsAt")}
-      </label>
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
+          <Field label={t("new.fields.startsAt")} hint={t("new.hints.startsAt")} error={errorText("startsAt")}>
+            {(p) => <Input {...p} type="datetime-local" name="startsLocal" required defaultValue={v.startsLocal || start} />}
+          </Field>
+          <Field label={t("new.fields.capacity")} hint={t("new.hints.capacity")} error={errorText("capacity")}>
+            {(p) => <Input {...p} name="capacity" required inputMode="numeric" pattern="[0-9 ]*" defaultValue={v.capacity} placeholder="60" />}
+          </Field>
+        </div>
 
-      <p className="text-sm text-muted">{t("new.payoutNote")}</p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button type="submit" variant="primary" size="lg" loading={pending}>
+            {t("new.submit")}
+          </Button>
+          <ButtonLink href="/dashboard" variant="text">
+            {t("new.cancel")}
+          </ButtonLink>
+        </div>
+      </form>
 
-      <button type="submit" className="btn-primary self-start" disabled={pending}>
-        {pending ? t("new.creating") : t("new.submit")}
-      </button>
-    </form>
+      <aside aria-labelledby="zp-preview" className="flex flex-col gap-4 lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9">
+        <h2 id="zp-preview" className="text-label text-text-muted">{t("new.preview")}</h2>
+        <div className="flex flex-col gap-3 rounded-lg bg-surface p-6">
+          <Kind>{t("new.previewType")}</Kind>
+          <p className={`text-title-lg break-words ${preview.title.trim() ? "" : "text-text-muted"}`}>
+            {preview.title.trim() || t("new.placeholders.title")}
+          </p>
+          {when && <p className="text-body text-text-muted">{when}</p>}
+          <p className="flex items-baseline justify-between gap-4 pt-2">
+            <span className="text-title-md">{price != null ? formatKzt(price, locale) : "— ₸"}</span>
+            {seats != null && seats > 0 && <span className="text-body-sm text-text-muted">{t("slot.seatsLeft", { left: seats, capacity: seats })}</span>}
+          </p>
+        </div>
+        <Note>{t("new.afterPublish")}</Note>
+      </aside>
+    </div>
   );
 }

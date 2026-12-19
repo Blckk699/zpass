@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ButtonLink } from "@/components/ui/Button";
 import { getOrganizer } from "@/lib/session";
 import { NewEventForm } from "./NewEventForm";
 
@@ -14,10 +14,12 @@ export default async function NewEventPage() {
   if (!org) redirect("/dashboard");
   const t = await getTranslations("event");
   return (
-    <main className="max-w-xl">
-      <Link href="/dashboard" className="text-sm text-muted underline underline-offset-4">← {t("new.back")}</Link>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">{t("new.title")}</h1>
-      <p className="mt-2 text-muted">{t("new.lead")}</p>
+    <main>
+      <ButtonLink href="/dashboard" variant="text" size="sm">{t("new.back")}</ButtonLink>
+      <header className="mt-4 flex max-w-[40rem] flex-col gap-3">
+        <h1 className="text-display-md lg:text-display-lg">{t("new.title")}</h1>
+        <p className="text-body-lg text-text-muted">{t("new.lead")}</p>
+      </header>
       <NewEventForm />
     </main>
   );

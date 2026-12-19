@@ -1,36 +1,40 @@
 "use client";
+// README "BackupLinkBox" anatomy reused: the link on an underline (zp-copyrow) and one copy button. No box.
 import { useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
 
 const noop = () => () => {};
-import { useTranslations } from "next-intl";
 
-/** Absolute link (origin + path) with a copy button. The origin is read in the browser, so it works behind any proxy. */
-export function CopyLink({ path, label, secret = false }: { path: string; label: string; secret?: boolean }) {
+/**
+ * Absolute link (origin + path) with a copy button. The origin is read in the browser, so it works behind any proxy.
+ * `secret`: the fragment (#t=…) is masked on screen (screen sharing, shoulder surfing); the copy is the full link.
+ */
+export function CopyLink({ path, secret = false, primary = false, labelledBy }: { path: string; secret?: boolean; primary?: boolean; labelledBy?: string }) {
   const t = useTranslations("event");
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
   const [copied, setCopied] = useState(false);
   const url = origin + path;
+  const shown = secret ? url.replace(/#.*$/, "#t=••••••••") : url;
   return (
-    <div>
-      <p className="text-sm font-medium">{label}</p>
-      <div className={`mt-1 flex items-stretch gap-2 rounded-xl border ${secret ? "border-red-300 dark:border-red-900" : "border-border"} bg-surface p-1.5`}>
-        <code className="min-w-0 flex-1 self-center truncate px-2 font-mono text-sm" title={url}>{url}</code>
-        <button
-          type="button"
-          className="btn-secondary min-h-10 shrink-0 px-3 text-sm"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(url);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            } catch {
-              /* clipboard blocked: the link is selectable */
-            }
-          }}
-        >
-          {copied ? t("links.copied") : t("links.copy")}
-        </button>
-      </div>
+    <div className="zp-copyrow" aria-labelledby={labelledBy} role="group">
+      <code className="zp-copyrow__text" title={secret ? undefined : url}>{shown}</code>
+      <Button
+        variant={primary ? "primary" : "text"}
+        size={primary ? "md" : undefined}
+        className="shrink-0"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          } catch {
+            /* clipboard blocked: the public link is selectable */
+          }
+        }}
+      >
+        <span aria-live="polite">{copied ? t("links.copied") : t("links.copy")}</span>
+      </Button>
     </div>
   );
 }
