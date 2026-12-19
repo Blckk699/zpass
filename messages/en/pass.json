@@ -1,0 +1,32 @@
+{
+  "title": "Your pass",
+  "untitled": "ZPass pass",
+  "loading": "Loading…",
+  "polling": "Waiting for payment confirmation…",
+  "fingerprint": "Pass fingerprint",
+  "status": {
+    "awaiting": "Awaiting payment",
+    "seen": "Payment seen, confirming",
+    "paid": "Paid",
+    "underpaid": "Underpaid",
+    "unknown": "Status unknown"
+  },
+  "backup": {
+    "title": "Save your backup link",
+    "warning": "If you clear this browser's data or switch devices, the pass is lost. Save this link somewhere safe to restore it.",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "share": "Share",
+    "secretNote": "Anyone with this link can use your pass. Do not post it publicly."
+  },
+  "missing": {
+    "title": "This pass isn't stored in this browser",
+    "body": "Open your backup link to restore the pass here.",
+    "badLink": "The backup link is damaged or incomplete. Open the full link you saved."
+  },
+  "my": {
+    "title": "My passes",
+    "emptyTitle": "No passes in this browser yet",
+    "emptyBody": "Passes you buy here, or restore from a backup link, will appear in this list."
+  }
+}
