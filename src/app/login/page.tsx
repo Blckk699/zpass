@@ -1,8 +1,10 @@
-// /login — organizer sign-in (ticket #10): "Sign in with Zcash" (zcash.me OIDC, when configured) or
-// "Create organizer without account" (private login link, shown once).
+// /login — organizer sign-in (ticket #10, design v2 "Org-Login"): left-aligned, no cards. "Sign in with Zcash"
+// (zcash.me OIDC, when configured; otherwise shown disabled with the reason) or the no-account path: a private
+// sign-in link, shown once.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getOrganizer } from "@/lib/session";
+import { Button, ButtonLink, Note } from "@/components/ui";
 import { CreateOrganizer } from "./CreateOrganizer";
 
 export const dynamic = "force-dynamic";
@@ -17,36 +19,42 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const org = await getOrganizer();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">{t("loginTitle")}</h1>
-      <p className="mt-2 text-muted">{t("loginIntro")}</p>
+    <main className="zp-container pt-8 pb-16 lg:pt-16">
+      <div className="zp-cols">
+        <div className="flex flex-col gap-12 lg:col-span-7">
+          <section className="flex flex-col gap-4" aria-labelledby="login-h">
+            <h1 id="login-h" className="text-display-md lg:text-display-lg">{t("loginTitle")}</h1>
+            <p className="text-body-lg text-text-muted">{t("loginIntro")}</p>
 
-      {org && (
-        <p className="mt-4 card p-4 text-sm">
-          {t("alreadySignedIn", { name: org.profileName })}{" "}
-          <Link href="/dashboard" className="text-accent-strong underline underline-offset-4">{t("toDashboard")}</Link>
-        </p>
-      )}
-      {err && <p role="alert" className="mt-4 rounded-xl border border-red-300 p-4 text-sm text-red-700 dark:text-red-400">{t(`error.${err}`)}</p>}
+            {org && (
+              <p className="text-body">
+                {t("alreadySignedIn", { name: org.profileName })} <Link href="/dashboard">{t("toDashboard")}</Link>
+              </p>
+            )}
+            {err && <Note tone="alert">{t(`error.${err}`)}</Note>}
 
-      <section className="mt-8 card p-5" aria-labelledby="zcashme">
-        <h2 id="zcashme" className="text-lg font-semibold">{t("zcashmeTitle")}</h2>
-        <p className="mt-1 text-sm text-muted">{t("zcashmeBody")}</p>
-        {oidcEnabled ? (
-          <a href="/api/auth/zcashme/start" className="btn-primary mt-4">{t("zcashmeButton")}</a>
-        ) : (
-          <>
-            <button type="button" className="btn-primary mt-4" disabled>{t("zcashmeButton")}</button>
-            <p className="mt-2 text-xs text-muted">{t("zcashmeUnavailable")}</p>
-          </>
-        )}
-      </section>
+            <div className="mt-2 flex flex-col items-start gap-2">
+              {oidcEnabled ? (
+                <ButtonLink href="/api/auth/zcashme/start" variant="primary" size="lg" className="max-sm:w-full">
+                  {t("zcashmeButton")}
+                </ButtonLink>
+              ) : (
+                <Button variant="primary" size="lg" disabled aria-describedby="zcashme-off" className="max-sm:w-full">
+                  {t("zcashmeButton")}
+                </Button>
+              )}
+              {oidcEnabled ? <Note>{t("zcashmeOpens")}</Note> : <Note id="zcashme-off">{t("zcashmeUnavailable")}</Note>}
+            </div>
+            <Note>{t("buyerNote")}</Note>
+          </section>
 
-      <section className="mt-6 card p-5" aria-labelledby="noaccount">
-        <h2 id="noaccount" className="text-lg font-semibold">{t("createTitle")}</h2>
-        <p className="mt-1 text-sm text-muted">{t("createBody")}</p>
-        <CreateOrganizer />
-      </section>
+          <section className="zp-sec" aria-labelledby="noaccount">
+            <h2 id="noaccount">{t("createTitle")}</h2>
+            <p className="text-text-muted">{t("createBody")}</p>
+            <CreateOrganizer />
+          </section>
+        </div>
+      </div>
     </main>
   );
 }

@@ -1,7 +1,9 @@
 "use client";
+// The no-account path: a name, then the private sign-in link shown once in a well with a copy action and a plain
+// warning. Behaviour unchanged: POST /api/organizer → { loginPath } (rate limited server-side).
 import { useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Button, ButtonLink, Field, Input, Note, Surface } from "@/components/ui";
 
 export function CreateOrganizer() {
   const t = useTranslations("onboarding");
@@ -30,31 +32,46 @@ export function CreateOrganizer() {
     }
   }
 
+  async function copy() {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      /* clipboard blocked: the link in the well is selectable */
+    }
+  }
+
   if (link) {
     return (
-      <div className="mt-4 flex flex-col gap-3">
-        <p role="alert" className="rounded-xl border border-accent bg-accent/10 p-3 text-sm">{t("linkWarning")}</p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label={t("linkLabel")}
-            className="h-11 w-full rounded-xl border border-border bg-surface px-3 font-mono text-xs" />
-          <button type="button" className="btn-secondary" onClick={async () => { await navigator.clipboard.writeText(link); setCopied(true); }}>
-            {copied ? t("copied") : t("copy")}
-          </button>
+      <div className="mt-2 flex flex-col gap-4">
+        <h3 id="link-h" className="text-title-md">{t("linkTitle")}</h3>
+        <p className="text-text-muted">{t("linkBody")}</p>
+        <Surface variant="well" aria-label={t("linkLabel")} className="select-all">{link}</Surface>
+        <div>
+          <Button variant="text" onClick={copy} aria-live="polite">{copied ? t("copied") : t("copy")}</Button>
         </div>
-        <Link href="/dashboard/wallet" className="btn-primary self-start">{t("continueToWallet")}</Link>
+        <Note tone="alert">{t("linkWarning")}</Note>
+        <div>
+          <ButtonLink href="/dashboard/wallet" variant="primary" size="lg" className="max-sm:w-full">{t("continueToWallet")}</ButtonLink>
+        </div>
       </div>
     );
   }
 
+  const fieldError = error === "error.bad_name" ? t(error) : undefined;
   return (
-    <form onSubmit={submit} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-      <label className="flex-1 text-sm font-medium">
-        {t("nameLabel")}
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required placeholder={t("namePlaceholder")}
-          className="mt-1 h-11 w-full rounded-xl border border-border bg-surface px-3" />
-      </label>
-      <button type="submit" className="btn-primary" disabled={busy || !name.trim()}>{busy ? t("creating") : t("createButton")}</button>
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400 sm:basis-full">{t(error)}</p>}
+    <form onSubmit={submit} className="mt-2 flex flex-col gap-6">
+      <Field label={t("nameLabel")} hint={t("nameHint")} error={fieldError}>
+        {(p) => (
+          <Input {...p} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoComplete="organization"
+            placeholder={t("namePlaceholder")} />
+        )}
+      </Field>
+      {error && !fieldError && <Note tone="alert">{t(error)}</Note>}
+      <div>
+        <Button type="submit" loading={busy} disabled={!name.trim()} className="max-sm:w-full">{t("createButton")}</Button>
+      </div>
     </form>
   );
 }
