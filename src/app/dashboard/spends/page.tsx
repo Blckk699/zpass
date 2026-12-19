@@ -30,7 +30,7 @@ export default async function SpendsDashboardPage() {
   const spends = organizerSpends(db, org.id);
   const fundraisers = organizerFundraisers(db, org.id);
   const locale = await getLocale();
-  const day = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium" });
+  const day = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium", timeZone: "Asia/Almaty" });
 
   return (
     <main>

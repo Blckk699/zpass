@@ -22,7 +22,7 @@ export async function SpendingSlot({ offer }: { offer: OfferPublic }) {
   const list = fundraiserSpends(db, offer.id);
   const unattached = unattachedSummary(db, offer.organizerId);
   const rate = await getKztPerZec().catch(() => null);
-  const day = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium" });
+  const day = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium", timeZone: "Asia/Almaty" });
 
   const tiles = [
     { key: "raised", zat: totals.raisedZat },
