@@ -45,10 +45,18 @@
 3. [ ] Дождаться подтверждения и **сохранить номер отправки**.
 4. [ ] Отправить до **22:00** (жёсткий дедлайн 23:59).
 
-## 5. Проверка с чистого клона (сделано 19.12 на `main` b263956)
-macOS + OrbStack (Docker 29.8), Node 24, отдельный compose-проект:
-`git clone` → `npm ci` (≈ 5 с) → `cp .env.example .env` + пароль → `docker compose up -d --build` → `npm run seed`
-(кошелёк и 3 демо-предложения) → `npm test` (13 файлов, 107 тестов) → `npm run typecheck` → `npx next build` →
-`next start` + `npm run worker`: `/`, `/o/demo-meetup`, `/o/demo-course`, `/o/demo-fundraiser`, `/my`, `/dashboard`
-отдают 200, `POST /api/orders` возвращает адрес, сумму и ZIP-321 URI, воркер синхронизирует каждые 10 с.
-**Повторить после слияния #9 и #10 на финальном коммите.**
+## 5. Проверка с чистого клона (повторена 19.12 на `main` 49f9d48, после слияния #9, #10, #12 и Design v2)
+macOS + OrbStack, Node 24.22, отдельный compose-проект, шаги из README без изменений:
+`git clone` → `npm ci` (≈ 6 с) → `cp .env.example .env` + пароль → `docker compose up -d --build` → `npm run seed`
+(кошелёк `org-demo` и 3 демо-предложения) → `npm test` (17 файлов, 149 тестов) → `npm run typecheck` → `npm run lint`
+→ `npm run build` → `npm start` + `npm run worker`:
+- `/`, `/o/demo-meetup`, `/o/demo-course`, `/o/demo-fundraiser`, `/login`, `/my` отдают 200;
+- `POST /api/orders` возвращает адрес `utest1…`, 5 000 ₸ ≈ 0.01605 TAZ и ZIP-321 URI с memo `ZPASS1:<pubkey>`;
+- `/pay/<orderId>` и `/p/<orderId>` отдают 200, воркер синхронизирует каждые 10 с, ошибок в логах нет.
+
+Заметки:
+- `npm run seed` вызывает `docker compose exec zecd`, поэтому при запуске стека под другим именем проекта
+  (`-p`) нужен `COMPOSE_PROJECT_NAME`. При обычных шагах README это не мешает.
+- npm 11 предупреждает про install-скрипты (esbuild, @swc/core, fsevents); на сборку и тесты это не влияет.
+
+**Если в `main` ещё что-то сольют — повторить на новом коммите.** Хеш для формы: `git rev-parse HEAD` на финальном `main`.
