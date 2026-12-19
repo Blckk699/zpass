@@ -18,14 +18,14 @@ export function LanguageSwitcher({ current, label }: { current: string; label: s
   }
 
   return (
-    <div role="group" aria-label={label} className="ml-1 flex rounded-lg border border-border p-0.5 text-xs font-medium" data-pending={pending}>
+    <div role="group" aria-label={label} className="ml-0.5 sm:ml-1 flex shrink-0 rounded-lg border border-border p-0.5 text-xs font-medium" data-pending={pending}>
       {LOCALES.map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => pick(l)}
           aria-pressed={l === current}
-          className={`rounded-md px-2 py-1.5 transition-colors ${
+          className={`rounded-md px-1.5 sm:px-2 py-1.5 transition-colors ${
             l === current ? "bg-accent text-accent-ink" : "text-muted hover:text-foreground"
           }`}
         >
