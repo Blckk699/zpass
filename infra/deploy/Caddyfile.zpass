@@ -1,0 +1,20 @@
+# ZPass — paste into /opt/edge/Caddyfile (shared edge Caddy), then:
+#   docker compose -f /opt/edge/compose.yml restart caddy
+# The app container joins the external network qazmap_default with alias "zpass".
+# Deliberately NO `log` directive: never record client IPs next to /p/, /c/, /pay/, /check/ paths.
+zpass.systm.kz {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	# Course file uploads are capped at 50 MB by the app; leave headroom for multipart overhead.
+	request_body {
+		max_size 52MB
+	}
+	reverse_proxy zpass:3000 {
+		header_down -Server
+	}
+}

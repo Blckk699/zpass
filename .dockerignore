@@ -1,0 +1,16 @@
+# Keep the build context small and secret-free.
+node_modules
+.next
+data
+.env*
+!.env.example
+.claude
+.git
+.github
+coverage
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.DS_Store
+infra/zecd
+docker-compose*.yml

@@ -1,0 +1,105 @@
+# ZPass production stack (zpass.systm.kz). See infra/deploy/README.md.
+#   docker compose -f docker-compose.prod.yml -p zpass up -d --build
+# No host ports are published: the shared edge Caddy (/opt/edge) reaches the app over the external
+# network `qazmap_default` at zpass:3000 and terminates TLS. zecd is reachable only inside this project.
+name: zpass
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
+x-app-env: &app-env
+  ZECD_RPC_URL: http://zecd:18232
+  ZPASS_DB_PATH: /data/zpass.sqlite
+  ZPASS_FILES_DIR: /data/files
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  read_only: true
+
+services:
+  zecd:
+    build: ./infra/zecd
+    env_file: .env.prod
+    volumes:
+      - zecd-data:/data
+    healthcheck:
+      # The image has curl; /healthz answers once the RPC server is up (readiness = synced is /readyz).
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9233/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    restart: unless-stopped
+    mem_limit: 768m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  app:
+    build:
+      context: .
+      dockerfile: infra/deploy/Dockerfile
+    image: zpass-app:latest
+    env_file: .env.prod
+    environment: *app-env
+    volumes:
+      - app-data:/data
+    tmpfs:
+      - /tmp:size=64m
+      - /app/.next/cache:size=128m,uid=1000,gid=1000
+    expose:
+      - "3000"
+    networks:
+      default:
+      edge:
+        aliases:
+          - zpass
+    depends_on:
+      zecd:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 768m
+    <<: *hardening
+    logging: *logging
+
+  worker:
+    # Same image as app (identical build => cache hit); listed so `up --build` never tries to pull it.
+    build:
+      context: .
+      dockerfile: infra/deploy/Dockerfile
+    image: zpass-app:latest
+    command: ["node", "dist/worker.mjs"]
+    env_file: .env.prod
+    environment: *app-env
+    volumes:
+      - app-data:/data
+    tmpfs:
+      - /tmp:size=16m
+    # Uses the app image built above; no HTTP server, so no healthcheck.
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 256m
+    <<: *hardening
+    logging: *logging
+
+networks:
+  default:
+  edge:
+    name: qazmap_default
+    external: true
+
+volumes:
+  zecd-data:
+  app-data:
