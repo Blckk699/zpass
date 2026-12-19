@@ -1,0 +1,25 @@
+{
+  "type": {
+    "event": "Событие",
+    "course": "Курс",
+    "fundraiser": "Сбор"
+  },
+  "by": "организатор: {name}",
+  "verified": "Адрес подтверждён",
+  "price": "Цена",
+  "goal": "Цель",
+  "when": "Начало",
+  "actionLabel": "Покупка",
+  "buyTicket": "Купить билет",
+  "buyCourse": "Купить курс",
+  "donate": "Задонатить",
+  "donationAmount": "Сумма",
+  "starting": "Запускаем…",
+  "purchaseError": "Не удалось начать оплату. Попробуйте ещё раз.",
+  "privacyNote": "Оплата в shielded ZEC. Без аккаунта и email.",
+  "spendingTitle": "На что потрачены средства",
+  "spendingEmpty": "Расходы пока не опубликованы.",
+  "notFoundTitle": "Предложение не найдено",
+  "notFoundBody": "Эта ссылка не ведёт на активное предложение.",
+  "backHome": "На главную"
+}

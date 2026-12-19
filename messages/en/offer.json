@@ -1,0 +1,25 @@
+{
+  "type": {
+    "event": "Event",
+    "course": "Course",
+    "fundraiser": "Fundraiser"
+  },
+  "by": "by {name}",
+  "verified": "Address verified",
+  "price": "Price",
+  "goal": "Goal",
+  "when": "Starts",
+  "actionLabel": "Purchase",
+  "buyTicket": "Buy ticket",
+  "buyCourse": "Buy course",
+  "donate": "Donate",
+  "donationAmount": "Amount",
+  "starting": "Starting…",
+  "purchaseError": "Could not start the payment. Please try again.",
+  "privacyNote": "Paid in shielded ZEC. No account, no email.",
+  "spendingTitle": "How funds are spent",
+  "spendingEmpty": "No spending published yet.",
+  "notFoundTitle": "Offer not found",
+  "notFoundBody": "This link does not lead to an active offer.",
+  "backHome": "Back to home"
+}
