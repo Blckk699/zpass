@@ -17,9 +17,7 @@ verifiable fundraisers — the buyer never gives an email, a phone number, a nam
 | Name | Role |
 |---|---|
 | Aleksandr (GitHub `Blckk699`) | Team lead, core: architecture, zecd integration, buy flow, pass wallet, challenges, app shell, deploy |
-| *Name* (GitHub `N1kollo`) | Spending report (#9), organizer onboarding (#10), submission (#12) |
-| *Name* | *Role* |
-| *Name* | *Role* |
+| Nikolay (GitHub `N1kollo`) | Spending report (#9), organizer onboarding (#10), submission (#12) |
 
 ---
 
@@ -244,8 +242,9 @@ Expected: all test files pass, no type errors, build succeeds.
 ---
 
 ## 9. Existing work and AI assistance
-- **Before Build Weekend:** design and spec only ([docs/ZPass-design.md](docs/ZPass-design.md),
-  [docs/ZPass-spec.md](docs/ZPass-spec.md)); all code was written during the event.
+- **Before Build Weekend:** research and idea selection only. The spec
+  ([docs/ZPass-spec.md](docs/ZPass-spec.md)), design decisions ([docs/ZPass-design.md](docs/ZPass-design.md))
+  and all code were written during the event (first commit: 19.12.2026, 14:14 Astana time).
 - **Team contributions:** everything in this repository except the libraries below; work is tracked in GitHub
   issues #1–#12 and their pull requests.
 - **Reused software:** zecd (Apache-2.0), Next.js, React, next-intl, better-sqlite3, @noble/ed25519,
