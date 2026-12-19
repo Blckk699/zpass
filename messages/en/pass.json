@@ -2,31 +2,45 @@
   "title": "Your pass",
   "untitled": "ZPass pass",
   "loading": "Loading…",
-  "polling": "Waiting for payment confirmation…",
-  "fingerprint": "Pass fingerprint",
-  "status": {
-    "awaiting": "Awaiting payment",
-    "seen": "Payment seen, confirming",
-    "paid": "Paid",
-    "underpaid": "Underpaid",
-    "unknown": "Status unknown"
+  "yourPass": "Your pass",
+  "donation": "Donation",
+  "unknown": "Status unknown",
+  "atDoor": {
+    "title": "At the door",
+    "body": "Point your camera at the QR on the checker’s screen and open the link in this browser. There is nothing to show or type."
   },
   "backup": {
-    "title": "Save your backup link",
-    "warning": "If you clear this browser's data or switch devices, the pass is lost. Save this link somewhere safe to restore it.",
-    "copy": "Copy link",
-    "copied": "Copied!",
+    "titleSave": "Save your backup link",
+    "title": "Backup link",
+    "body": "The pass exists only in this browser. The link restores it on any device.",
+    "show": "Show",
+    "hide": "Hide",
+    "copy": "Copy the link",
+    "copied": "Copied",
     "share": "Share",
-    "secretNote": "Anyone with this link can use your pass. Do not post it publicly."
+    "warning": "Whoever has the link can use the pass. Keep it like a paper ticket."
   },
+  "payment": {
+    "title": "Payment",
+    "paid": "Paid",
+    "block": "Block",
+    "tx": "Transaction"
+  },
+  "allPasses": "All passes in this browser",
   "missing": {
-    "title": "This pass isn't stored in this browser",
-    "body": "Open your backup link to restore the pass here.",
-    "badLink": "The backup link is damaged or incomplete. Open the full link you saved."
+    "title": "This pass is not in this browser",
+    "body": "A pass lives where it was bought. Paste your backup link to bring it here.",
+    "field": "Backup link",
+    "hint": "The part after # never leaves your device.",
+    "restore": "Restore the pass",
+    "badLink": "The link is incomplete. Paste all of it, including the part after #."
   },
   "my": {
     "title": "My passes",
-    "emptyTitle": "No passes in this browser yet",
-    "emptyBody": "Passes you buy here, or restore from a backup link, will appear in this list."
+    "note": "Passes are stored in this browser only. Clearing site data removes them: keep your backup links.",
+    "emptyTitle": "No passes here yet",
+    "emptyBody": "Passes you buy or restore in this browser show up here.",
+    "openDemo": "Open the demo",
+    "haveBackup": "I have a backup link"
   }
 }

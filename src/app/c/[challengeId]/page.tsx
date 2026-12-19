@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getChallengeView } from "@/lib/challenges";
+import { EmptyState } from "@/components/ui";
 import { ChallengeResponder } from "@/components/challenge/ChallengeResponder";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -12,9 +13,8 @@ export default async function ChallengePage({ params }: PageProps<"/c/[challenge
   if (!view) {
     const t = await getTranslations("challenge");
     return (
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-        <h1 className="text-2xl font-semibold">{t("notFound.title")}</h1>
-        <p className="text-neutral-600">{t("notFound.body")}</p>
+      <main className="zp-narrow flex min-h-[calc(100svh-8rem)] flex-1 flex-col pt-6 pb-12">
+        <EmptyState fill title={t("notFound.title")} body={t("notFound.body")} />
       </main>
     );
   }

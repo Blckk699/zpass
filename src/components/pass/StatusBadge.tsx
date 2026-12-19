@@ -1,21 +1,23 @@
 "use client";
+// README "Status": a dot and a word, never a pill. Order status words come from `common.status`.
 import { useTranslations } from "next-intl";
+import { Status } from "@/components/ui";
 
 export type PassStatus = "awaiting" | "seen" | "paid" | "underpaid" | "unknown";
 
-const STYLES: Record<PassStatus, string> = {
-  awaiting: "bg-amber-100 text-amber-900",
-  seen: "bg-sky-100 text-sky-900",
-  paid: "bg-emerald-100 text-emerald-900",
-  underpaid: "bg-red-100 text-red-900",
-  unknown: "bg-zinc-100 text-zinc-700",
-};
-
-export function StatusBadge({ status }: { status: PassStatus }) {
-  const t = useTranslations("pass");
-  return (
-    <span className={`inline-block rounded-full px-3 py-1 text-sm font-medium ${STYLES[status]}`}>
-      {t(`status.${status}`)}
-    </span>
-  );
+export function StatusBadge({ status, donation, className }: { status: PassStatus; donation?: boolean; className?: string }) {
+  const t = useTranslations("common.status");
+  const tp = useTranslations("pass");
+  switch (status) {
+    case "paid":
+      return <Status kind="paid" className={className}>{donation ? tp("donation") : t("paid")}</Status>;
+    case "seen":
+      return <Status kind="seen" className={className}>{t("confirming")}</Status>;
+    case "underpaid":
+      return <Status kind="underpaid" className={className}>{t("underpaid")}</Status>;
+    case "awaiting":
+      return <Status kind="awaiting" className={className}>{t("awaiting")}</Status>;
+    default:
+      return <Status kind="expired" className={className}>{tp("unknown")}</Status>;
+  }
 }
