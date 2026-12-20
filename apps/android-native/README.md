@@ -34,3 +34,16 @@ Passes (including the secret seed) are stored in `EncryptedSharedPreferences` (A
 ## Effects
 
 AGSL animated mesh background (Canvas fallback < API 33), AGSL holographic foil on the pass that follows device tilt (game rotation vector) and finger drag, shared-element card → pass morph, spring nav transitions with predictive back, `AnimatedContent` payment steps with pulsing active step, QR modules rippling in from the centre, confetti particles + haptic composition on paid, circular colour-flood + self-drawing check on check-in, frosted glass panels and background blur behind sheets, edge-to-edge, light/dark. With animations removed in system settings (animator scale 0) the shaders stop, confetti and reveals are skipped.
+
+## Debug-only previews
+
+Debug builds accept two extra deep links so the result screens can be shown without a paid pass or a live checker (nothing is stored or sent):
+
+- `adb shell am start -d "zpass://preview-pay" kz.systm.zpass.nativeapp` — plays Ждём платёж → Платёж виден → Оплачено with confetti on the newest pass.
+- `zpass://c/preview-ok`, `zpass://c/preview-deny` — green «Проходи» / red «Не принято».
+
+Release builds ignore them (`BuildConfig.DEBUG`).
+
+## Screenshots
+
+`screenshots/` — every screen on a Pixel 8 emulator (API 36), light and dark for home, event, payment and pass. `capacitor-apk.png` is the existing Capacitor shell (`~/Documents/zpass-apk/ZPass-debug.apk`) loading `/my`.

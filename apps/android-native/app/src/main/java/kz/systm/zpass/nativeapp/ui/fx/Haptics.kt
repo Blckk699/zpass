@@ -13,11 +13,11 @@ object Haptics {
 
     private fun play(ctx: Context, effect: VibrationEffect) = runCatching { vibrator(ctx)?.vibrate(effect) }
 
-    fun tick(ctx: Context) = play(ctx, VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+    fun tick(ctx: Context) = play(ctx, if (Build.VERSION.SDK_INT >= 29) VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK) else VibrationEffect.createOneShot(12, 120))
 
     fun success(ctx: Context) {
         val v = vibrator(ctx) ?: return
-        if (Build.VERSION.SDK_INT >= 30 && v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_THUD)) {
+        if (Build.VERSION.SDK_INT >= 31 && v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_THUD)) {
             play(ctx, VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.7f)
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1f, 80)

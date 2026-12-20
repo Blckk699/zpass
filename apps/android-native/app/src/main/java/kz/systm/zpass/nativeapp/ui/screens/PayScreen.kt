@@ -54,6 +54,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -93,18 +94,26 @@ import kz.systm.zpass.nativeapp.ui.theme.Mono
 private fun stepOf(status: String) = when (status) { "seen" -> 1; "paid" -> 2; else -> 0 }
 
 @Composable
-fun PayScreen(orderId: String, onBack: () -> Unit, onOpenPass: (String) -> Unit, onNewPrice: (String) -> Unit) {
+fun PayScreen(orderId: String, preview: Boolean = false, onBack: () -> Unit, onOpenPass: (String) -> Unit, onNewPrice: (String) -> Unit) {
     val ctx = LocalContext.current
     val store = remember { PassStore.get(ctx) }
     val passes by store.passes.collectAsState()
-    val pass = passes.firstOrNull { it.orderId == orderId }
+    var previewStatus by remember { mutableStateOf<String?>(if (preview) "awaiting" else null) }
+    val stored = passes.firstOrNull { it.orderId == orderId }
+    // Debug preview (zpass://preview-pay): plays awaiting → seen → paid locally, nothing is stored or sent.
+    val pass = if (previewStatus != null) stored?.copy(status = previewStatus!!) else stored
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var confetti by remember { mutableIntStateOf(0) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     // Poll the order until paid. Status transitions drive the step animation; paid fires the celebration once.
-    LaunchedEffect(orderId) {
+    LaunchedEffect(orderId, preview) {
+        if (preview) {
+            delay(2500); previewStatus = "seen"; Haptics.tick(ctx)
+            delay(2500); previewStatus = "paid"; confetti++; Haptics.success(ctx)
+            return@LaunchedEffect
+        }
         var last = pass?.status
         while (true) {
             runCatching { Api.order(orderId) }.onSuccess { o ->

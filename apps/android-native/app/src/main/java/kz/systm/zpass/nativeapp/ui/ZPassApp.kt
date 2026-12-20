@@ -26,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.flow.Flow
+import kz.systm.zpass.nativeapp.BuildConfig
 import kz.systm.zpass.nativeapp.data.PassStore
 import kz.systm.zpass.nativeapp.ui.screens.CheckinScreen
 import kz.systm.zpass.nativeapp.ui.screens.HomeScreen
@@ -51,7 +52,13 @@ fun ZPassApp(links: Flow<String>) {
     val ctx = LocalContext.current
     val store = remember { PassStore.get(ctx) }
     val reduce = LocalReduceMotion.current
-    LaunchedEffect(Unit) { links.collect { raw -> parseLink(raw)?.let { nav.open(it) } } }
+    LaunchedEffect(Unit) {
+        links.collect { raw ->
+            if (BuildConfig.DEBUG && raw == "zpass://preview-pay") {
+                store.passes.value.firstOrNull()?.let { nav.navigate("pay/${it.orderId}?preview=true") }
+            } else parseLink(raw)?.let { nav.open(it) }
+        }
+    }
 
     val slide = spring<IntOffset>(dampingRatio = 0.9f, stiffness = 420f)
     SharedTransitionLayout {
@@ -72,13 +79,18 @@ fun ZPassApp(links: Flow<String>) {
                         nav.navigate("pay/$id") { popUpTo("home") }
                     })
                 }
-                screen("pay/{orderId}", "orderId") { a ->
-                    val id = a.getValue("orderId")
-                    PayScreen(id, onBack = { nav.popBackStack() }, onOpenPass = { nav.navigate("pass/$it") { popUpTo("home") } },
+                composable(
+                    "pay/{orderId}?preview={preview}",
+                    arguments = listOf(navArgument("orderId") { type = NavType.StringType }, navArgument("preview") { type = NavType.BoolType; defaultValue = false }),
+                ) { e ->
+                  CompositionLocalProvider(LocalNavScope provides this) {
+                    val id = e.arguments?.getString("orderId").orEmpty()
+                    PayScreen(id, e.arguments?.getBoolean("preview") == true, onBack = { nav.popBackStack() }, onOpenPass = { nav.navigate("pass/$it") { popUpTo("home") } },
                         onNewPrice = { offerId ->
                             val slug = if (offerId == "87ad2abebc355be0c986b2c2ea1deeac") "demo-meetup" else null
                             if (slug != null) nav.navigate("offer/$slug") { popUpTo("home") } else nav.popBackStack()
                         })
+                  }
                 }
                 screen("pass/{orderId}", "orderId") { a ->
                     val id = a.getValue("orderId")
