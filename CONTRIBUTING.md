@@ -49,5 +49,5 @@ Read first: `docs/ZPass-spec.md` (what to build), `docs/zcash-build-weekend-guid
 
 **Shell (#5)**
 - `/o/<slug>` loads the offer and renders `<EventSlot offer>`, `<CourseSlot offer>` or `<FundraiserSlot offer>` (+ `<SpendingSlot offer>` under fundraisers). Slot props: `{ offer: OfferPublic }` (no secrets).
-- Organizer session: `src/lib/session.ts` `getOrganizer()` (server) reads cookie `zpass_org`; `/dashboard?k=<adminToken>` sets it for the seeded demo organizer. #10 adds real login on top.
+- Organizer session: `src/lib/session.ts` `getOrganizer()` (server) reads the session cookie (`__Host-zpass_org` over HTTPS, `zpass_org` in dev); `/login/link#k=<token>` signs in after a confirmation (#64), the token is stored only as a hash.
 - Dashboard links to `/dashboard/new/{event,course,fundraiser}` and `/dashboard/spends`, `/dashboard/wallet` (owned by domains; placeholders until then).

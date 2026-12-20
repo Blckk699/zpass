@@ -163,6 +163,7 @@ Shielded payments let the buyer pay **without revealing who they are** to the pu
 | Each pass's public key is recorded **in the encrypted memo of a real payment** | **Zcash** + app |
 | One order = one address; paid only after 1 confirmation and ≥ 99.9 % of the quote within its price window | **App** (worker) |
 | A pass enters an event once; memberships until expiry; course access needs a valid signature | **App** (server + SQLite) |
+| An event cannot oversell: a live quote reserves a seat, checked again in the insert transaction | **App** (server + SQLite) |
 | A Telegram invite works only for the account that proved the pass | **App** + Telegram (join requests) |
 | Price in tenge | **App + CoinGecko** — indicative only, settlement is in ZEC |
 | Organizer address badge | **App** checks `z_validateaddress(addr).ismine` on the organizer's wallet |
@@ -179,6 +180,7 @@ Shielded payments let the buyer pay **without revealing who they are** to the pu
 | ZPass operator (server) | Organizer's UFVK → all of that wallet's incoming and outgoing payments | Buyer identity (none is collected) |
 | Visitors of a fundraiser page | Amount, **day** and fingerprint of each donation; labelled spends | Names, addresses, txids of donations |
 | Stream viewers | Amount and message of a donation | Who sent it |
+| ZPass operator, buyer accounts (optional) | Nickname, a password verifier, the encrypted vault and its size | The passes inside the vault, the password, the 12-word phrase |
 | Telegram (only if you join a chat via the bot) | Your Telegram account and which paid chat you join; ZPass stores the Telegram id ↔ pass link | Your payment |
 
 \* shielded payments do not reveal the sender's address to the receiver. The full model is on [zpass.systm.kz/privacy-model](https://zpass.systm.kz/privacy-model).
@@ -298,10 +300,15 @@ npm run build        # production build
 - The address badge proves that an address belongs to the registered viewing key, **not who the person is**.
 - Joining a chat through the Telegram bot links a Telegram account to a pass on the server.
 - Tenge prices are indicative (CoinGecko rate, 20-minute quote, 0.1 % tolerance); settlement is in ZEC.
+- **Accounts:** the vault is encrypted in the browser, so a forgotten password **and** a lost 12-word phrase mean the
+  passes in it are gone. Whoever holds the database can guess weak passwords offline; Argon2id slows this down, it
+  does not prevent it.
+- Rate limits are kept in memory per process; the operator's reverse proxy must pass the real client IP.
 
 **Experimental components**
 - zecd `0.11.0-rc1` is a pre-release and its fleet mode is experimental.
-- Testnet only. The code is **not audited**.
+- Testnet only. The code is **not audited** by a third party; the team ran an internal security review and fixed its
+  findings (#63–#66).
 
 ---
 
@@ -316,7 +323,7 @@ npm run build        # production build
 
 - **Before Build Weekend:** research and idea selection only. The spec ([docs/ZPass-spec.md](docs/ZPass-spec.md)), design decisions ([docs/ZPass-design.md](docs/ZPass-design.md)) and all code were written during the event (first commit: 19.12.2026, 14:14 Astana time).
 - **Team contributions:** everything in this repository except the libraries below; work is tracked in GitHub issues and their pull requests.
-- **Reused software:** zecd (Apache-2.0), Next.js, React, next-intl, better-sqlite3, @noble/ed25519, @noble/hashes, qrcode, Tailwind CSS, Vitest, tsx (MIT), Drizzle ORM (Apache-2.0); in the apps: Capacitor (MIT), BouncyCastle (MIT), CameraX (Apache-2.0) and ML Kit (Google terms).
+- **Reused software:** zecd (Apache-2.0), Next.js, React, next-intl, better-sqlite3, @noble/ed25519, @noble/hashes, qrcode, Tailwind CSS, Vitest, tsx (MIT), Drizzle ORM (Apache-2.0); in the apps: Capacitor (MIT), BouncyCastle (MIT), ZXing (Apache-2.0), CameraX (Apache-2.0) and ML Kit (Google terms); the BIP-39 English wordlist for account phrases.
 - **AI assistance:** a significant part of the code, tests, translations, documentation and this README's images was written with **Claude (Anthropic) via Claude Code**, working ticket by ticket under the team's review. The team defined the design and spec, reviewed and merged every pull request, and verified the payment flows on testnet.
 
 ## Submitted version and demo
