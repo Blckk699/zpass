@@ -1,7 +1,7 @@
 "use client";
 // Payer side of #40: amount, "pay my share" (a fresh address of the requester's own wallet as a ZIP-321 QR),
 // and the shares list by short id, refreshed from the watch-only sync. No names anywhere.
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
 import { useLocale, useTranslations } from "next-intl";
 import type { ClaimedSlot, RequestView } from "@/lib/tg/requests";
@@ -24,8 +24,18 @@ export function RequestScreen({ initial }: { initial: RequestView }) {
   const storeKey = `zpass_tg_share_${initial.id}`;
   // The share this browser claimed before (localStorage), or the one claimed now.
   const stored = useSyncExternalStore(noop, () => window.localStorage.getItem(storeKey), () => null);
-  const [claimed, setClaimed] = useState<number | null>(null);
-  const mine = claimed ?? (stored !== null && /^\d+$/.test(stored) ? Number(stored) : null);
+  const [claimed, setClaimed] = useState<{ idx: number; token: string } | null>(null);
+  // #66: stored as {"idx":n,"token":"…"}; the token proves this browser claimed the share.
+  const storedClaim = useMemo(() => {
+    try {
+      const v = stored ? (JSON.parse(stored) as { idx?: unknown; token?: unknown }) : null;
+      return v && Number.isInteger(v.idx) && typeof v.token === "string" ? { idx: v.idx as number, token: v.token } : null;
+    } catch {
+      return null;
+    }
+  }, [stored]);
+  const myClaim = claimed ?? storedClaim;
+  const mine = myClaim?.idx ?? null;
 
   const tag = locale === "kk" ? "kk-KZ" : locale === "ru" ? "ru-RU" : "en-GB";
   const kzt = (n: number) => `${new Intl.NumberFormat(tag).format(n)} ₸`;
@@ -55,20 +65,20 @@ export function RequestScreen({ initial }: { initial: RequestView }) {
       const res = await fetch(`/api/tg/requests/${initial.id}/claim`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mine !== null ? { prefer: mine } : {}),
+        body: JSON.stringify(myClaim ? { prefer: myClaim.idx, token: myClaim.token } : {}),
       });
       if (res.status === 409) return setError("full");
       if (!res.ok) return setError("error");
       const s = (await res.json()) as ClaimedSlot;
       setSlot(s);
-      setClaimed(s.idx);
-      window.localStorage.setItem(storeKey, String(s.idx));
+      setClaimed({ idx: s.idx, token: s.claimToken });
+      window.localStorage.setItem(storeKey, JSON.stringify({ idx: s.idx, token: s.claimToken }));
     } catch {
       setError("error");
     } finally {
       setBusy(false);
     }
-  }, [initial.id, mine, storeKey]);
+  }, [initial.id, myClaim, storeKey]);
 
   const mySlot = mine !== null ? view.slots.find((s) => s.idx === mine) : undefined;
   const myPaid = mySlot?.status === "paid";

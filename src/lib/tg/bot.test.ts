@@ -11,6 +11,7 @@ import {
   createJoin,
   createLinkCode,
   getJoinView,
+  joinCode,
   linkChat,
   organizerForTgUser,
   respondJoin,
@@ -110,7 +111,9 @@ describe("#39 paid chat access", () => {
 
     await bot.tick();
     const inv = calls.find((c) => c.method === "createChatInviteLink")!;
-    expect(inv.params).toMatchObject({ chat_id: CHAT, member_limit: 1 });
+    // #66: a join-request link; the bot approves only the bound account, so forwarding it admits nobody else.
+    expect(inv.params).toMatchObject({ chat_id: CHAT, creates_join_request: true });
+    expect(inv.params).not.toHaveProperty("member_limit");
     expect(Number(inv.params.expire_date)).toBeGreaterThan(T0 / 1000);
     expect(sent().at(-1)!.params).toMatchObject({ chat_id: String(BUYER) });
     expect(String(sent().at(-1)!.params.text)).toContain("https://t.me/+invite123");
@@ -209,7 +212,8 @@ describe("#40 payment requests", () => {
     const zecd = { newAddress: async (w: string) => (wallets.push(w), `utest1share${++n}`) };
     const a = await claimSlot(db, id, undefined, { zecd, rate: async () => 150_000, now: T0 });
     const b = await claimSlot(db, id, undefined, { zecd, rate: async () => 150_000, now: T0 });
-    const again = await claimSlot(db, id, 0, { zecd, rate: async () => 150_000, now: T0 });
+    if (!a.ok) throw new Error();
+    const again = await claimSlot(db, id, { idx: 0, token: a.slot.claimToken }, { zecd, rate: async () => 150_000, now: T0 });
     if (!a.ok || !b.ok || !again.ok) throw new Error();
     expect(wallets).toEqual(["w1", "w1"]);
     expect([a.slot.idx, b.slot.idx, again.slot.idx]).toEqual([0, 1, 0]);
@@ -246,3 +250,100 @@ it("ignores commands addressed to another bot", async () => {
   expect(sent()).toHaveLength(0);
   expect(db.select().from(schema.tgJoins).where(eq(schema.tgJoins.offerId, OFFER)).all()).toHaveLength(0);
 });
+
+describe("#66 hardening", () => {
+  const join = async (user: string, t = now) => {
+    const j = createJoin(db, OFFER, user, t);
+    if (!j.ok) throw new Error(j.error);
+    return { id: j.id, sig: await signTgJoin(key.secretHex, j.id, OFFER) };
+  };
+  const request = (from: number) => ({
+    update_id: 9,
+    chat_join_request: { chat: { id: Number(CHAT), type: "supergroup" as const, title: "Club chat" }, from: { id: from }, user_chat_id: from, date: 0 },
+  });
+
+  beforeEach(() => {
+    linkChat(db, OFFER, CHAT, "Club chat", T0);
+    addOrder("o1", key.pubkeyHex);
+  });
+
+  it("shows the same check code in the bot and on the page", async () => {
+    await bot.handleUpdate(pm(`/start j_${OFFER}`));
+    const j = db.select().from(schema.tgJoins).get()!;
+    expect(String(sent().at(-1)!.params.text)).toContain(joinCode(j.id));
+    expect(getJoinView(db, j.id, now)?.code).toBe(joinCode(j.id));
+    expect(joinCode(j.id)).toMatch(/^[A-Z2-9]{4}$/);
+  });
+
+  it("approves join requests only for the bound account; a forwarded link admits nobody else", async () => {
+    const a = await join(String(BUYER));
+    expect(await respondJoin(db, a.id, { orderId: "o1", pubkey: key.pubkeyHex, sig: a.sig }, now)).toMatchObject({ ok: true });
+    await bot.handleUpdate(request(BUYER) as unknown as TgUpdate);
+    await bot.handleUpdate(request(4242) as unknown as TgUpdate);
+    const approved = calls.filter((c) => c.method === "approveChatJoinRequest");
+    expect(approved.map((c) => c.params.user_id)).toEqual([BUYER]);
+  });
+
+  it("does not make a second invite while the first is fresh", async () => {
+    const a = await join(String(BUYER));
+    await respondJoin(db, a.id, { orderId: "o1", pubkey: key.pubkeyHex, sig: a.sig }, now);
+    await bot.tick();
+    const b = await join(String(BUYER));
+    await respondJoin(db, b.id, { orderId: "o1", pubkey: key.pubkeyHex, sig: b.sig }, now);
+    await bot.tick();
+    expect(calls.filter((c) => c.method === "createChatInviteLink")).toHaveLength(1);
+    expect(String(sent().at(-1)!.params.text)).toMatch(/still valid/);
+  });
+
+  it("moves a pass only on request, and removes the old account from the chat", async () => {
+    const a = await join(String(BUYER));
+    await respondJoin(db, a.id, { orderId: "o1", pubkey: key.pubkeyHex, sig: a.sig }, now);
+    const b = await join("999");
+    expect(await respondJoin(db, b.id, { orderId: "o1", pubkey: key.pubkeyHex, sig: b.sig }, now)).toEqual({ ok: false, reason: "bound_elsewhere" });
+    expect(await respondJoin(db, b.id, { orderId: "o1", pubkey: key.pubkeyHex, sig: b.sig, rebind: true }, now)).toMatchObject({ ok: true });
+    expect(db.select().from(schema.tgPassBindings).get()).toMatchObject({ tgUserId: "999" });
+    await bot.tick();
+    const ban = calls.find((c) => c.method === "banChatMember")!;
+    expect(ban.params).toMatchObject({ chat_id: CHAT, user_id: BUYER });
+    expect(calls.find((c) => c.method === "unbanChatMember")!.params).toMatchObject({ user_id: BUYER, only_if_banned: true });
+    calls = [];
+    now += 6 * 60_000;
+    await bot.tick();
+    expect(calls.filter((c) => c.method === "banChatMember")).toHaveLength(0); // done once
+  });
+
+  it("refuses expired memberships and removes their members", async () => {
+    db.update(schema.offers).set({ type: "event", validityDays: 30 }).where(eq(schema.offers.id, OFFER)).run();
+    db.update(schema.orders).set({ blockTime: T0, paidAt: T0 }).where(eq(schema.orders.id, "o1")).run();
+    const a = await join(String(BUYER));
+    expect(await respondJoin(db, a.id, { orderId: "o1", pubkey: key.pubkeyHex, sig: a.sig }, now)).toMatchObject({ ok: true });
+
+    now = T0 + 31 * 24 * 60 * 60_000; // the 30 days are over
+    await bot.handleUpdate(request(BUYER) as unknown as TgUpdate);
+    expect(calls.filter((c) => c.method === "approveChatJoinRequest")).toHaveLength(0);
+    const late = await join(String(BUYER), now);
+    expect(await respondJoin(db, late.id, { orderId: "o1", pubkey: key.pubkeyHex, sig: late.sig }, now)).toEqual({ ok: false, reason: "membership_expired" });
+    await bot.tick();
+    expect(calls.find((c) => c.method === "banChatMember")!.params).toMatchObject({ chat_id: CHAT, user_id: BUYER });
+  });
+});
+
+describe("#66 split shares", () => {
+  it("never gives one share to two payers, and needs the claim token to ask for a share again", async () => {
+    db.insert(schema.tgOrganizerUsers).values({ tgUserId: String(ORGUSER), organizerId: "org", linkedAt: T0 }).run();
+    const { id } = createRequest(db, { organizerId: "org", tgUserId: String(ORGUSER), parsed: { ok: true, currency: "zec", amountZat: 3_000_000n, parts: 2, note: "" } }, T0);
+    let n = 0;
+    const zecd = { newAddress: async () => `utest1race${++n}` };
+    const d = { zecd, rate: async () => 150_000, now: T0 };
+    const [a, b] = await Promise.all([claimSlot(db, id, undefined, d), claimSlot(db, id, undefined, d)]);
+    if (!a.ok || !b.ok) throw new Error();
+    expect(new Set([a.slot.idx, b.slot.idx]).size).toBe(2);
+    expect(await claimSlot(db, id, undefined, d)).toEqual({ ok: false, error: "full" });
+    // Someone with the link guesses the index: without the token they get nothing of a's share.
+    const guess = await claimSlot(db, id, { idx: a.slot.idx, token: "0".repeat(64) }, d);
+    expect(guess).toEqual({ ok: false, error: "full" });
+    const mine = await claimSlot(db, id, { idx: a.slot.idx, token: a.slot.claimToken }, d);
+    expect(mine.ok && mine.slot.uri).toBe(a.slot.uri);
+  });
+});
+
