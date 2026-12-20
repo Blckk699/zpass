@@ -1,0 +1,51 @@
+.h1 {
+  display: flex;
+  flex-direction: column;
+}
+
+.line,
+.tail {
+  display: block;
+}
+
+.typed {
+  white-space: nowrap;
+}
+
+.word {
+  white-space: pre;
+}
+
+/* Typewriter caret: a thin ink bar that blinks between keystrokes. */
+.caret {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.82em;
+  margin-left: 0.04em;
+  vertical-align: -0.06em;
+  background: currentColor;
+  animation: zp-hero-caret 1s steps(1) infinite;
+}
+
+@keyframes zp-hero-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    display: none;
+  }
+}
+
+/* Two lines on desktop: the typed word with "no name", then the core on one line. */
+@media (min-width: 64rem) {
+  .h1 {
+    font-size: clamp(2.25rem, 2.95vw, 3.5rem) !important;
+  }
+  .line,
+  .tail {
+    white-space: nowrap;
+  }
+}
