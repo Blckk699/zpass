@@ -1,23 +1,24 @@
 "use client";
-// The landing hero art: one tilted pass that morphs through what a ZPass can be (ticket, donation, course,
-// membership), in step with the rotating headline. The pass number stays, the name stays hidden, and each new
-// title "decrypts" like a shielded memo. CSS does the motion; this file only picks the scene and the clock.
+// The landing hero art: one product vignette per thing a ZPass can be, in step with the rotating headline. Each is a
+// crisp fragment of ZPass's own UI on the gold hero, a feature label on top and a notification card that slides in
+// on the beat. ticket: the pass with its QR, checked in at the door. donation: a stream with an OBS alert and the
+// chat. course: a lesson that the pass opens. membership: a club card whose "valid until" extends. fundraiser: the
+// goal, the public feed and a spend. split: a Telegram bill split four ways. Pass numbers only, never names.
 //
 // Contract: `active` indexes HERO_SCENES. The headline owns the timer and passes it; without it, HeroArt runs its
 // own clock (HERO_SCENE_MS) so it can be previewed alone. Reduced motion pins the ticket scene and stops cycling.
-// Off-screen or in a hidden tab, the clock and every CSS animation pause.
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+// Off-screen or in a hidden tab, the clock and every CSS animation pause. All scenes live in one fixed box, so
+// switching never shifts layout. CSS does the choreography (HeroArt.module.css).
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Coin, LogoMark, Shield, qrPath } from "@/components/art";
+import { LogoMark, qrPath } from "@/components/art";
 import { cx } from "@/components/ui/cx";
-import { HERO_SCENES, HERO_SCENE_MS, sceneAt, scrambleFrame, type HeroScene } from "./scenes";
+import { HERO_SCENES, HERO_SCENE_MS, sceneAt, type HeroScene } from "./scenes";
 import s from "./HeroArt.module.css";
 
-const NUMBER = ["3766", "1418", "5395", "cd8c"] as const;
+const LAST = "cd8c";
 // Split-bill shares are shown as short pass ids, never names. The last one pays on the beat.
-const SHARES = ["7c2e", "a91f", "03bd", "cd8c"] as const;
-// Short on purpose: the title is readable within a third of a second, so a glance never lands on hex noise.
-const SCRAMBLE_MS = 340;
+const SHARES = ["7c2e", "a91f", "03bd", LAST] as const;
 
 function subscribeReduced(cb: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,152 +47,268 @@ function useRunning(ref: React.RefObject<HTMLElement | null>) {
   return onScreen && tabVisible;
 }
 
-/**
- * Text that resolves out of hex noise each time `on` turns true, like a memo being decrypted. It writes the text
- * node directly from requestAnimationFrame, so there is no React render per frame and SSR gets the plain text.
- */
-function Scramble({ text, on, motion }: { text: string; on: boolean; motion: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const was = useRef(on);
-  useEffect(() => {
-    const node = ref.current?.firstChild;
-    const turnedOn = on && !was.current;
-    was.current = on;
-    if (!node || !turnedOn || !motion) return;
-    const seed = Math.floor(Math.random() * 1e9);
-    const t0 = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / SCRAMBLE_MS);
-      // ease-out: most characters settle in the first half, and the noise changes only six times in all
-      node.nodeValue = scrambleFrame(text, 1 - (1 - p) * (1 - p), seed + Math.floor(p * 6));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    // rAF can be throttled (battery saver, a busy main thread); a timer guarantees the clean text lands on time
-    const done = window.setTimeout(() => {
-      cancelAnimationFrame(raf);
-      node.nodeValue = text;
-    }, SCRAMBLE_MS + 40);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(done);
-      node.nodeValue = text;
-    };
-  }, [on, text, motion]);
-  return <span ref={ref}>{text}</span>;
-}
-
-function PseudoQr() {
+/** One layer of a scene. `i` is its place in the stagger, `d` its depth (parallax distance on enter and exit). */
+function Part({ i, d, className, children }: { i: number; d: number; className?: string; children?: ReactNode }) {
   return (
-    <svg viewBox="0 0 21 21" className={s.qr} shapeRendering="crispEdges" focusable="false">
-      <path d={qrPath()} fill="currentColor" fillRule="evenodd" />
-    </svg>
+    <div className={cx(s.part, className)} style={{ "--i": i, "--d": d } as CSSProperties}>
+      {children}
+    </div>
   );
 }
 
 function Check({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} focusable="false">
-      <path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 12.5l4 4 8-9" pathLength="1" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-/** A small coin seen from the side, for the fundraiser pile. */
-function MiniCoin({ y, lit }: { y: number; lit?: boolean }) {
+function Qr({ className }: { className?: string }) {
   return (
-    <g>
-      <path d={`M14 ${y}v5c0 4.4 8 8 18 8s18-3.6 18-8v-5z`} fill="#9C6A00" />
-      <ellipse cx="32" cy={y} rx="18" ry="8" fill={lit ? "#FFE89A" : "#F4B728"} />
-      <ellipse cx="32" cy={y} rx="13" ry="5.2" fill="none" stroke="#9C6A00" strokeWidth="1.2" opacity="0.55" />
-      <path d={`M17 ${y - 2}c3-3.4 8-5 14-5`} fill="none" stroke="#FFF6D2" strokeWidth="1.6" strokeLinecap="round" opacity="0.9" />
-    </g>
-  );
-}
-
-function Spark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} focusable="false">
-      <path d="M20 2c1.5 10 6 16 18 18-12 2-16.5 8-18 18-1.5-10-6-16-18-18 12-2 16.5-8 18-18z" fill="currentColor" />
+    <svg viewBox="0 0 21 21" className={className} shapeRendering="crispEdges" focusable="false">
+      <path d={qrPath()} fill="currentColor" fillRule="evenodd" />
     </svg>
   );
 }
 
-/** The square on the stub that changes per scene: QR, live stream, padlock, renewal ring. */
-function Slot({ scene, live, amount }: { scene: HeroScene; live: string; amount: string }) {
-  const id = useId();
+// 24-px stroke icons for the feature labels and toasts.
+const ICONS = {
+  ticket: "M4 7.5A1.5 1.5 0 015.5 6h13A1.5 1.5 0 0120 7.5V10a2 2 0 000 4v2.5a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 16.5V14a2 2 0 000-4zM14.5 6v12",
+  donation: "M4 6.5h16v10H4zM9 20h6M12 16.5V20M10.5 9.5v4l3.5-2z",
+  course: "M5 5.5h14v10H5zM3 18.5h18M10.5 8.5v4l3.5-2z",
+  membership: "M5 6.5h14v12H5zM5 10.5h14M9 4.5v4M15 4.5v4",
+  fundraiser: "M12 19s-7-4.2-7-9.2A3.8 3.8 0 0112 7.6a3.8 3.8 0 017 2.2c0 5-7 9.2-7 9.2z",
+  split: "M8.5 11a3 3 0 100-6 3 3 0 000 6zM3.5 19c.5-3.2 2.4-5 5-5s4.5 1.8 5 5M16 11a2.5 2.5 0 100-5M15.5 14c2.4 0 4.2 1.7 4.8 5",
+  unlock: "M7 11V8a5 5 0 019.6-1.9M5.5 11h13v9h-13zM12 14.5v2",
+  receipt: "M6.5 3.5h11v17l-2.2-1.5-2 1.5-2.1-1.5-2.2 1.5-2.5-1.5zM9.5 8h5M9.5 11.5h5",
+  cursor: "M5 3l13 7.5-5.6 1.4 3.3 6.3-2.4 1.2-3.3-6.3L5.5 17z",
+} as const;
+
+function Ico({ name, className }: { name: keyof typeof ICONS; className?: string }) {
   return (
-    <div className={s.slot}>
-      <div className={cx(s.layer, s.slotTicket)} data-on={scene === "ticket" || undefined}>
-        <PseudoQr />
-        <span className={s.scan} />
-        <span className={s.checkin}><Check /></span>
-      </div>
-      <div className={cx(s.layer, s.slotLive)} data-on={scene === "donation" || undefined}>
-        <span className={s.liveTag}><i />{live}</span>
-        <svg viewBox="0 0 64 64" className={s.liveFace} focusable="false">
-          <circle cx="46" cy="27" r="7" fill="currentColor" />
-          <path d="M32 50a14 14 0 0128 0v14H32z" fill="currentColor" />
-        </svg>
-        <span className={s.eq}><i /><i /><i /><i /><i /></span>
-      </div>
-      <div className={cx(s.layer, s.slotLock)} data-on={scene === "course" || undefined}>
-        <svg viewBox="0 0 64 64" focusable="false">
-          <defs>
-            <linearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#FFE89A" />
-              <stop offset="0.55" stopColor="#F4B728" />
-              <stop offset="1" stopColor="#D2900A" />
-            </linearGradient>
-            <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#D8D2C2" />
-              <stop offset="0.35" stopColor="#FFFFFF" />
-              <stop offset="1" stopColor="#8F8873" />
-            </linearGradient>
-          </defs>
-          <g className={s.shackle}>
-            <path d="M21 31V21a11 11 0 0122 0v10" fill="none" stroke={`url(#${id}m)`} strokeWidth="6" strokeLinecap="round" />
-            <path d="M19.3 27v-6a12.7 12.7 0 0112.7-12.7" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity="0.8" />
-          </g>
-          <rect x="14.5" y="31.5" width="38" height="27" rx="8" fill="#7A5000" />
-          <rect x="13" y="29" width="38" height="27" rx="8" fill={`url(#${id}b)`} />
-          <rect x="13.6" y="29.6" width="36.8" height="25.8" rx="7.4" fill="none" stroke="#FFF6D2" strokeWidth="1.2" opacity="0.7" />
-          <rect x="13" y="29" width="38" height="6" rx="3" fill="#fff" opacity="0.2" />
-          <circle cx="32" cy="42.5" r="8.5" fill="#E0A010" opacity="0.6" />
-          <circle cx="32" cy="40.5" r="3.6" fill="#17150F" />
-          <path d="M30.5 42.5h3l1.2 6.5h-5.4z" fill="#17150F" />
-        </svg>
-      </div>
-      <div className={cx(s.layer, s.slotRing)} data-on={scene === "membership" || undefined}>
-        <svg viewBox="0 0 64 64" focusable="false">
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke="rgba(248,245,236,0.22)" strokeWidth="1.5" strokeDasharray="1.5 4.68" />
-          <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(248,245,236,0.12)" strokeWidth="7" />
-          <circle className={s.ringArc} cx="32" cy="32" r="22" fill="none" strokeWidth="7" strokeLinecap="round" pathLength="100" transform="rotate(-90 32 32)" />
-        </svg>
-        <Check className={s.ringTick} />
-      </div>
-      <div className={cx(s.layer, s.slotFund)} data-on={scene === "fundraiser" || undefined}>
-        <svg viewBox="0 0 64 64" focusable="false">
-          {[52, 45, 38].map((y) => <MiniCoin key={y} y={y} />)}
-          <g className={s.fundDrop}><MiniCoin y={31} lit /></g>
-        </svg>
-        <span className={s.fundAmount}>{amount}</span>
-      </div>
-      <div className={cx(s.layer, s.slotSplit)} data-on={scene === "split" || undefined}>
-        <svg viewBox="0 0 64 64" focusable="false">
-          <g className={s.plane}>
-            <path d="M52 12L10 28l13 5z" fill="#fff" />
-            <path d="M52 12L23 33l4 13z" fill="#CFEBFF" />
-            <path d="M52 12L27 46l6-9z" fill="#8CC8F2" />
-            <path d="M52 12L33 37l11 5z" fill="#fff" />
-          </g>
-        </svg>
-        <span className={s.splitDots}><i /><i /><i /><i /></span>
-      </div>
-    </div>
+    <svg viewBox="0 0 24 24" className={cx(s.ico, className)} focusable="false">
+      <path d={ICONS[name]} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
+
+/** The feature label on top of every scene, like a product tour: icon tile + the pass type. */
+function Label({ scene }: { scene: HeroScene }) {
+  const t = useTranslations("hero");
+  return (
+    <Part i={0} d={4} className={s.labelPos}>
+      <span className={s.label}>
+        <span className={s.labelIco}><Ico name={scene} /></span>
+        {t(`${scene}.kind`)}
+      </span>
+    </Part>
+  );
+}
+
+/** A notification card that slides in on the beat: the pass number (never a name), a line, and a tick. */
+function Toast({ title, sub, tone = "green", icon, className, i = 3 }: { title: ReactNode; sub: ReactNode; tone?: "green" | "gold" | "ink"; icon?: keyof typeof ICONS; className?: string; i?: number }) {
+  return (
+    <Part i={i} d={16} className={className}>
+      <span className={cx(s.toast, s.beatIn)}>
+        <span className={cx(s.toastIco, s[`tone_${tone}`])}>{icon ? <Ico name={icon} /> : <Check className={s.tick} />}</span>
+        <span className={s.toastText}>
+          <b>{title}</b>
+          <span>{sub}</span>
+        </span>
+      </span>
+    </Part>
+  );
+}
+
+const NO = <span className={s.mono}>···· <b>{LAST}</b></span>;
+
+function TicketScene() {
+  const t = useTranslations("hero.ticket");
+  return (
+    <>
+      <Label scene="ticket" />
+      <Part i={1} d={10} className={s.mainPos}>
+        <div className={s.pass}>
+          <div className={s.passTop}>
+            <LogoMark className={s.passMark} />
+            <span className={s.passKind}>{t("kind")}</span>
+          </div>
+          <span className={s.passTitle}>{t("title")}</span>
+          <span className={s.passMeta}>{t("meta")}</span>
+          <div className={s.passPerf} />
+          <div className={s.passFoot}>
+            <span className={s.passNo}>3766 1418 5395 <b>{LAST}</b></span>
+            <span className={s.qr}>
+              <Qr />
+              <i className={s.scan} />
+              <span className={s.qrOk}><Check className={s.tick} /></span>
+            </span>
+          </div>
+        </div>
+      </Part>
+      <Part i={2} d={12} className={s.statPos}>
+        <span className={s.stat}>
+          <span className={s.dots}><i /><i /><i /><i /></span>
+          <b className={s.swap}><span className={s.before}>41</span><span className={s.after}>42</span></b>
+          <small>/ 60</small>
+        </span>
+      </Part>
+      <Toast className={s.toastPos} title={<>{NO} · 19:02</>} sub={t("done")} />
+    </>
+  );
+}
+
+function DonationScene() {
+  const t = useTranslations("hero.donation");
+  return (
+    <>
+      <Label scene="donation" />
+      <Part i={1} d={10} className={s.mainPos}>
+        <div className={s.stream}>
+          <span className={s.live}><i />{t("live")}</span>
+          <span className={s.streamTitle}>{t("title")}</span>
+          <span className={s.cam} />
+          <span className={cx(s.obs, s.beatPop)}>
+            <b>{t("amount")}</b>
+            <span>{t("message")}</span>
+          </span>
+        </div>
+      </Part>
+      <Part i={2} d={14} className={s.chatPos}>
+        <div className={s.chat}>
+          <span className={s.chatRow}><i style={{ background: "#2F93D9" }} /><span className={s.mono}>···· 7c2e</span><em style={{ width: "40%" }} /></span>
+          <span className={s.chatRow}><i style={{ background: "#9B6BDF" }} /><span className={s.mono}>···· a91f</span><em style={{ width: "28%" }} /></span>
+          <span className={cx(s.chatRow, s.chatNew, s.beatIn)}><i /><span className={s.mono}>···· <b>{LAST}</b></span><strong>{t("amount")}</strong></span>
+        </div>
+      </Part>
+      <Toast className={s.toastPos} title={NO} sub={t("done")} tone="gold" />
+    </>
+  );
+}
+
+function CourseScene() {
+  const t = useTranslations("hero.course");
+  return (
+    <>
+      <Label scene="course" />
+      <Part i={1} d={10} className={s.mainPos}>
+        <div className={s.page}>
+          <div className={s.player}>
+            <span className={s.lockVeil}><Ico name="unlock" /></span>
+            <span className={s.playBtn}><svg viewBox="0 0 24 24" focusable="false"><path d="M9 6.5v11l9-5.5z" fill="currentColor" /></svg></span>
+            <span className={s.bar}><i /></span>
+          </div>
+          <span className={s.pageTitle}>{t("title")}</span>
+          <span className={s.pageMeta}>{t("meta")}</span>
+          <span className={s.lessons}>
+            <i className={s.done}><Check /></i><i className={s.done}><Check /></i><i className={s.now} /><i /><i /><i /><i /><i />
+          </span>
+        </div>
+      </Part>
+      <Part i={2} d={18} className={s.cursorPos}>
+        <span className={s.cursor}><Ico name="cursor" /></span>
+      </Part>
+      <Toast className={s.toastPos} title={NO} sub={t("done")} icon="unlock" />
+    </>
+  );
+}
+
+function MembershipScene() {
+  const t = useTranslations("hero.membership");
+  return (
+    <>
+      <Label scene="membership" />
+      <Part i={1} d={10} className={s.mainPos}>
+        <div className={s.member}>
+          <div className={s.memberHead}>
+            <span className={s.clubAva}><LogoMark className={s.passMark} /></span>
+            <span className={s.memberTitle}>{t("title")}</span>
+          </div>
+          <div className={s.memberRow}>
+            <Ico name="membership" />
+            <span className={s.swap}>
+              <span className={s.before}>{t("meta")}</span>
+              <span className={cx(s.after, s.extend)}>{t("metaAfter")}</span>
+            </span>
+          </div>
+          <span className={s.days}><i /></span>
+          <span className={s.memberFoot}>{NO}<span className={cx(s.pill, s.swap)}><span className={s.before}>{t("status")}</span><span className={cx(s.after, s.pillOk)}>✓</span></span></span>
+        </div>
+      </Part>
+      <Toast className={s.toastPos} title={NO} sub={t("done")} />
+    </>
+  );
+}
+
+const FEED = [
+  { no: "a3f1", amt: "0,02" },
+  { no: "71f0", amt: "0,20" },
+] as const;
+
+function FundraiserScene() {
+  const t = useTranslations("hero.fundraiser");
+  return (
+    <>
+      <Label scene="fundraiser" />
+      <Part i={1} d={10} className={s.mainPos}>
+        <div className={s.fund}>
+          <span className={s.fundTitle}>{t("title")}</span>
+          <span className={cx(s.swap, s.fundSum)}>
+            <span className={s.before}>{t("raised")}</span>
+            <span className={cx(s.after, s.extend)}>{t("raisedAfter")}</span>
+          </span>
+          <span className={s.goal}><i /></span>
+          <span className={s.feed}>
+            <span className={cx(s.feedRow, s.feedNew, s.beatIn)}><i /><span className={s.mono}>···· <b>{LAST}</b></span><strong>{t("amount")}</strong></span>
+            {FEED.map((r) => (
+              <span key={r.no} className={s.feedRow}><i /><span className={s.mono}>···· {r.no}</span><strong>+{r.amt} ZEC</strong></span>
+            ))}
+          </span>
+          <span className={s.spend}><Ico name="receipt" />{t("done")}</span>
+        </div>
+      </Part>
+      <Toast className={s.toastPos} title={t("amount")} sub={t("status")} tone="gold" />
+    </>
+  );
+}
+
+function SplitScene() {
+  const t = useTranslations("hero.split");
+  return (
+    <>
+      <Label scene="split" />
+      <Part i={1} d={10} className={s.mainPos}>
+        <div className={s.tg}>
+          <span className={s.tgHead}><i /><b /><em /></span>
+          <div className={s.tgBody}>
+            <div className={s.bubble}>
+              <span className={s.bubbleTitle}>{t("title")}</span>
+              <span className={s.bubbleSum}>20 000 ₸</span>
+              {SHARES.map((sh) => (
+                <span key={sh} className={s.shareRow}>
+                  <span className={s.mono}>···· {sh === LAST ? <b>{sh}</b> : sh}</span>
+                  <span className={s.shareAmt}>5 000 ₸</span>
+                  <span className={s.shareTick}><Check className={s.tick} /></span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Part>
+      <Toast className={s.toastPos} title={NO} sub={t("done")} />
+    </>
+  );
+}
+
+const SCENES: Record<HeroScene, () => ReactNode> = {
+  ticket: TicketScene,
+  donation: DonationScene,
+  course: CourseScene,
+  membership: MembershipScene,
+  fundraiser: FundraiserScene,
+  split: SplitScene,
+};
 
 export function HeroArt({ active, className }: { active?: number; className?: string }) {
   const t = useTranslations("hero");
@@ -207,99 +324,27 @@ export function HeroArt({ active, className }: { active?: number; className?: st
     return () => window.clearInterval(id);
   }, [selfTimed, reduced, running]);
 
-  const index = reduced ? 0 : (active ?? own);
-  const scene = sceneAt(index);
-  const motion = !reduced && running;
+  const scene = sceneAt(reduced ? 0 : (active ?? own));
 
   return (
     <div
       ref={root}
-      className={cx("zp-ticket3d", s.root, className)}
+      className={cx(s.root, className)}
       data-scene={scene}
       data-paused={!running || undefined}
       role="img"
       aria-label={t("label")}
     >
-      <div className={cx("zp-ticket3d__tilt", s.tilt)} aria-hidden>
-        <div className={cx("zp-ticket3d__back", s.back)} />
-        <div className={s.back2} />
-        <div className={cx("zp-ticket3d__card", s.card)}>
-          {/* a light sweep on every change; the key restarts it */}
-          <span key={index} className={s.sheen} />
-          <div className={s.stack}>
-            {HERO_SCENES.map((k) => {
-              const on = k === scene;
-              return (
-                <div key={k} className={cx(s.layer, s.face)} data-on={on || undefined}>
-                  <div className={cx("zp-ticket3d__kind", s.kind)}>
-                    <LogoMark className="h-6 w-6" />
-                    <span>{t(`${k}.kind`)}</span>
-                  </div>
-                  <p className={cx("zp-ticket3d__title mt-3", s.line, s.title)}>
-                    <Scramble text={t(`${k}.title`)} on={on} motion={motion} />
-                  </p>
-                  {k === "membership" ? (
-                    <p className={cx("zp-ticket3d__meta", s.stack)}>
-                      <span className={cx(s.line, s.before)}>{t("membership.meta")}</span>
-                      <span className={cx(s.line, s.after, s.extend)}>{t("membership.metaAfter")}</span>
-                    </p>
-                  ) : k === "fundraiser" ? (
-                    <p className={cx("zp-ticket3d__meta", s.fund)}>
-                      <span className={s.fundBar}><i /></span>
-                      <span className={cx(s.stack, s.fundSum)}>
-                        <span className={s.before}>{t("fundraiser.raised")}</span>
-                        <span className={cx(s.after, s.extend)}>{t("fundraiser.raisedAfter")}</span>
-                      </span>
-                    </p>
-                  ) : k === "split" ? (
-                    <p className={cx("zp-ticket3d__meta", s.shares)}>
-                      {SHARES.map((id) => (
-                        <span key={id} className={s.share}><i><Check /></i>{id}</span>
-                      ))}
-                    </p>
-                  ) : (
-                    <p className={cx("zp-ticket3d__meta", s.line)}>{t(`${k}.meta`)}</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          <div className="zp-ticket3d__perf" />
-          <div className="zp-ticket3d__stub">
-            <div>
-              <span className="zp-ticket3d__yours"><i />{t("yours")}</span>
-              <span className={cx("zp-ticket3d__no", s.no)}>{NUMBER.slice(0, 3).join(" ")} <b>{NUMBER[3]}</b></span>
-              <span className={s.name}>
-                {t("name")} <span className={s.redacted}>████████</span>
-              </span>
-              <span className={s.stack}>
-                {HERO_SCENES.map((k) => (
-                  <span key={k} className={cx(s.layer, s.stack)} data-on={k === scene || undefined}>
-                    <span className={cx(s.status, s.before)}>{t(`${k}.status`)}</span>
-                    <span className={cx(s.status, s.done, s.after)}>{t(`${k}.done`)}</span>
-                  </span>
-                ))}
-              </span>
+      <div className={s.stage} aria-hidden>
+        <i className={s.rings} />
+        {HERO_SCENES.map((k) => {
+          const Scene = SCENES[k];
+          return (
+            <div key={k} className={cx(s.scene, s[k])} data-on={k === scene || undefined}>
+              <Scene />
             </div>
-            <Slot scene={scene} live={t("donation.live")} amount={t("fundraiser.amount")} />
-          </div>
-        </div>
-        <div className={s.bubble}>
-          <Coin className={s.bubbleCoin} />
-          <div>
-            <b>{t("donation.amount")}</b>
-            <span>{t("donation.message")}</span>
-          </div>
-        </div>
-        <div className={s.coin}>
-          <div className={s.coinSpin}>
-            <Coin tone="paper" className={s.coinPaper} />
-            <Coin tone="gold" className={s.coinGold} />
-          </div>
-        </div>
-        <Shield className={s.shield} />
-        <Spark className={cx(s.spark, s.sparkA)} />
-        <Spark className={cx(s.spark, s.sparkB)} />
+          );
+        })}
       </div>
     </div>
   );
