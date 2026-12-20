@@ -1,10 +1,11 @@
-// /login — organizer sign-in (ticket #10, design v2 "Org-Login"): left-aligned, no cards. "Sign in with Zcash"
+// /login — organizer sign-in (ticket #10, design v3): two panels beside the gold organizer block. "Sign in with Zcash"
 // (zcash.me OIDC, when configured; otherwise shown disabled with the reason) or the no-account path: a private
 // sign-in link, shown once.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getOrganizer } from "@/lib/session";
 import { Button, ButtonLink, Note } from "@/components/ui";
+import { OrganizerPitch } from "@/components/shell/OrganizerPitch";
 import { CreateOrganizer } from "./CreateOrganizer";
 
 export const dynamic = "force-dynamic";
@@ -19,10 +20,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const org = await getOrganizer();
 
   return (
-    <main className="zp-container pt-8 pb-16 lg:pt-16">
-      <div className="zp-cols">
-        <div className="flex flex-col gap-12 lg:col-span-7">
-          <section className="flex flex-col gap-4" aria-labelledby="login-h">
+    <main className="zp-container pt-6 pb-8 lg:pt-12">
+      <div className="zp-split">
+        <div className="flex flex-col gap-4 lg:gap-6">
+          <section className="zp-panel !gap-4" aria-labelledby="login-h">
             <h1 id="login-h" className="text-display-md lg:text-display-lg">{t("loginTitle")}</h1>
             <p className="text-body-lg text-text-muted">{t("loginIntro")}</p>
 
@@ -48,12 +49,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <Note>{t("buyerNote")}</Note>
           </section>
 
-          <section className="zp-sec" aria-labelledby="noaccount">
-            <h2 id="noaccount">{t("createTitle")}</h2>
+          <section className="zp-panel !gap-4" aria-labelledby="noaccount">
+            <h2 id="noaccount" className="text-title-lg">{t("createTitle")}</h2>
             <p className="text-text-muted">{t("createBody")}</p>
             <CreateOrganizer />
           </section>
         </div>
+        <OrganizerPitch />
       </div>
     </main>
   );

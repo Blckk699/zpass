@@ -24,7 +24,7 @@ export default async function WalletPage() {
   const org = await getOrganizer();
   if (!org) {
     return (
-      <main className="flex max-w-[40rem] flex-col gap-4">
+      <main className="zp-panel zp-center !gap-4">
         <h1 className="text-display-md">{t("walletTitleDone")}</h1>
         <p className="text-text-muted">{t("signInFirst")}</p>
         <div>
@@ -119,7 +119,7 @@ export default async function WalletPage() {
 
       </div>
 
-      <aside className="flex flex-col gap-3 lg:col-span-4 lg:col-start-9 lg:pt-28" aria-labelledby="key-h">
+      <aside className="zp-panel zp-panel--side !gap-3 lg:col-span-4 lg:col-start-9 lg:mt-28" aria-labelledby="key-h">
         <h2 id="key-h" className="text-title-sm">{t("keyTitle")}</h2>
         <p>{t("keySees")}</p>
         <p>{t("keyCannotSpend")}</p>
