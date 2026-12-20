@@ -37,7 +37,6 @@ export async function generateMetadata(): Promise<Metadata> {
     // Home-screen app on iOS: no Safari chrome, short title under the icon. The status bar stays "default"
     // (dark text on the page colour); "black-translucent" would put white text over the light page.
     appleWebApp: { capable: true, title: "ZPass", statusBarStyle: "default" },
-    formatDetection: { telephone: false },
     openGraph: { type: "website", siteName: "ZPass", title, description: DESCRIPTION },
     twitter: { card: "summary_large_image", title, description: DESCRIPTION },
   };
