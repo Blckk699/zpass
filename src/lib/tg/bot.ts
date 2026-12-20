@@ -21,6 +21,9 @@ import {
   peekLinkCode,
   pendingInvites,
   setState,
+  hasFreshInvite,
+  joinCode,
+  pendingRemovals,
 } from "./access";
 import { isLinkCode, parseCommand, parseRequest, parseStartPayload, shareKzt, shareZat, type ParsedRequest } from "./parse";
 import { createRequest, markNotified, organizersWithOpenShares, paidCountOf, pendingPaidNotices, syncShares } from "./requests";
@@ -81,12 +84,15 @@ export interface BotDeps {
   log?: (msg: string) => void;
   /** How often tick() syncs shares with the wallets. */
   shareSyncMs?: number;
+  /** #66: how often expired members are removed from linked chats (default 5 min). */
+  removalsMs?: number;
 }
 
 export class ZpassBot {
   username = "";
   botId = 0;
   private lastShareSync = 0;
+  private lastRemovals = 0;
   constructor(private d: BotDeps) {}
 
   private now() {
@@ -145,7 +151,12 @@ export class ZpassBot {
     const r = createJoin(this.d.db, offerId, userId, this.now());
     if (!r.ok) return void (await this.send(chatId, tr(lang, r.error === "not_linked" ? "joinNotLinked" : "joinUnknown")));
     const link = this.url(`/tg/join/${r.id}`);
-    await this.send(chatId, tr(lang, "joinIntro", { offer: r.offer.title, chat: r.chatTitle ?? "—", link }), keyboard(tr(lang, "joinButton"), link));
+    // #66: the page shows the same code; whoever got this link from someone else will not see it in their own chat.
+    await this.send(
+      chatId,
+      tr(lang, "joinIntro", { offer: r.offer.title, chat: r.chatTitle ?? "—", link, code: joinCode(r.id) }),
+      keyboard(tr(lang, "joinButton"), link),
+    );
   }
 
   private async linkUser(chatId: number, userId: string, code: string, lang: Lang) {
@@ -247,7 +258,7 @@ export class ZpassBot {
     const chatId = String(r.chat.id);
     const offers = offersForChat(this.d.db, chatId);
     if (!offers.length) return; // not a ZPass chat: leave the request to the admins
-    if (hasBindingForChat(this.d.db, chatId, String(r.from.id))) {
+    if (hasBindingForChat(this.d.db, chatId, String(r.from.id), this.now())) {
       await this.d.call("approveChatJoinRequest", { chat_id: r.chat.id, user_id: r.from.id });
       return;
     }
@@ -264,6 +275,10 @@ export class ZpassBot {
     const now = this.now();
     setState(this.d.db, "heartbeat", String(now), now);
     await this.sendInvites();
+    if (now - this.lastRemovals >= (this.d.removalsMs ?? 5 * 60_000)) {
+      this.lastRemovals = now;
+      await this.removeMembers();
+    }
     if (this.d.zecd && now - this.lastShareSync >= (this.d.shareSyncMs ?? 15_000)) {
       this.lastShareSync = now;
       for (const orgId of organizersWithOpenShares(this.d.db)) {
@@ -273,12 +288,40 @@ export class ZpassBot {
     await this.notifyPaid();
   }
 
-  /** For every admitted pass: a one-person invite link that expires soon, sent to the buyer's private chat. */
+  /**
+   * #66: remove accounts whose membership expired or whose pass moved to another account (ban + unban = kick without a
+   * lasting ban). Skipped if the account still holds another valid pass for that chat.
+   */
+  async removeMembers() {
+    for (const r of pendingRemovals(this.d.db, this.now())) {
+      if (hasBindingForChat(this.d.db, r.chatId, r.tgUserId, this.now())) {
+        setState(this.d.db, r.doneKey, r.doneValue, this.now());
+        continue;
+      }
+      try {
+        await this.d.call("banChatMember", { chat_id: r.chatId, user_id: Number(r.tgUserId), until_date: Math.floor(this.now() / 1000) + 60 });
+        await this.d.call("unbanChatMember", { chat_id: r.chatId, user_id: Number(r.tgUserId), only_if_banned: true });
+        setState(this.d.db, r.doneKey, r.doneValue, this.now());
+      } catch (e) {
+        this.log(`bot: remove member failed: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+  }
+
+  /**
+   * For every admitted pass: an invite that only creates a join request (#66). Anyone can open it, but the bot
+   * approves the request only for the Telegram account the pass is bound to, so a forwarded link admits nobody else.
+   * While a fresh invite is outstanding for this account and offer, no new link is made.
+   */
   async sendInvites() {
     for (const p of pendingInvites(this.d.db)) {
       const now = this.now();
       markInviteSent(this.d.db, p.id, now); // once, even if Telegram fails: the buyer can ask again via the deep link
       const lang: Lang = "en";
+      if (hasFreshInvite(this.d.db, p.tgUserId, p.offerId, p.id, now)) {
+        await this.send(p.tgUserId, tr(lang, "inviteStillValid", { chat: p.chatTitle ?? "—" })).catch(() => undefined);
+        continue;
+      }
       const order = this.d.db.select({ orderId: schema.tgJoins.orderId }).from(schema.tgJoins).where(eq(schema.tgJoins.id, p.id)).get();
       const pubkey = order?.orderId
         ? this.d.db.select({ pk: schema.orders.pubkey }).from(schema.orders).where(eq(schema.orders.id, order.orderId)).get()?.pk
@@ -287,7 +330,7 @@ export class ZpassBot {
         const link = await this.d.call<{ invite_link: string }>("createChatInviteLink", {
           chat_id: p.chatId,
           name: `ZPass ${pubkey ? fingerprint(pubkey).slice(0, 8) : ""}`.trim(),
-          member_limit: 1,
+          creates_join_request: true,
           expire_date: Math.floor((now + INVITE_TTL_MS) / 1000),
         });
         await this.send(p.tgUserId, tr(lang, "inviteSent", { chat: p.chatTitle ?? "—", link: link.invite_link }), {

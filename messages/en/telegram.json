@@ -1,11 +1,11 @@
 {
   "bot": {
     "help": "ZPass bot.\n\nBuyers: open the link the seller shared to join a paid channel or group with your ZPass pass.\n\nOrganizers: link this account on ZPass → Dashboard → Telegram. Then type @{bot} 5000 for dinner in any chat, or /request 5000 for dinner here. Add x4 to split among 4. ZEC: @{bot} 0.01 zec pizza.\n\nThe bot never holds money or keys: payers pay straight to your own wallet.",
-    "joinIntro": "“{offer}” → {chat}\n\nProve your ZPass pass to get a one-time invite. The page signs a one-time challenge with the pass stored in your browser:\n{link}\n\nThe channel owner will see the Telegram account that joins. Nothing else about you or your payment.",
+    "joinIntro": "“{offer}” → {chat}\n\nCheck code: {code}\nProve your ZPass pass to get access. The page signs a one-time challenge with the pass stored in your browser and shows the same code:\n{link}\n\nThe channel owner will see the Telegram account that joins. Nothing else about you or your payment.",
     "joinButton": "Prove my pass",
     "joinNotLinked": "This offer has no Telegram chat linked yet. Ask the seller.",
     "joinUnknown": "This link is not valid.",
-    "inviteSent": "Pass verified. Your invite to {chat} works once and for 15 minutes:\n{link}",
+    "inviteSent": "Pass verified. Tap to request to join {chat}; the bot approves this Telegram account only. The link works for 15 minutes:\n{link}",
     "inviteButton": "Join",
     "inviteFailed": "Pass verified, but I could not create an invite to {chat}. Ask the seller to make me an admin with the “Invite users” right, then open their link again.",
     "linkedUser": "Done: this Telegram account now makes payment requests for {name}.\nTry it in any chat: @{bot} 5000 for dinner",
@@ -25,7 +25,8 @@
     "inlineHint": "Type an amount: 5000 for dinner",
     "paidNotice": "Paid: share {i} of {n} for “{note}” ({amount} ZEC). {paid} of {n} paid.",
     "paidNoticeSingle": "Paid: “{note}” ({amount} ZEC).",
-    "joinRequestDm": "To join {chat}, prove your ZPass pass:\n{link}"
+    "joinRequestDm": "To join {chat}, prove your ZPass pass:\n{link}",
+    "inviteStillValid": "Your invite to {chat} from a moment ago is still valid. Use that one."
   },
   "join": {
     "eyebrow": "Telegram access",
@@ -53,12 +54,17 @@
       "unknown_order": "ZPass does not know this pass.",
       "expired": "This link has expired. Open the seller’s link in Telegram again.",
       "network": "Could not reach the server. Try again.",
-      "rate_limited": "Too many attempts. Wait a minute."
+      "rate_limited": "Too many attempts. Wait a minute.",
+      "membership_expired": "This membership has expired. Renew it, then try again."
     },
     "retry": "Try again",
     "notFoundTitle": "Link not found",
     "notFoundBody": "Open the seller’s link in Telegram again.",
-    "checkPay": "Check the payment"
+    "checkPay": "Check the payment",
+    "codeLabel": "Check code",
+    "codeCheck": "Your chat with the bot must show this same code. If it does not, someone else sent you this link: stop here, or they would get the access you paid for.",
+    "move": "Move this pass to the account that opened this link",
+    "moveBody": "Only if code {code} is in your own chat with the bot. The other account loses access to the chat."
   },
   "request": {
     "eyebrow": "Payment request",

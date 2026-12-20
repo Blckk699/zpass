@@ -19,7 +19,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/tg/join/[id]/re
     body.sig.length > 256
   )
     return Response.json({ ok: false, error: "bad_request" }, { status: 400 });
-  const r = await respondJoin(getDb(), id, { orderId: body.orderId, pubkey: body.pubkey, sig: body.sig });
+  const r = await respondJoin(getDb(), id, { orderId: body.orderId, pubkey: body.pubkey, sig: body.sig, rebind: body.rebind === true });
   if (!r) return Response.json({ ok: false, reason: "expired" }, { status: 404 });
   return Response.json(r.ok ? { ok: true } : { ok: false, reason: r.reason }, { headers: { "Cache-Control": "no-store" } });
 }

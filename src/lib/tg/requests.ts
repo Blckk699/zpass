@@ -2,9 +2,10 @@
 // Non-custodial: every share is a fresh address of the requester's OWN watch-only wallet (their UFVK in zecd).
 // The bot and ZPass never hold funds or keys; "paid" comes from the same watch-only listing as orders.
 import { createHash } from "node:crypto";
-import { and, eq, gt, inArray, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
 import { schema, type DB } from "../../db";
-import { newId } from "../ids";
+import { newId, newSecret } from "../ids";
+import { getState, setState } from "./access";
 import { evaluatePayment, quoteZat } from "../payment";
 import { buildZip321, zatToZec } from "../protocol";
 import type { Zecd, ZTx } from "../zecd";
@@ -154,6 +155,8 @@ export function getRequestView(db: DB, id: string): RequestView | null {
 }
 
 export interface ClaimedSlot {
+  /** #66: proves this browser claimed the share; send it back with `prefer` to get the same share again. */
+  claimToken: string;
   idx: number;
   shortId: string;
   status: TgSlotStatus;
@@ -176,14 +179,61 @@ function slotUri(address: string, zat: number, note: string): string {
   return buildZip321({ address, amountZat: BigInt(zat), message: note || "ZPass" });
 }
 
-/** Give the payer a share: allocate its address (requester's wallet) and quote on first claim. */
-export async function claimSlot(db: DB, id: string, preferIdx: number | undefined, deps: ClaimDeps): Promise<ClaimResult> {
+const claimKey = (id: string, idx: number) => `claim:${id}:${idx}`;
+const tokenHash = (t: string) => createHash("sha256").update(t).digest("hex");
+
+/**
+ * Give the payer a share: allocate its address (requester's wallet) and quote on first claim.
+ * #66: a new claim is taken atomically (only an open or abandoned share changes hands, so two payers never get the
+ * same one) and comes with a claim token for this browser. Asking for a specific share again (`prefer`) needs that
+ * token: someone else with the request link cannot pull another payer's address or keep their share alive.
+ */
+export async function claimSlot(
+  db: DB,
+  id: string,
+  prefer: { idx: number; token: string } | undefined,
+  deps: ClaimDeps,
+): Promise<ClaimResult> {
   const now = deps.now ?? Date.now();
   const rec = loadRequest(db, id);
   if (!rec) return { ok: false, error: "unknown" };
-  const idx = pickSlot(rec.slots, now, preferIdx);
-  if (idx === null) return { ok: false, error: "full" };
-  const before = rec.slots.find((s) => s.idx === idx)!;
+  const T = schema.tgRequestSlots;
+  let idx: number | null = null;
+  let token: string | null = null;
+  if (prefer && typeof prefer.token === "string" && /^[0-9a-f]{64}$/.test(prefer.token)) {
+    const own = rec.slots.find((s) => s.idx === prefer.idx);
+    if (own && own.status !== "paid" && getState(db, claimKey(id, prefer.idx))?.value === tokenHash(prefer.token)) {
+      idx = own.idx;
+      token = prefer.token;
+      if (own.status === "open" || own.status === "awaiting") {
+        db.update(T).set({ status: "awaiting", claimedAt: now }).where(and(eq(T.requestId, id), eq(T.idx, idx))).run();
+      }
+    }
+  }
+  if (idx === null) {
+    let slots = rec.slots;
+    for (let attempt = 0; attempt <= slots.length && idx === null; attempt++) {
+      const cand = pickSlot(slots, now);
+      if (cand === null) break;
+      const taken = db
+        .update(T)
+        .set({ status: "awaiting", claimedAt: now })
+        .where(
+          and(
+            eq(T.requestId, id),
+            eq(T.idx, cand),
+            or(eq(T.status, "open"), and(eq(T.status, "awaiting"), eq(T.receivedZat, 0), lt(T.claimedAt, now - CLAIM_TTL_MS))),
+          ),
+        )
+        .run();
+      if (taken.changes === 1) idx = cand;
+      else slots = loadRequest(db, id)!.slots; // someone else took it: look again
+    }
+    if (idx === null) return { ok: false, error: "full" };
+    token = newSecret();
+    setState(db, claimKey(id, idx), tokenHash(token), now);
+  }
+  const before = db.select().from(T).where(and(eq(T.requestId, id), eq(T.idx, idx))).get()!;
   const r = rec.request;
   const where = and(eq(schema.tgRequestSlots.requestId, id), eq(schema.tgRequestSlots.idx, idx));
 
@@ -211,13 +261,11 @@ export async function claimSlot(db: DB, id: string, preferIdx: number | undefine
       .where(and(where, isNull(schema.tgRequestSlots.address)))
       .run();
   }
-  if (before.status === "open" || before.status === "awaiting") {
-    db.update(schema.tgRequestSlots).set({ status: "awaiting", claimedAt: now }).where(where).run();
-  }
   const slot = db.select().from(schema.tgRequestSlots).where(where).get()!;
   return {
     ok: true,
     slot: {
+      claimToken: token!,
       idx,
       shortId: slotShortId(slot.address, id, idx),
       status: slot.status,
