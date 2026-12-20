@@ -97,15 +97,26 @@ export function HeroHeadline({
   onIndexChange?: (i: number) => void;
 }) {
   const { text } = useTypewriter(words, onIndexChange);
+  // Ghosts keep the caret too, so the live line never wraps wider than the box they reserve.
+  const line = (word: string) => (
+    <>
+      {before ? `${before} ` : null}
+      <span className={s.typed}>
+        <span className={s.word}>{word || "\u200b"}</span>
+        <span className={s.caret} />
+      </span>
+      {after ? ` ${after}` : null}
+    </>
+  );
+  // The line box reserves the tallest of all the words' lines (invisible copies stacked in one grid cell),
+  // so the hero keeps one height while words are typed and deleted and the line wraps differently.
   return (
     <h1 id={id} aria-label={label} className={s.h1} style={{ fontFamily: heroFont.style.fontFamily }}>
       <span aria-hidden className={s.line}>
-        {before ? `${before} ` : null}
-        <span className={s.typed}>
-          <span className={s.word}>{text || "\u200b"}</span>
-          <span className={s.caret} />
-        </span>
-        {after ? ` ${after}` : null}
+        {words.map((w, i) => (
+          <span key={i} className={s.ghost}>{line(w)}</span>
+        ))}
+        <span className={s.live}>{line(text)}</span>
       </span>
       <span aria-hidden className={s.tail}>{tail}</span>
     </h1>
