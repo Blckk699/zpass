@@ -2,7 +2,8 @@
   "type": {
     "event": "Event",
     "course": "Course",
-    "fundraiser": "Fundraiser"
+    "fundraiser": "Fundraiser",
+    "ai": "AI credits"
   },
   "organizer": "Organizer",
   "verified": "Address verified",

@@ -2,7 +2,7 @@
 // description). Base anatomy from README "OfferHeader", Screens: Offer-Event, Offer-Event-Desktop, Fund). No cover: type word, title,
 // organizer with a verified Status, facts as a two-column list, prose. Price + the slot's buy action sit in
 // columns 9–12 on desktop and after the content on phones. Slots own their insides (#6 #7 #8 #9).
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getDb, schema } from "@/db";
@@ -78,6 +78,7 @@ export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
   const { slug } = await params;
   const data = await loadOffer(slug);
   if (!data) notFound();
+  if (data.offer.type === "ai") redirect(`/ai/${data.offer.id}`); // ZPass AI credit packs live on /ai (#38)
   const { offer, orgName, verified } = data;
   const t = await getTranslations("offer");
   const ts = await getTranslations("shell");

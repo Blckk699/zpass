@@ -1,0 +1,71 @@
+{
+  "label": "ZPass AI",
+  "lead": "Prepaid AI with no account: an AI tutor for the course and EN/RU/KZ translation. Every request is signed by your anonymous pass. The AI provider does not know who asks, and we do not know who paid.",
+  "online": "AI online",
+  "notConfigured": "AI not configured",
+  "notConfiguredBody": "The AI key is not set on this server yet. You can buy a pack, but requests will fail until it is configured.",
+  "packLabel": "Credit pack",
+  "pack": "{n} AI requests",
+  "why": {
+    "noAccount": "No account, no email, no card. Paid in shielded ZEC.",
+    "signed": "Each request is signed by the pass key in this browser and can't be replayed.",
+    "private": "We never store your prompts next to your pass."
+  },
+  "econ": {
+    "title": "Unit economics",
+    "price": "Price",
+    "perRequest": "per request",
+    "cost": "Overpay cost",
+    "cents": "{c}¢ average",
+    "noData": "no requests yet",
+    "margin": "Margin",
+    "perRequestKzt": "{v} per request",
+    "note": "Cost is the average charged_cents of {n} real Overpay calls, at 1 USD ≈ {usd}.",
+    "pack": "A full pack costs us about {cost} and sells for {price}."
+  },
+  "loading": "Looking for your pass…",
+  "howTitle": "How it works",
+  "how": {
+    "1": { "title": "Buy {n} requests", "body": "Pay with any Zcash wallet. A pass key is created in this browser." },
+    "2": { "title": "Ask or translate", "body": "The browser signs each request with the pass key." },
+    "3": { "title": "One credit per answer", "body": "If the AI fails, the credit comes back." }
+  },
+  "buy": "Buy {n} requests",
+  "buyMore": "Buy {n} more",
+  "buyError": "Could not start the payment. Try again.",
+  "yourPass": "Your AI pass",
+  "creditsLeft": "of {total} requests left",
+  "waitingPayment": "Waiting for payment",
+  "payFirst": "Credits unlock when the payment is confirmed, usually within a minute.",
+  "toPayment": "Open the payment",
+  "productLabel": "Product",
+  "products": {
+    "tutor": "AI tutor",
+    "tutorHint": "Questions about the course material, or ask for practice tasks.",
+    "translate": "Translation",
+    "translateHint": "English, Russian and Kazakh, in any direction."
+  },
+  "target": "Translate into",
+  "question": "Your question",
+  "questionPlaceholder": "What is a viewing key? Give me 3 practice tasks.",
+  "textToTranslate": "Text",
+  "translatePlaceholder": "Paste the text to translate",
+  "signedHint": "Signed by your pass key. Costs 1 credit.",
+  "send": "Send",
+  "answer": "Answer",
+  "empty": "This pass has no credits left.",
+  "errors": {
+    "bad_request": "Check the text and try again.",
+    "unknown_offer": "This pack no longer exists.",
+    "not_configured": "AI is not configured on this server yet.",
+    "stale": "Your device clock is off. Fix the time and try again.",
+    "unknown_order": "This pass is not known to the server.",
+    "not_paid": "The pass is not paid yet.",
+    "bad_signature": "The signature did not match this pass.",
+    "replay": "This request was already used.",
+    "no_credits": "No credits left on this pass.",
+    "rate_limited": "Too many requests. Wait a minute.",
+    "upstream": "The AI did not answer. Your credit was returned.",
+    "network": "Network error. Try again."
+  }
+}

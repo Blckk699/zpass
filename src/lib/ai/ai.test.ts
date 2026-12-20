@@ -27,7 +27,7 @@ function setup(credits = 3, status: "paid" | "awaiting" = "paid") {
 
 const sign = (text = "What is a memo?", opts: { ts?: number; nonce?: string } = {}) =>
   signAiRequest(key.secretHex, OFFER, ORDER, { product: "tutor", text }, { ts: T0, ...opts });
-const ok = vi.fn(async () => ({ answer: "A memo is…", chargedCents: 0.12 }));
+const ok = vi.fn(async (_cfg: unknown, _prompt: string) => ({ answer: "A memo is…", chargedCents: 0.12 }));
 const deps = (extra = {}) => ({ db, now: () => T0 + 1000, config: CFG, infer: ok, allow: () => true, ...extra });
 
 beforeEach(async () => {

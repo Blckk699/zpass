@@ -2,7 +2,8 @@
   "type": {
     "event": "Событие",
     "course": "Курс",
-    "fundraiser": "Сбор"
+    "fundraiser": "Сбор",
+    "ai": "ИИ-кредиты"
   },
   "organizer": "Организатор",
   "verified": "Адрес подтверждён",

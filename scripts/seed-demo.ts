@@ -93,6 +93,21 @@ function upsertOffers(organizerId: string) {
       descriptionMd: "Help fund translations and workshops on privacy tools. Every donation and spend is public.",
       goalKzt: 200_000,
     },
+    {
+      // ZPass AI credit pack (#38): the pass holds 20 signed AI requests; contentMd is the tutor's course context.
+      type: "ai",
+      slug: "demo-ai",
+      title: "ZPass AI: course tutor and translator",
+      descriptionMd: "20 anonymous AI requests: a tutor for the Shielded Zcash course and EN/RU/KZ translation.",
+      priceKzt: 500,
+      aiCredits: 20,
+      contentMd:
+        "Course: Shielded Zcash in 30 minutes.\n" +
+        "1. Unified addresses bundle several receivers (Orchard, Sapling, transparent) in one string; wallets pick the most private one.\n" +
+        "2. Viewing keys (UFVK) let you show incoming payments without giving spend authority; an organizer can watch sales with one.\n" +
+        "3. Memos carry up to 512 bytes of encrypted text with a shielded payment; ZPass puts the buyer's pass key in it.\n" +
+        "4. Shielded payments hide sender, receiver and amount on chain; only key holders can see them.\n",
+    },
   ];
   for (const o of demo) {
     const existing = db.select().from(offers).where(eq(offers.slug, o.slug)).get();

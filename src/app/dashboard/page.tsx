@@ -56,12 +56,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         .all()
     : [];
   const paid = new Map(counts.map((c) => [c.offerId, c.n]));
-  const paidBy = { event: 0, course: 0, fundraiser: 0 };
+  const paidBy = { event: 0, course: 0, fundraiser: 0, ai: 0 };
   for (const [id, n] of paid) {
     const o = byId.get(id);
     if (o) paidBy[o.type] += n;
   }
-  const paidTotal = paidBy.event + paidBy.course + paidBy.fundraiser;
+  const paidTotal = paidBy.event + paidBy.course + paidBy.fundraiser + paidBy.ai;
 
   const received = offerIds.length
     ? db
