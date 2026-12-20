@@ -3,6 +3,7 @@
 // URLs inside the text become links. One readable column with a table of contents beside it on desktop.
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { LegalVignette } from "@/components/art/pages";
 
 export type LegalDoc = "privacy" | "terms";
 
@@ -36,6 +37,7 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
     <main className="zp-container pt-6 pb-16 lg:pt-12">
       <article className="zp-cols" aria-labelledby={titleId}>
         <header className="flex flex-col gap-4 lg:col-span-12">
+          <LegalVignette className="mb-1" label={t("badge")} />
           <span className="zp-tag">{t("badge")}</span>
           <h1 id={titleId} className="text-display-md lg:text-display-lg">
             {t(`${doc}.title`)}

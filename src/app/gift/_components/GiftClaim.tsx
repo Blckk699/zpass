@@ -12,7 +12,7 @@ import { stripFragment } from "@/lib/pass-backup";
 import { getPass, savePass } from "@/lib/pass-store";
 import { Button, ButtonLink, Icon, Note } from "@/components/ui";
 import { Padlock } from "@/components/art";
-import { GiftCardArt } from "@/components/art/pages";
+import { GiftVignette } from "@/components/art/pages";
 import type { PassMeta } from "@/components/pass/meta";
 import { GiftCard } from "./GiftCard";
 
@@ -121,7 +121,7 @@ export function GiftClaim({ orderId, meta }: { orderId: string; meta: PassMeta |
         />
         <div className="zp-panel justify-center">
           <div className="flex flex-col gap-3">
-            <GiftCardArt className="mb-2 !w-[180px]" />
+            <GiftVignette className="mb-2" title={meta.title} label="/gift/····" />
             <p className="text-label font-semibold uppercase tracking-[0.08em] text-accent-text">{t("kicker")}</p>
             <h1 className="text-display-md text-balance lg:text-display-lg" role="status">{t(`${state}.title`)}</h1>
           </div>

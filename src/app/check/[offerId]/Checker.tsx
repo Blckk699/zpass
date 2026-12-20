@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SignalArt } from "@/components/art/pages";
+import { SignalVignette } from "@/components/art/pages";
 import QRCode from "qrcode";
 import { useLocale, useTranslations } from "next-intl";
 import { Countdown } from "@/components/ui/Countdown";
@@ -351,7 +351,7 @@ export function Checker({ offerId }: { offerId: string }) {
           style={{ animation: "zp-flip 160ms ease-out" }}
         >
           <div className="flex items-start justify-between gap-6">
-            <SignalArt key={result.key} kind={result.kind === "ok" ? "admit" : "deny"} />
+            <SignalVignette key={result.key} kind={result.kind === "ok" ? "admit" : "deny"} fp={result.kind === "ok" ? result.fp : undefined} label={result.kind === "ok" ? t("checker.ok") : t("checker.rejected")} />
             {counter && <p className="text-title-md md:text-title-lg">{counter}</p>}
           </div>
           <div role="alert" className="flex flex-col gap-5 md:gap-6">
