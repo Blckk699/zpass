@@ -150,17 +150,29 @@ export function CoinStack({ className, label }: ArtProps) {
   );
 }
 
-/** The ZPass mark: a gold ticket with a Z. */
+
+/** The Ticket Z path on a 32 box: two ticket stubs joined by a diagonal. Shared with icon.svg, apple-icon and opengraph-image. */
+export const MARK_Z = "M5.5 3.5H26.5a2.5 2.5 0 012.5 2.5V10.5L13 22H26.5a2.5 2.5 0 012.5 2.5V26a2.5 2.5 0 01-2.5 2.5H5.5A2.5 2.5 0 013 26V21.5L19 10H5.5A2.5 2.5 0 013 7.5V6a2.5 2.5 0 012.5-2.5z";
+/** Perforation ticks, one on each stub. */
+export const MARK_PERF = "M8.6 5.6v2.3M23.4 24.1v2.3";
+/** Notch bites: [cx, cy, r] on the outer edge of each stub. */
+export const MARK_NOTCHES = [[3, 6.75, 2.3], [29, 25.25, 2.3]] as const;
+
+/** Logo mark "Ticket Z": takes the text colour (ink on light, cream on dark), perforation ticks stay gold. */
 export function LogoMark({ className }: { className?: string }) {
+  const id = useId();
   return (
-    <svg viewBox="0 0 28 28" className={className} aria-hidden focusable="false">
-      <path d="M7 2h14a5 5 0 015 5v4a3 3 0 000 6v4a5 5 0 01-5 5H7a5 5 0 01-5-5v-4a3 3 0 000-6V7a5 5 0 015-5z" fill="#F4B728" />
-      <path d="M9.500 8.500h9v2.200l-5.700 6.600h5.700v2.200h-9v-2.200l5.700-6.600H9.500z" fill="#17150F" />
+    <svg viewBox="0 0 32 32" className={className} aria-hidden focusable="false">
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+        <rect width="32" height="32" fill="#fff" />
+        {MARK_NOTCHES.map(([cx, cy, r]) => <circle key={cx} cx={cx} cy={cy} r={r} fill="#000" />)}
+      </mask>
+      <path mask={`url(#${id})`} d={MARK_Z} fill="currentColor" />
+      <path d={MARK_PERF} stroke="#F4B728" strokeWidth="1.8" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
 
-// A QR-looking pattern (not a real code): three finder squares and a fixed scatter of modules.
 function PseudoQr({ className }: { className?: string }) {
   const n = 21;
   const cells: string[] = [];
