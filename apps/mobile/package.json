@@ -1,0 +1,19 @@
+{
+  "name": "zpass-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Native iOS and Android shells for ZPass: a WebView that loads https://zpass.systm.kz",
+  "scripts": {
+    "sync": "cap sync",
+    "ios": "cap open ios",
+    "android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
