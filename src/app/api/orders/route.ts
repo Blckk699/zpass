@@ -1,4 +1,4 @@
-// POST /api/orders { offerId, pubkey, amountKzt? } → { orderId, address, amountKzt, rateKzt, quoteZat, quoteZec, uri, expiresAt }
+// POST /api/orders { offerId, pubkey, amountKzt?, message? } → { orderId, address, amountKzt, rateKzt, quoteZat, quoteZec, uri, expiresAt }
 import { createOrder, OrderError } from "@/lib/orders";
 
 export async function POST(request: Request) {
@@ -8,12 +8,14 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
-  const b = (body ?? {}) as { offerId?: unknown; pubkey?: unknown; amountKzt?: unknown };
+  const b = (body ?? {}) as { offerId?: unknown; pubkey?: unknown; amountKzt?: unknown; message?: unknown };
   try {
     const order = await createOrder({
       offerId: typeof b.offerId === "string" ? b.offerId : "",
       pubkey: typeof b.pubkey === "string" ? b.pubkey : "",
       amountKzt: b.amountKzt === undefined || b.amountKzt === null ? undefined : Number(b.amountKzt),
+      // Stream donations (#36): optional donor message, validated in createOrder.
+      message: typeof b.message === "string" ? b.message : undefined,
     });
     return Response.json(order, { status: 201, headers: { "cache-control": "no-store" } });
   } catch (e) {
