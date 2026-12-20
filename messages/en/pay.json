@@ -44,5 +44,23 @@
   "address": "Address",
   "saved": "I saved the link",
   "openPass": "Open my pass",
-  "passMissing": "The key for this pass is not in this browser. If you bought it on another device, open your backup link there."
+  "passMissing": "The key for this pass is not in this browser. If you bought it on another device, open your backup link there.",
+  "showQr": "Show QR code",
+  "hideQr": "Hide QR code",
+  "details": "Payment details",
+  "amountLabel": "Amount",
+  "memoLabel": "Memo",
+  "memoRequired": "required",
+  "copyField": "Copy",
+  "copiedField": "Copied",
+  "walletHint": "No wallet? Zashi or YWallet will do.",
+  "openWalletPhone": "Opens your Zcash wallet with the amount, address and memo filled in.",
+  "scanHint": "Scan it with your wallet or open the wallet on this device.",
+  "next": {
+    "title": "What next",
+    "save": "Save the backup link: it is the only way to get the pass back on another device.",
+    "open": "Open your pass. It is already in My passes in this browser.",
+    "door": "At the door, scan the organizer’s QR code and your phone shows the pass."
+  },
+  "seenNext": "As soon as a block confirms the payment, your pass number appears here."
 }

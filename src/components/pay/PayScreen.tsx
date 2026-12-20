@@ -1,15 +1,15 @@
 "use client";
-// /pay/<orderId> (README "PaymentStepper", "QrPayment", top changes #2 and #5): the status is the page title
-// (<h1 role="status">), three 2 px segments under it, then the state body. Awaiting: the amount in mono, the QR on
-// the page, one ink "Open in wallet" and a quiet copy link. Paid: the pass block and the backup link section,
-// whose copy button is the screen's only primary; "Open my pass" unlocks after a copy or the checkbox.
-import { useEffect, useMemo, useState } from "react";
+// /pay/<orderId>: two columns on desktop (header, steps and details left; the request or the pass right) so every
+// state fits one 1440x900 screen; stacked on phones. Awaiting on phones leads with "Open in wallet" (the zcash:
+// ZIP-321 link, so the OS opens a wallet or offers a chooser), copyable amount/address/memo, the QR folded away.
+// Paid: the pass and the backup link; "Open my pass" unlocks after a copy or the checkbox.
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { useLocale, useTranslations } from "next-intl";
 import type { OrderPublic, PayView } from "@/lib/orders";
 import { buildZip321, parseZip321 } from "@/lib/protocol";
 import { getPass, type StoredPass } from "@/lib/pass-store";
-import { Button, ButtonLink, Checkbox, Note, Toast, cx } from "@/components/ui";
+import { Button, ButtonLink, Checkbox, Icon, Note, Toast, cx } from "@/components/ui";
 import { formatKzt } from "@/components/shell/format";
 import { BackupLinkBox } from "@/components/pass/BackupLinkBox";
 import { PassCard } from "@/components/pass/PassCard";
@@ -17,6 +17,7 @@ import { StatusBadge } from "@/components/pass/StatusBadge";
 import { useFlash } from "@/components/pass/useFlash";
 import { groupDigits, zec8 } from "@/components/pass/meta";
 import { startPurchase } from "./startPurchase";
+import "./pay.css";
 import { GiftAwaitingNote, GiftPayPanel } from "@/app/gift/_components/GiftPayPanel";
 import { PayVignette, QrFrame } from "@/components/art/pages";
 
@@ -79,28 +80,6 @@ function Steps({ phase }: { phase: Phase }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-/** A text button that copies and says so for 2 s (plus the caller's toast). */
-function CopyText({ text, label, done, onCopied }: { text: string; label: string; done: string; onCopied?: () => void }) {
-  const [copied, flash] = useFlash<boolean>(2000);
-  return (
-    <Button
-      variant="text"
-      size="sm"
-      onClick={() =>
-        navigator.clipboard
-          .writeText(text)
-          .then(() => {
-            flash(true);
-            onCopied?.();
-          })
-          .catch(() => {})
-      }
-    >
-      {copied ? done : label}
-    </Button>
   );
 }
 
@@ -205,15 +184,16 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
         }
         fp={order.fingerprint}
         progress={order.receivedZat / Math.max(1, order.quoteZat)}
+        className="max-lg:hidden"
       />
-      <div className="flex flex-col gap-2">
+      <div className="zp-buy__head">
         <p className="text-body-sm text-text-muted break-words">{kicker}</p>
-        <h1 className="text-display-md text-balance" role="status">
+        <h1 key={phase} className="text-display-md text-balance" role="status" aria-live="polite">
           {t(`heading.${phase}`)}
         </h1>
         {phase === "paid" ? (
           order.blockHeight != null && (
-            <p className="font-mono text-text-muted">
+            <p className="font-mono text-body-sm text-text-muted">
               {t("paidLine", { height: groupDigits(order.blockHeight), zec: zec8(order.receivedZat) })}
             </p>
           )
@@ -242,19 +222,49 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
         alt={t("qrAlt", { zec: zec8(initial.quoteZat) })}
         width={size === "lg" ? 232 : 160}
         height={size === "lg" ? 232 : 160}
-        className={cx("block", size === "lg" ? "size-[232px] lg:size-[280px]" : "size-40")}
+        className={cx("block", size === "lg" ? "size-[232px] lg:size-[248px]" : "size-40")}
       />
     ) : (
-      <div className={cx("zp-skel", size === "lg" ? "size-[232px] lg:size-[280px]" : "size-40")} aria-hidden />
+      <div className={cx("zp-skel", size === "lg" ? "size-[232px] lg:size-[248px]" : "size-40")} aria-hidden />
     );
 
-  // Awaiting and expired: the QR column (right on desktop, under the title on phones).
+  /** Address, amount and memo, each with its own copy button: paying by hand without the QR. */
+  const fields = req && (
+    <div className="flex flex-col gap-2">
+      <h2 className="text-label text-text-muted">{t("details")}</h2>
+      <div className="zp-fields">
+        <CopyField label={t("amountLabel")} value={`${zec8(phase === "underpaid" ? missingZat : initial.quoteZat)}`} shown={`${zec8(phase === "underpaid" ? missingZat : initial.quoteZat)} ZEC`} />
+        <CopyField label={t("address")} value={req.address} shown={shortAddress(req.address, 14)} />
+        {req.memo && (
+          <CopyField
+            label={<>{t("memoLabel")} · <em>{t("memoRequired")}</em></>}
+            value={req.memo}
+            shown={req.memo.length > 30 ? `${req.memo.slice(0, 22)}…${req.memo.slice(-6)}` : req.memo}
+          />
+        )}
+      </div>
+    </div>
+  );
+
+  const nextSteps = (
+            <section className="flex flex-col gap-3" aria-label={t("next.title")}>
+              <h2 className="text-title-sm">{t("next.title")}</h2>
+              <ol className="zp-next">
+                <li>{t("next.save")}</li>
+                <li>{t("next.open")}</li>
+                {initial.offerType === "event" && <li>{t("next.door")}</li>}
+              </ol>
+              {memoMismatch}
+            </section>
+  );
+
+  // Awaiting and expired: header and details on the left, the request (QR on desktop, wallet button on phones) right.
   if (phase === "awaiting" || phase === "expired") {
     const expired = phase === "expired";
     return (
-      <main className="zp-container pt-6 pb-16 lg:pt-12">
-        <div className="zp-cols">
-          <div className="flex min-w-0 flex-col gap-8 lg:col-span-5">
+      <main className="zp-container pt-6 pb-16 lg:pt-10">
+        <div className="zp-buy">
+          <div className="zp-buy__main">
             {heading}
             {expired && (
               <div className="flex flex-col gap-2">
@@ -264,61 +274,85 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
                 {renewError && <Note tone="alert">{t("newPriceError")}</Note>}
               </div>
             )}
-            <dl className="zp-kv hidden lg:grid">
-              <dt>{t("price")}</dt>
-              <dd>{formatKzt(order.amountKzt, locale)}</dd>
-              <dt>{t("rate")}</dt>
-              <dd>1 ZEC ≈ {formatKzt(Math.round(initial.rateKzt), locale)}</dd>
-              {req && (
-                <>
-                  <dt>{t("address")}</dt>
-                  <dd className="font-mono" title={req.address}>{shortAddress(req.address, 12)}</dd>
-                </>
-              )}
-            </dl>
-            <div className="hidden flex-col gap-2 lg:flex">
-              {memoNote}
-              {passMissing}
+            <div className="hidden flex-col gap-4 lg:flex">
+              {!expired && fields}
+              <div className="flex flex-col gap-2">
+                {memoNote}
+                {passMissing}
+              </div>
             </div>
           </div>
 
-          <div className="zp-panel zp-panel--side min-w-0 lg:col-span-5 lg:col-start-8">
-            <section className="flex flex-col gap-4" aria-label={t("sendExactly")}>
-              <div className="flex flex-col">
-                <span className="text-label text-text-muted">{t("sendExactly")}</span>
-                <span className={cx("font-mono text-amount-xl break-all", expired && "text-text-muted")}>
-                  {zec8(initial.quoteZat)} ZEC
-                </span>
+          <div className="zp-buy__side">
+            <section className="zp-panel zp-panel--side gap-5" aria-label={t("sendExactly")}>
+              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+                <div className="flex flex-col">
+                  <span className="text-label text-text-muted">{t("sendExactly")}</span>
+                  <span className={cx("font-mono text-amount-xl break-all", expired && "text-text-muted line-through decoration-1")}>
+                    {zec8(initial.quoteZat)} ZEC
+                  </span>
+                  <span className="text-body-sm text-text-muted">
+                    ≈ {formatKzt(order.amountKzt, locale)} · 1 ZEC ≈ {formatKzt(Math.round(initial.rateKzt), locale)}
+                  </span>
+                </div>
+                {!expired && left !== null && (
+                  <p className="text-body-sm text-text-muted">
+                    {t.rich("holdsFor", {
+                      time: mmss(left),
+                      t: (c) => <span className="font-mono text-text">{c}</span>,
+                    })}
+                  </p>
+                )}
               </div>
-              <div className="py-2">
-                <QrFrame live={!expired}>
-                  <div className="zp-qrplate zp-qrplate--bare">{qrImg(expired ? "sm" : "lg")}</div>
-                </QrFrame>
-              </div>
-              {!expired && left !== null && (
-                <p className="text-body-sm text-text-muted">
-                  {t.rich("holdsFor", {
-                    time: mmss(left),
-                    t: (c) => <span className="font-mono text-text">{c}</span>,
-                  })}
-                </p>
+
+              {expired ? (
+                <>
+                  <div className="flex justify-center py-1">
+                    <QrFrame live={false}>
+                      <div className="zp-qrplate zp-qrplate--bare opacity-50 grayscale">{qrImg("sm")}</div>
+                    </QrFrame>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-x-6">
+                    <ButtonLink href={initial.uri} variant="text">{t("payOld")}</ButtonLink>
+                    <Button variant="text" onClick={copyUri}>{uriCopied ? t("copied") : t("copyUri")}</Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Desktop: the QR is the primary path, the wallet link second. */}
+                  <div className="hidden flex-col items-center gap-4 py-1 lg:flex">
+                    <QrFrame live>
+                      <div className="zp-qrplate zp-qrplate--bare">{qrImg("lg")}</div>
+                    </QrFrame>
+                    <p className="text-body-sm text-text-muted">{t("scanHint")}</p>
+                  </div>
+                  <div className="hidden flex-wrap items-center justify-center gap-x-6 lg:flex">
+                    <ButtonLink href={initial.uri} variant="default">{t("openWallet")}</ButtonLink>
+                    <Button variant="text" onClick={copyUri}>{uriCopied ? t("copied") : t("copyUri")}</Button>
+                  </div>
+                  {/* Phones: open the wallet app directly (the OS offers a chooser); the QR folds away. */}
+                  <div className="flex flex-col gap-3 lg:hidden">
+                    <ButtonLink href={initial.uri} variant="primary" size="lg" block>
+                      {t("openWallet")}
+                    </ButtonLink>
+                    <p className="text-body-sm text-text-muted">{t("openWalletPhone")} {t("walletHint")}</p>
+                    {fields}
+                    <details className="zp-qrfold">
+                      <summary>
+                        {t("showQr")}
+                        <Icon name="chevron-down" size="sm" />
+                      </summary>
+                      <div className="zp-qrfold__body">
+                        <QrFrame live>
+                          <div className="zp-qrplate zp-qrplate--bare">{qrImg("lg")}</div>
+                        </QrFrame>
+                      </div>
+                    </details>
+                  </div>
+                  <p className="hidden text-body-sm text-text-muted lg:block">{t("walletHint")}</p>
+                </>
               )}
             </section>
-            {expired ? (
-              <div className="flex flex-wrap items-center gap-x-6">
-                <ButtonLink href={initial.uri} variant="text">{t("payOld")}</ButtonLink>
-                <Button variant="text" onClick={copyUri}>{uriCopied ? t("copied") : t("copyUri")}</Button>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-1">
-                <ButtonLink href={initial.uri} variant="primary" size="lg" block>
-                  {t("openWallet")}
-                </ButtonLink>
-                <Button variant="text" block onClick={copyUri}>
-                  {uriCopied ? t("copied") : t("copyUri")}
-                </Button>
-              </div>
-            )}
             <div className="flex flex-col gap-2 lg:hidden">
               {memoNote}
               {passMissing}
@@ -331,24 +365,37 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
   }
 
   return (
-    <main className="zp-container pt-6 pb-16 lg:pt-12">
-      <div className="zp-cols">
-        <div className="flex min-w-0 flex-col gap-8 lg:col-span-6 lg:col-start-4">
+    <main className="zp-container pt-6 pb-16 lg:pt-10">
+      <div className="zp-buy">
+        <div className="zp-buy__main">
           {heading}
+          {phase === "seen" && (
+            <div className="flex flex-col gap-2">
+              <Note>{t("passSoon")}</Note>
+              {memoMismatch}
+              {passMissing}
+            </div>
+          )}
+          {phase === "underpaid" && (
+            <div className="flex flex-col gap-2">
+              <Note>{t("underpaidNote")}</Note>
+              {memoMismatch}
+              {passMissing}
+            </div>
+          )}
+          {phase === "paid" && !pass?.gift && <div className="hidden lg:block">{nextSteps}</div>}
+        </div>
 
+        <div className="zp-buy__side">
           {phase === "seen" && (
             <>
               <PassCard type={initial.offerType} title={initial.offerTitle} when={when} ghostLabel={t("passLabel")} />
-              <div className="-mt-4 flex flex-col gap-2">
-                <Note>{t("passSoon")}</Note>
-                {memoMismatch}
-                {passMissing}
-              </div>
+              <p className="text-body-sm text-text-muted">{t("seenNext")}</p>
             </>
           )}
 
           {phase === "underpaid" && (
-            <>
+            <section className="zp-panel zp-panel--side gap-5">
               <div className="flex flex-col gap-4">
                 <dl className="zp-kv zp-kv--split">
                   <dt>{t("price")}</dt>
@@ -373,29 +420,12 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
                   />
                 </div>
               </div>
-              <div className="flex flex-col gap-4">
-                <p className="zp-measure">{t("underpaidBody")}</p>
-                {req && (
-                  <div className="zp-copyrow">
-                    <span className="zp-copyrow__text" title={req.address}>{shortAddress(req.address)}</span>
-                    <CopyText
-                      text={req.address}
-                      label={t("copy")}
-                      done={t("copied")}
-                      onCopied={() => flashToast(t("copied"))}
-                    />
-                  </div>
-                )}
-                <ButtonLink href={restUri} variant="primary" size="lg" block>
-                  {t("openWalletRest", { zec: zec8(missingZat) })}
-                </ButtonLink>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Note>{t("underpaidNote")}</Note>
-                {memoMismatch}
-                {passMissing}
-              </div>
-            </>
+              <p className="zp-measure">{t("underpaidBody")}</p>
+              <ButtonLink href={restUri} variant="primary" size="lg" block>
+                {t("openWalletRest", { zec: zec8(missingZat) })}
+              </ButtonLink>
+              {fields}
+            </section>
           )}
 
           {phase === "paid" && (
@@ -408,18 +438,19 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
                 own={!!pass}
                 status={<StatusBadge status="paid" donation={initial.offerType === "fundraiser"} />}
               />
-              {memoMismatch}
-              {pass === undefined ? null : pass?.gift ? (
+              {pass === undefined ? (
+                <div className="zp-skel h-40" aria-hidden />
+              ) : pass?.gift ? (
                 <GiftPayPanel orderId={initial.id} />
               ) : pass ? (
                 <>
                   <BackupLinkBox pass={pass} primary onCopied={() => setLinkCopied(true)} />
-                  <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-3">
                     <Checkbox checked={saved} onChange={(e) => setSaved(e.target.checked)}>
                       {t("saved")}
                     </Checkbox>
                     {saved || linkCopied ? (
-                      <ButtonLink href={`/p/${initial.id}`} size="lg" block>
+                      <ButtonLink href={`/p/${initial.id}`} variant="ink" size="lg" block>
                         {t("openPass")}
                       </ButtonLink>
                     ) : (
@@ -437,11 +468,34 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
                   </ButtonLink>
                 </div>
               )}
+              {!pass?.gift && <div className="lg:hidden">{nextSteps}</div>}
             </>
           )}
         </div>
       </div>
       {toast && <Toast>{toast}</Toast>}
     </main>
+  );
+}
+
+/** One copyable field: label, mono value, a pill copy button that turns green with a tick for 2 s. */
+function CopyField({ label, value, shown }: { label: ReactNode; value: string; shown: string }) {
+  const t = useTranslations("pay");
+  const [copied, flash] = useFlash<boolean>(2000);
+  return (
+    <div className="zp-field-row">
+      <div className="zp-field-row__text">
+        <span className="zp-field-row__label">{label}</span>
+        <span className="zp-field-row__value" title={value}>{shown}</span>
+      </div>
+      <button
+        type="button"
+        className={cx("zp-copybtn", copied && "is-done")}
+        onClick={() => navigator.clipboard.writeText(value).then(() => flash(true)).catch(() => {})}
+      >
+        <Icon name={copied ? "check" : "copy"} size="sm" />
+        <span aria-live="polite">{copied ? t("copiedField") : t("copyField")}</span>
+      </button>
+    </div>
   );
 }
