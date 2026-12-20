@@ -30,7 +30,7 @@ struct HomeView: View {
             .scrollIndicators(.hidden)
             .refreshable { await model.refreshPending() }
 
-            if !model.store.passes.isEmpty { checkinBar }
+            if model.store.passes.contains(where: \.isPaid) { checkinBar }
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
