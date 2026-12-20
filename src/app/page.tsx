@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 const STEPS = ["pay", "pass", "prove"] as const;
+const BULLETS = ["wallet", "private", "direct", "fee", "nodb"] as const;
 const POINTS = ["shielded", "noAccount", "direct"] as const;
 const TRUST = ["key", "watch", "open"] as const;
 const WHO = ["buyer", "organizer", "service", "checker", "public", "chain"] as const;
@@ -55,8 +56,9 @@ function Tick() {
 export default async function Home() {
   const t = await getTranslations("shell");
   const h = await getTranslations("landingHero");
+  const b = await getTranslations("landingBullets");
   return (
-    <main className="flex flex-col gap-20 pb-4 lg:gap-28">
+    <main className="flex flex-col gap-24 pb-4 lg:gap-36">
       <div className="mx-auto w-full max-w-[1440px] px-2 md:px-4">
         <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
           <Hero
@@ -106,6 +108,21 @@ export default async function Home() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="zp-container" aria-labelledby="why">
+        <h2 id="why" className="sr-only">{b("title")}</h2>
+        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
+          {BULLETS.map((k) => (
+            <li key={k} className="flex flex-col gap-3">
+              <span className="grid size-11 place-items-center rounded-2xl bg-[#17150F] text-[#F4B728]" aria-hidden>
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+              <span className="text-title-md font-semibold">{b(`items.${k}.title`)}</span>
+              <span className="text-body text-text-muted">{b(`items.${k}.body`)}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="zp-container flex flex-col gap-8" aria-labelledby="for">
