@@ -29,6 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = t("descriptor");
   return {
     metadataBase: new URL(SITE),
+    // iOS Safari turns digit groups (pass numbers, amounts) into tel: links, which breaks hydration.
+    formatDetection: { telephone: false, email: false, address: false },
     title: { default: title, template: "%s · ZPass" },
     description: DESCRIPTION,
     applicationName: "ZPass",
