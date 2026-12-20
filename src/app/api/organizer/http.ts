@@ -1,7 +1,6 @@
 // Shared helpers for the organizer onboarding routes (ticket #10).
 import { createRateLimiter } from "@/lib/challenges";
 import { clientIp } from "@/app/api/challenges/rate-limit";
-import { ORG_COOKIE } from "@/lib/session";
 import { OnboardingError } from "./organizer";
 import { readJsonBody } from "@/lib/body";
 
@@ -16,13 +15,7 @@ export function limited(req: Request): Response | null {
   return Response.json({ error: "rate_limited" }, { status: 429, headers: { ...noStore, "Retry-After": "600" } });
 }
 
-export function sessionCookie(token: string, secure: boolean) {
-  return { name: ORG_COOKIE, value: token, path: "/", httpOnly: true, sameSite: "lax" as const, maxAge: 60 * 60 * 24 * 30, secure };
-}
-
-export function isHttps(req: Request): boolean {
-  return new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
-}
+export { isHttps } from "@/lib/http-guard";
 
 export async function readJson(req: Request): Promise<Record<string, unknown>> {
   try {

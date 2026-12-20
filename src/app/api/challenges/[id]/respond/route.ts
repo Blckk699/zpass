@@ -1,11 +1,14 @@
 // POST /api/challenges/:id/respond { orderId, pubkey, sig } → { ok, reason? }
 // On access success sets the httpOnly cookie `zpass_access` (24 h).
+import { guardWrite } from "@/lib/http-guard";
 import { cookies } from "next/headers";
 import { ACCESS_COOKIE, ACCESS_SESSION_TTL_MS, respond } from "@/lib/challenges";
 import { limited } from "../../rate-limit";
 import { readJsonBody } from "@/lib/body";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/challenges/[id]/respond">) {
+  const blocked = guardWrite(req);
+  if (blocked) return blocked;
   const tooMany = limited("respond", req);
   if (tooMany) return tooMany;
   const { id } = await ctx.params;

@@ -211,3 +211,16 @@ export function checkerStats(offerId: string, token: unknown, opts: { db?: DB } 
     },
   };
 }
+
+/**
+ * #64: replace an event's door-check token. The old door link stops working at once (challenge creation and stats
+ * compare against the stored token). Returns the new token, or null if the event is not this organizer's.
+ */
+export function rotateCheckerToken(organizerId: string, offerId: string, opts: { db?: DB } = {}): string | null {
+  const db = opts.db ?? getDb();
+  if (!getOwnedEvent(organizerId, offerId, { db })) return null;
+  const token = newSecret();
+  db.update(schema.offers).set({ checkerToken: token }).where(and(eq(schema.offers.id, offerId), eq(schema.offers.organizerId, organizerId))).run();
+  return token;
+}
+

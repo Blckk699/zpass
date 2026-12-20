@@ -22,7 +22,8 @@ const ORDER_STATUS: Record<string, { kind: StatusKind; key: "awaiting" | "confir
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const sp = await searchParams;
   const k = typeof sp.k === "string" ? sp.k : Array.isArray(sp.k) ? sp.k[0] : undefined;
-  if (k) redirect(`/api/session?k=${encodeURIComponent(k)}`);
+  // Old links (/dashboard?k=…): move the token into the fragment and confirm on /login/link (#64).
+  if (k) redirect(/^[0-9a-f]{64}$/.test(k) ? `/login/link#k=${k}` : "/login");
 
   const t = await getTranslations("dashboard");
   const tStream = await getTranslations("stream"); // #36: one link to /dashboard/streams
@@ -51,7 +52,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </div>
           {/* Not a field: the shape of the private link as a caption, so nobody tries to type into it. */}
           <p className="text-body-sm text-text-muted">
-            {t("loggedOutHave")} <code className="font-mono text-code whitespace-nowrap">/dashboard?k=…</code>
+            {t("loggedOutHave")} <code className="font-mono text-code whitespace-nowrap">/login/link#k=…</code>
           </p>
         </section>
         <OrganizerPitch />

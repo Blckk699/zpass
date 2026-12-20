@@ -1,6 +1,7 @@
 // POST /dashboard/new/course/submit (multipart, no file) → { id, slug }. Creates a course offer for the logged-in
 // organizer. A file course sends `uploadId` from POST /dashboard/new/course/upload, which streams the file (#63).
 import fs from "node:fs";
+import { guardWrite } from "@/lib/http-guard";
 import { getOrganizer } from "@/lib/session";
 import { insertCourse, resolveStoredFile, validateCourseFields } from "@/app/course/_lib/content";
 import { takeUpload } from "@/app/course/_lib/upload";
@@ -11,10 +12,9 @@ export const SUBMIT_MAX_BYTES = 1024 * 1024;
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  // Same-origin only (the organizer cookie is SameSite=Lax; this is a second line).
-  const origin = req.headers.get("origin");
-  if (origin && origin !== new URL(req.url).origin && new URL(origin).host !== req.headers.get("host"))
-    return bad("forbidden", 403);
+  // Same-origin only (#64 shared guard); multipart, so no JSON requirement.
+  const blocked = guardWrite(req, { json: false });
+  if (blocked) return blocked;
   const org = await getOrganizer();
   if (!org) return bad("unauthorized", 401);
 

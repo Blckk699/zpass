@@ -19,7 +19,7 @@ export function StreamDonate({ offerId, offerTitle, rate }: { offerId: string; o
   const [amount, setAmount] = useState("1000");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<"errMessage" | "donateError" | null>(null);
   const n = Number(amount);
   const tooSmall = amount !== "" && n < MIN_KZT;
   const msg = sanitizeDonorMessage(message);
@@ -37,7 +37,7 @@ export function StreamDonate({ offerId, offerTitle, rate }: { offerId: string; o
         try {
           await startPurchase(offerId, n, { offerTitle, message: msg.message ?? undefined });
         } catch (e2) {
-          setErr(e2 instanceof PurchaseError && e2.code === "bad_message" ? t("errMessage") : t("donateError"));
+          setErr(e2 instanceof PurchaseError && e2.code === "bad_message" ? "errMessage" : "donateError");
           setBusy(false);
         }
       }}
@@ -73,7 +73,7 @@ export function StreamDonate({ offerId, offerTitle, rate }: { offerId: string; o
       <Button type="submit" variant="primary" size="lg" block disabled={!valid} loading={busy}>
         {t("donate")}
       </Button>
-      {err && <p role="alert" className="text-body-sm text-danger">{err}</p>}
+      {err && <p role="alert" className="text-body-sm text-danger">{t(err)}</p>}
     </form>
   );
 }

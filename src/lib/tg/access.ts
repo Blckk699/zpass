@@ -1,10 +1,12 @@
 // Telegram bot storage, part 1: bot state, link codes, organizer ↔ Telegram account, offer ↔ chat,
 // join challenges and pass bindings (#39). Server-only. Every function takes the DB so tests use :memory:.
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, eq, gt, isNull, like } from "drizzle-orm";
 import { schema, type DB } from "../../db";
 import { randomHex, newSecret } from "../ids";
 import { fingerprint } from "../protocol";
 import { verifyTgJoin } from "./sign";
+import { passValidity } from "../membership";
 import type { TgCodeKind } from "../../db/schema";
 
 export const LINK_CODE_TTL_MS = 15 * 60_000;
@@ -144,8 +146,20 @@ export function createJoin(db: DB, offerId: string, tgUserId: string, now = Date
   return { ok: true, id, offer: { id: offer.id, title: offer.title, slug: offer.slug }, chatTitle: chat.chatTitle };
 }
 
+/**
+ * #66: a short check code for a join challenge. The bot shows it in the chat of the account that asked; the page shows
+ * it too. Someone who received a join link from another person will not find this code in their own chat.
+ */
+export function joinCode(id: string): string {
+  const h = createHash("sha256").update(`zpass/tg/join/${id}`).digest();
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(h.subarray(0, 4), (b) => alphabet[b % alphabet.length]).join("");
+}
+
 export interface JoinView {
   id: string;
+  /** #66: shown on the page and in the bot chat of the account that will get access. */
+  code: string;
   offerId: string;
   offerTitle: string;
   offerSlug: string;
@@ -168,6 +182,7 @@ export function getJoinView(db: DB, id: string, now = Date.now()): JoinView | nu
   const expired = row.j.status === "open" && row.j.expiresAt <= now;
   return {
     id: row.j.id,
+    code: joinCode(row.j.id),
     offerId: row.j.offerId,
     offerTitle: row.title,
     offerSlug: row.slug,
@@ -177,7 +192,14 @@ export function getJoinView(db: DB, id: string, now = Date.now()): JoinView | nu
   };
 }
 
-export type JoinRejectReason = "not_paid" | "bound_elsewhere" | "bad_signature" | "wrong_offer" | "expired" | "unknown_order";
+export type JoinRejectReason =
+  | "not_paid"
+  | "bound_elsewhere"
+  | "bad_signature"
+  | "wrong_offer"
+  | "expired"
+  | "unknown_order"
+  | "membership_expired";
 export type RespondJoinResult = { ok: true; fingerprint: string } | { ok: false; reason: JoinRejectReason };
 
 /**
@@ -188,7 +210,7 @@ export type RespondJoinResult = { ok: true; fingerprint: string } | { ok: false;
 export async function respondJoin(
   db: DB,
   id: string,
-  input: { orderId: string; pubkey: string; sig: string },
+  input: { orderId: string; pubkey: string; sig: string; rebind?: boolean },
   now = Date.now(),
 ): Promise<RespondJoinResult | null> {
   const pre = db.select().from(schema.tgJoins).where(eq(schema.tgJoins.id, id)).get();
@@ -215,10 +237,27 @@ export async function respondJoin(
     if (order.offerId !== j.offerId) return reject("wrong_offer");
     if (order.status !== "paid") return reject("not_paid");
     if (order.pubkey !== pubkey || !sigOk) return reject("bad_signature");
+    // #66: a membership pass opens the chat only while it is valid.
+    const offer = tx.select({ validityDays: schema.offers.validityDays }).from(schema.offers).where(eq(schema.offers.id, j.offerId)).get();
+    if (offer?.validityDays) {
+      const v = passValidity(j.offerId, order.pubkey, offer.validityDays, tx as unknown as DB);
+      if (!(v.validUntil != null && v.validUntil > now)) return reject("membership_expired");
+    }
 
     const fp = fingerprint(order.pubkey);
     const bound = tx.select().from(schema.tgPassBindings).where(eq(schema.tgPassBindings.passFingerprint, fp)).get();
-    if (bound && bound.tgUserId !== j.tgUserId) return reject("bound_elsewhere");
+    if (bound && bound.tgUserId !== j.tgUserId) {
+      // #66: the pass holder (proved by the signature) may move the pass to the account that opened this link.
+      // Without an explicit request it stays refused; when moved, the old account is removed from the chat.
+      if (!input.rebind) {
+        tx.update(schema.tgJoins).set({ rejectReason: "bound_elsewhere" }).where(eq(schema.tgJoins.id, id)).run();
+        return { ok: false, reason: "bound_elsewhere" };
+      }
+      tx.update(schema.tgPassBindings).set({ tgUserId: j.tgUserId, boundAt: now }).where(eq(schema.tgPassBindings.passFingerprint, fp)).run();
+      setState(tx as unknown as DB, `kick:${bound.offerId}:${bound.tgUserId}`, "rebind", now);
+    }
+    // Moving a pass back to an account must not remove that account later.
+    if (getState(tx as unknown as DB, `kick:${j.offerId}:${j.tgUserId}`)?.value === "rebind") setState(tx as unknown as DB, `kick:${j.offerId}:${j.tgUserId}`, "cancelled", now);
     if (!bound) {
       tx.insert(schema.tgPassBindings).values({ passFingerprint: fp, offerId: j.offerId, tgUserId: j.tgUserId, boundAt: now }).run();
     }
@@ -247,15 +286,95 @@ export function markInviteSent(db: DB, id: string, now = Date.now()) {
   db.update(schema.tgJoins).set({ inviteSentAt: now }).where(eq(schema.tgJoins.id, id)).run();
 }
 
-/** True if this Telegram account holds a bound pass for one of the offers linked to this chat. */
-export function hasBindingForChat(db: DB, chatId: string, tgUserId: string): boolean {
-  const row = db
-    .select({ fp: schema.tgPassBindings.passFingerprint })
+/** The paid pubkey behind a binding (the binding stores only the fingerprint). */
+function bindingPubkey(db: DB, offerId: string, fp: string): string | null {
+  const rows = db
+    .select({ pubkey: schema.orders.pubkey })
+    .from(schema.orders)
+    .where(and(eq(schema.orders.offerId, offerId), eq(schema.orders.status, "paid")))
+    .all();
+  return rows.find((r) => fingerprint(r.pubkey) === fp)?.pubkey ?? null;
+}
+
+/** #66: valid until (ms) for a bound pass, Infinity for one-off passes, null if it is not (or no longer) valid. */
+function bindingValidUntil(db: DB, b: { offerId: string; passFingerprint: string }, now: number): number | null {
+  const offer = db.select({ validityDays: schema.offers.validityDays }).from(schema.offers).where(eq(schema.offers.id, b.offerId)).get();
+  if (!offer) return null;
+  if (!offer.validityDays) return Infinity;
+  const pubkey = bindingPubkey(db, b.offerId, b.passFingerprint);
+  if (!pubkey) return null;
+  const v = passValidity(b.offerId, pubkey, offer.validityDays, db);
+  return v.validUntil != null && v.validUntil > now ? v.validUntil : null;
+}
+
+/**
+ * True if this Telegram account holds a bound, still valid pass for one of the offers linked to this chat
+ * (#66: an expired membership no longer counts).
+ */
+export function hasBindingForChat(db: DB, chatId: string, tgUserId: string, now = Date.now()): boolean {
+  const rows = db
+    .select({ fp: schema.tgPassBindings.passFingerprint, offerId: schema.tgPassBindings.offerId })
     .from(schema.tgPassBindings)
     .innerJoin(schema.tgChats, eq(schema.tgChats.offerId, schema.tgPassBindings.offerId))
     .where(and(eq(schema.tgChats.chatId, chatId), eq(schema.tgPassBindings.tgUserId, tgUserId)))
-    .get();
-  return !!row;
+    .all();
+  return rows.some((r) => bindingValidUntil(db, { offerId: r.offerId, passFingerprint: r.fp }, now) !== null);
+}
+
+/** #66: an invite for this account and offer that is still fresh: no second link while one is outstanding. */
+export function hasFreshInvite(db: DB, tgUserId: string, offerId: string, exceptJoinId: string, now = Date.now()): boolean {
+  return !!db
+    .select({ id: schema.tgJoins.id })
+    .from(schema.tgJoins)
+    .where(
+      and(
+        eq(schema.tgJoins.tgUserId, tgUserId),
+        eq(schema.tgJoins.offerId, offerId),
+        gt(schema.tgJoins.inviteSentAt, now - INVITE_TTL_MS),
+      ),
+    )
+    .all()
+    .find((r) => r.id !== exceptJoinId);
+}
+
+export interface Removal {
+  chatId: string;
+  tgUserId: string;
+  /** tg_state key to set once removed, so the same removal is not repeated. */
+  doneKey: string;
+  doneValue: string;
+}
+
+/**
+ * #66: members to remove from linked chats: accounts whose membership pass expired (once per expiry) and accounts a
+ * pass was moved away from. The bot removes them (ban + unban) and marks them done.
+ */
+export function pendingRemovals(db: DB, now = Date.now()): Removal[] {
+  const out: Removal[] = [];
+  const bindings = db
+    .select({ fp: schema.tgPassBindings.passFingerprint, offerId: schema.tgPassBindings.offerId, tgUserId: schema.tgPassBindings.tgUserId, chatId: schema.tgChats.chatId, days: schema.offers.validityDays })
+    .from(schema.tgPassBindings)
+    .innerJoin(schema.tgChats, eq(schema.tgChats.offerId, schema.tgPassBindings.offerId))
+    .innerJoin(schema.offers, eq(schema.offers.id, schema.tgPassBindings.offerId))
+    .all();
+  for (const b of bindings) {
+    if (!b.days) continue;
+    if (bindingValidUntil(db, { offerId: b.offerId, passFingerprint: b.fp }, now) !== null) continue;
+    // Keyed by the last payment count, so a renewal followed by a new expiry removes the member again.
+    const pubkey = bindingPubkey(db, b.offerId, b.fp);
+    const payments = pubkey ? passValidity(b.offerId, pubkey, b.days, db).payments : 0;
+    const doneKey = `expired:${b.fp}:${b.tgUserId}`;
+    if (getState(db, doneKey)?.value === String(payments)) continue;
+    out.push({ chatId: b.chatId, tgUserId: b.tgUserId, doneKey, doneValue: String(payments) });
+  }
+  const moved = db.select().from(schema.tgState).where(like(schema.tgState.key, "kick:%")).all();
+  for (const m of moved) {
+    if (m.value !== "rebind") continue;
+    const [, offerId, tgUserId] = m.key.split(":");
+    const chat = chatForOffer(db, offerId);
+    if (chat) out.push({ chatId: chat.chatId, tgUserId, doneKey: m.key, doneValue: "done" });
+  }
+  return out;
 }
 
 /** Number of passes bound to Telegram accounts for an offer (dashboard figure). */

@@ -11,7 +11,20 @@ export const organizers = sqliteTable("organizers", {
   birthday: integer("birthday").notNull(),
   zecdWallet: text("zecd_wallet").notNull().unique(), // fleet wallet name, served at /wallet/<name>
   addressVerified: integer("address_verified", { mode: "boolean" }).notNull().default(false),
-  adminToken: text("admin_token").unique(), // fallback login link token (ticket #10); dashboard session for seeded org (ticket #5)
+  // Legacy plaintext sign-in token. Since #64 it is moved to adminTokenHash on startup (src/db/index.ts) and left null.
+  adminToken: text("admin_token").unique(),
+  // #64: hex SHA-256 of the sign-in link token (/login/link#k=<token>). The token itself is shown once, never stored.
+  adminTokenHash: text("admin_token_hash").unique(),
+  createdAt: integer("created_at").notNull(),
+});
+
+/** #64: organizer sign-in sessions. The cookie holds a random token; only its SHA-256 is stored here. */
+export const organizerSessions = sqliteTable("organizer_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  organizerId: text("organizer_id")
+    .notNull()
+    .references(() => organizers.id, { onDelete: "cascade" }),
+  expiresAt: integer("expires_at").notNull(),
   createdAt: integer("created_at").notNull(),
 });
 

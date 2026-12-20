@@ -1,9 +1,12 @@
 // POST /api/challenges { offerId, purpose: "checkin" | "access", checkerToken? } → { id, expiresAt }
+import { guardWrite } from "@/lib/http-guard";
 import { createChallenge, isPurpose } from "@/lib/challenges";
 import { limited } from "./rate-limit";
 import { readJsonBody } from "@/lib/body";
 
 export async function POST(req: Request) {
+  const blocked = guardWrite(req);
+  if (blocked) return blocked;
   const tooMany = limited("create", req);
   if (tooMany) return tooMany;
   const body = (await readJsonBody(req).catch(() => null)) as Record<string, unknown> | null;

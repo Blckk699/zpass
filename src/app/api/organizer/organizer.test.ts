@@ -1,3 +1,4 @@
+import { hashToken } from "@/lib/session";
 import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { organizers } from "../../../db/schema";
@@ -74,12 +75,13 @@ describe("validation", () => {
 });
 
 describe("createOrganizer", () => {
-  it("creates an organizer without a wallet and returns a 256-bit admin token", () => {
+  it("creates an organizer without a wallet; returns a 256-bit sign-in token and stores only its hash (#64)", () => {
     const db = seededDb();
     const { id, adminToken } = createOrganizer(db, "  Almaty   Club ");
     expect(adminToken).toMatch(/^[0-9a-f]{64}$/);
     const r = row(db, id);
-    expect(r).toMatchObject({ profileName: "Almaty Club", ufvk: NO_UFVK, adminToken, zecdWallet: `org-${id}`, addressVerified: false });
+    expect(r).toMatchObject({ profileName: "Almaty Club", ufvk: NO_UFVK, adminToken: null, adminTokenHash: hashToken(adminToken), zecdWallet: `org-${id}`, addressVerified: false });
+    expect(JSON.stringify(r)).not.toContain(adminToken);
     expect(organizerView(r).hasWallet).toBe(false);
   });
 
@@ -95,12 +97,13 @@ describe("registerWallet + strict binding", () => {
   it("registers the fleet wallet once; matching address → verified; UFVK never in the result", async () => {
     const db = seededDb();
     const zecd = mockZecd();
-    const { id } = createOrganizer(db, "Club");
+    const { id, adminToken } = createOrganizer(db, "Club");
     const view = await registerWallet(db, zecd, row(db, id), { ufvk: UFVK, birthday: 4_761_500, address: MINE });
     expect(zecd.wallets).toEqual([{ name: `org-${id}`, ufvk: UFVK, birthday: 4_761_500 }]);
     expect(view).toMatchObject({ hasWallet: true, walletName: `org-${id}`, birthday: 4_761_500, addressVerified: true });
     expect(JSON.stringify(view)).not.toContain(UFVK);
-    expect(JSON.stringify(view)).not.toContain(row(db, id).adminToken!);
+    expect(JSON.stringify(view)).not.toContain(adminToken);
+    expect(JSON.stringify(view)).not.toContain(row(db, id).adminTokenHash!);
     expect(row(db, id)).toMatchObject({ ufvk: UFVK, addressVerified: true });
 
     await expect(registerWallet(db, zecd, row(db, id), { ufvk: UFVK, birthday: 4_761_500 })).rejects.toMatchObject({ code: "wallet_exists" });
@@ -167,12 +170,13 @@ describe("registerWallet + strict binding", () => {
 });
 
 describe("upsertZcashMeOrganizer", () => {
-  it("creates once per sub, refreshes the name and keeps the session token", () => {
+  it("creates once per sub and refreshes the name; no sign-in link token for zcash.me organizers (#64)", () => {
     const db = seededDb();
     const first = upsertZcashMeOrganizer(db, { sub: "u1abc", name: "Alice" });
     const again = upsertZcashMeOrganizer(db, { sub: "u1abc", name: null, username: "alice_z" });
     expect(first.created).toBe(true);
-    expect(again).toMatchObject({ id: first.id, adminToken: first.adminToken, created: false });
+    expect(again).toEqual({ id: first.id, created: false });
+    expect(row(db, first.id)).toMatchObject({ adminToken: null, adminTokenHash: null });
     expect(row(db, first.id)).toMatchObject({ zcashmeSub: "u1abc", profileName: "alice_z", ufvk: NO_UFVK });
     expect(organizerView(row(db, first.id))).not.toHaveProperty("zcashmeSub");
     expect(row(db, ORG).zcashmeSub).toBeNull();

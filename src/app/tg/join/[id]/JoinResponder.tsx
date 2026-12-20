@@ -11,8 +11,17 @@ import { Button, ButtonLink, Note, PassNumber, Spinner } from "@/components/ui";
 import { Shield } from "@/components/art";
 import { RestoreForm } from "@/components/pass/RestoreForm";
 
-type Reason = "not_paid" | "bound_elsewhere" | "bad_signature" | "wrong_offer" | "unknown_order" | "expired" | "network" | "rate_limited";
-const KNOWN: Reason[] = ["not_paid", "bound_elsewhere", "bad_signature", "wrong_offer", "unknown_order", "expired"];
+type Reason =
+  | "not_paid"
+  | "bound_elsewhere"
+  | "bad_signature"
+  | "wrong_offer"
+  | "unknown_order"
+  | "expired"
+  | "membership_expired"
+  | "network"
+  | "rate_limited";
+const KNOWN: Reason[] = ["not_paid", "bound_elsewhere", "bad_signature", "wrong_offer", "unknown_order", "expired", "membership_expired"];
 
 type State =
   | { kind: "loading" }
@@ -38,14 +47,14 @@ export function JoinResponder({ view, bot }: { view: JoinView; bot: string | nul
       });
   }, [open, view.offerId]);
 
-  async function prove(pass: StoredPass) {
+  async function prove(pass: StoredPass, rebind = false) {
     setState({ kind: "signing", pass });
     try {
       const sig = await signTgJoin(pass.secretHex, view.id, view.offerId);
       const res = await fetch(`/api/tg/join/${view.id}/respond`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: pass.orderId, pubkey: pass.pubkeyHex, sig }),
+        body: JSON.stringify({ orderId: pass.orderId, pubkey: pass.pubkeyHex, sig, ...(rebind ? { rebind: true } : {}) }),
       });
       if (res.status === 429) return setState({ kind: "failed", reason: "rate_limited", pass });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; reason?: string } | null;
@@ -63,6 +72,12 @@ export function JoinResponder({ view, bot }: { view: JoinView; bot: string | nul
       <p className="text-label text-text-muted">{t("eyebrow")}</p>
       <h1 className="text-display-md text-balance break-words">{t("title", { chat })}</h1>
       <p className="text-body-lg text-text-muted">{t("lead", { offer: view.offerTitle })}</p>
+      {/* #66: the same code is in the bot chat of the account that will get access. */}
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <span className="text-label text-text-muted">{t("codeLabel")}</span>
+        <span className="font-mono text-title-md tracking-[0.2em]">{view.code}</span>
+      </p>
+      <Note tone="alert">{t("codeCheck")}</Note>
     </div>
   );
 
@@ -153,6 +168,14 @@ export function JoinResponder({ view, bot }: { view: JoinView; bot: string | nul
               <Button variant="primary" size="lg" block onClick={() => prove(state.pass)}>
                 {t("retry")}
               </Button>
+            )}
+            {state.reason === "bound_elsewhere" && (
+              <div className="flex flex-col gap-3">
+                <p className="text-body-sm">{t("moveBody", { code: view.code })}</p>
+                <Button variant="default" size="lg" block onClick={() => prove(state.pass, true)}>
+                  {t("move")}
+                </Button>
+              </div>
             )}
             {state.reason === "not_paid" && (
               <ButtonLink href={`/p/${encodeURIComponent(state.pass.orderId)}`} variant="default" size="lg" block>

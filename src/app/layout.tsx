@@ -29,15 +29,23 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = t("descriptor");
   return {
     metadataBase: new URL(SITE),
+    // iOS Safari turns digit groups (pass numbers, amounts) into tel: links, which breaks hydration.
+    formatDetection: { telephone: false, email: false, address: false },
     title: { default: title, template: "%s · ZPass" },
     description: DESCRIPTION,
     applicationName: "ZPass",
+    // Home-screen app on iOS: no Safari chrome, short title under the icon. The status bar stays "default"
+    // (dark text on the page colour); "black-translucent" would put white text over the light page.
+    appleWebApp: { capable: true, title: "ZPass", statusBarStyle: "default" },
     openGraph: { type: "website", siteName: "ZPass", title, description: DESCRIPTION },
     twitter: { card: "summary_large_image", title, description: DESCRIPTION },
   };
 }
 
 export const viewport: Viewport = {
+  // "cover" lets env(safe-area-inset-*) work: the header clears the notch and the buy bar the home indicator
+  // in the installed app and in the Capacitor shell.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FAF7F0" },
     { media: "(prefers-color-scheme: dark)", color: "#100F0C" },
