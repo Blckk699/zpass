@@ -17,6 +17,7 @@ import { StatusBadge } from "@/components/pass/StatusBadge";
 import { useFlash } from "@/components/pass/useFlash";
 import { groupDigits, zec8 } from "@/components/pass/meta";
 import { startPurchase } from "./startPurchase";
+import { GiftAwaitingNote, GiftPayPanel } from "@/app/gift/_components/GiftPayPanel";
 
 const POLL_MS = 2000;
 
@@ -205,7 +206,12 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
     </div>
   );
 
-  const memoNote = <Note>{t("memoNote")}</Note>;
+  const memoNote = (
+    <>
+      <Note>{t("memoNote")}</Note>
+      {pass?.gift && <GiftAwaitingNote />}
+    </>
+  );
   const passMissing = pass === null && <Note>{t("passMissing")}</Note>;
   const memoMismatch = order.memoPubkeyMatch === false && <Note>{t("memoMismatch")}</Note>;
 
@@ -382,7 +388,9 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
                 status={<StatusBadge status="paid" donation={initial.offerType === "fundraiser"} />}
               />
               {memoMismatch}
-              {pass === undefined ? null : pass ? (
+              {pass === undefined ? null : pass?.gift ? (
+                <GiftPayPanel orderId={initial.id} />
+              ) : pass ? (
                 <>
                   <BackupLinkBox pass={pass} primary onCopied={() => setLinkCopied(true)} />
                   <div className="flex flex-col gap-4">
