@@ -137,7 +137,7 @@ export function OverlayClient() {
 // Scoped to the overlay: hides the site chrome and the page background so OBS composites only the alert.
 const CSS = `
 html:has([data-zp-overlay]), html:has([data-zp-overlay]) body { background: transparent !important; }
-body:has([data-zp-overlay]) > * > header, body:has([data-zp-overlay]) > * > footer { display: none !important; }
+body:has([data-zp-overlay]) header, body:has([data-zp-overlay]) footer { display: none !important; }
 .zpo { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 48px 24px; pointer-events: none; z-index: 50; }
 .zpo-err { pointer-events: auto; font: 600 18px/1.3 var(--zp-sans, system-ui); color: #fff; background: #b3261e; padding: 10px 16px; border-radius: 10px; }
 .zpo-card { max-width: 900px; min-width: 420px; text-align: center; padding: 28px 40px 32px; border-radius: 28px;

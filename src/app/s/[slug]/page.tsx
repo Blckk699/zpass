@@ -8,7 +8,8 @@ import { getKztPerZec } from "@/lib/rates";
 import { loadStreamBySlug, recentMessages } from "@/lib/stream";
 import { zatToZec } from "@/lib/protocol";
 import { Text } from "@/components/shell/Text";
-import { Kind, Status } from "@/components/ui/Status";
+import { Status } from "@/components/ui/Status";
+import { CoinStack } from "@/components/art";
 import { Note } from "@/components/ui/Note";
 import { Rows } from "@/components/ui/Table";
 import { StreamDonate } from "./StreamDonate";
@@ -46,41 +47,43 @@ export default async function StreamPage({ params }: PageProps<"/s/[slug]">) {
   const rate = await getKztPerZec().catch(() => null);
 
   return (
-    <main className="zp-container flex flex-col items-center pt-6 pb-12 lg:pt-12">
-      <div className="flex w-full max-w-[34rem] flex-col gap-10">
-        <header className="flex flex-col gap-3 text-center">
-          <Kind>{t("kind")}</Kind>
-          <h1 className="text-display-md break-words lg:text-display-lg">{offer.title}</h1>
+    <main className="zp-container flex flex-col gap-6 pt-6 pb-12 lg:pt-12">
+      <div className="zp-split">
+        <section className="zp-block zp-block--ink gap-6 overflow-hidden" aria-labelledby="stream-h">
+          <CoinStack className="pointer-events-none absolute -right-6 -bottom-6 w-40 opacity-90 lg:w-56" />
+          <span className="zp-tag">{t("kind")}</span>
+          <h1 id="stream-h" className="text-display-md break-words">{offer.title}</h1>
           {org && (
-            <p className="flex flex-wrap items-center justify-center gap-x-3 text-body text-text-muted">
+            <p className="flex flex-wrap items-center gap-x-3 text-body text-text-muted">
               <span>{org.name}</span>
               {org.verified && <Status kind="verified">{t("verified")}</Status>}
             </p>
           )}
           {offer.descriptionMd && (
-            <div className="text-body-lg text-text-muted">
+            <div className="relative max-w-[32rem] text-body-lg text-text-muted">
               <Text>{offer.descriptionMd}</Text>
             </div>
           )}
-        </header>
+          <div className="relative mt-auto flex flex-col gap-3 pr-24 lg:pr-40">
+            <h2 className="text-title-sm">{t("recentTitle")}</h2>
+            {messages.length === 0 ? (
+              <p className="text-text-muted">{t("recentEmpty")}</p>
+            ) : (
+              <Rows>
+                {messages.map((m, i) => (
+                  <li key={i} className="items-start">
+                    <p className="min-w-0 flex-1 break-words">{m.message}</p>
+                    <p className="zp-amt"><span className="text-accent-text">{zatToZec(m.amountZat)} ZEC</span></p>
+                  </li>
+                ))}
+              </Rows>
+            )}
+          </div>
+        </section>
 
-        <StreamDonate offerId={offer.id} offerTitle={offer.title} rate={rate} />
-        <Note>{t("privacy")}</Note>
-
-        <section aria-labelledby="stream-recent" className="zp-sec">
-          <h2 id="stream-recent">{t("recentTitle")}</h2>
-          {messages.length === 0 ? (
-            <p className="text-text-muted">{t("recentEmpty")}</p>
-          ) : (
-            <Rows>
-              {messages.map((m, i) => (
-                <li key={i} className="items-start">
-                  <p className="min-w-0 flex-1 break-words">{m.message}</p>
-                  <p className="zp-amt"><span>{zatToZec(m.amountZat)} ZEC</span></p>
-                </li>
-              ))}
-            </Rows>
-          )}
+        <section className="zp-panel zp-panel--side justify-center" aria-label={t("donate")}>
+          <StreamDonate offerId={offer.id} offerTitle={offer.title} rate={rate} />
+          <Note>{t("privacy")}</Note>
         </section>
       </div>
     </main>

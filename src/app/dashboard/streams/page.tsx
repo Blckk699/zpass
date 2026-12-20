@@ -68,8 +68,8 @@ export default async function StreamsPage() {
       {streams.map((s) => {
         const rows = donations.filter((d) => d.offerId === s.id).slice(0, 30);
         return (
-          <section key={s.id} className="zp-sec" aria-labelledby={`st-${s.id}`}>
-            <h2 id={`st-${s.id}`}>{s.title}</h2>
+          <section key={s.id} className="zp-block gap-6" aria-labelledby={`st-${s.id}`}>
+            <h2 id={`st-${s.id}`} className="text-title-lg break-words">{s.title}</h2>
             <div className="flex flex-col gap-2">
               <p id={`pub-${s.id}`} className="zp-field__label">{t("dash.publicLink")}</p>
               <CopyLink path={`/s/${s.slug}`} labelledBy={`pub-${s.id}`} />
@@ -117,8 +117,8 @@ export default async function StreamsPage() {
         );
       })}
 
-      <section className="zp-sec max-w-[40rem]" aria-labelledby="new-stream">
-        <h2 id="new-stream">{t("dash.newTitle")}</h2>
+      <section className="zp-panel zp-center" aria-labelledby="new-stream">
+        <h2 id="new-stream" className="text-title-lg">{t("dash.newTitle")}</h2>
         <NewStreamForm />
       </section>
     </main>
