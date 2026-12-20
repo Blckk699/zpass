@@ -13,7 +13,10 @@
     "retry": "Retry",
     "tooMany": "Too many attempts. Wait a minute.",
     "orderNotFoundTitle": "Order not found",
-    "orderNotFoundBody": "We don't know this order. If you paid, your pass is still in “My passes”."
+    "orderNotFoundBody": "We don't know this order. If you paid, your pass is still in “My passes”.",
+    "notFoundTitle": "No such page",
+    "notFoundBody": "The link may be mistyped or out of date. Your passes are safe in this browser.",
+    "toPasses": "My passes"
   },
   "status": {
     "awaiting": "Awaiting payment",

@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ButtonLink } from "@/components/ui/Button";
 import { getOrganizer } from "@/lib/session";
 import { NewEventForm } from "./NewEventForm";
+import { PageHead } from "@/app/dashboard/_components/PageHead";
 
 export async function generateMetadata() {
   const t = await getTranslations("event");
@@ -15,11 +15,7 @@ export default async function NewEventPage() {
   const t = await getTranslations("event");
   return (
     <main>
-      <ButtonLink href="/dashboard" variant="text" size="sm">{t("new.back")}</ButtonLink>
-      <header className="mt-4 flex max-w-[40rem] flex-col gap-3">
-        <h1 className="text-display-md lg:text-display-lg">{t("new.title")}</h1>
-        <p className="text-body-lg text-text-muted">{t("new.lead")}</p>
-      </header>
+      <PageHead back={t("new.back")} title={t("new.title")} lead={t("new.lead")} />
       <NewEventForm />
     </main>
   );

@@ -3,6 +3,7 @@ import { getOrganizer } from "@/lib/session";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NewFundraiserForm } from "./NewFundraiserForm";
+import { PageHead } from "@/app/dashboard/_components/PageHead";
 
 export async function generateMetadata() {
   const t = await getTranslations("fundraiser");
@@ -27,11 +28,7 @@ export default async function NewFundraiserPage() {
     <main>
       <NewFundraiserForm
         header={
-          <header className="flex flex-col gap-3">
-            <ButtonLink href="/dashboard" variant="text" className="self-start text-text-muted">{t("backToDashboard")}</ButtonLink>
-            <h1 className="text-display-md">{t("newTitle")}</h1>
-            <p className="text-body-lg text-text-muted">{t("newIntro")}</p>
-          </header>
+          <PageHead back={t("backToDashboard")} title={t("newTitle")} lead={t("newIntro")} />
         }
       />
     </main>

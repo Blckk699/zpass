@@ -22,7 +22,7 @@
     "fundraiser": "New fundraiser"
   },
   "offersTitle": "Offers",
-  "noOffers": "No offers yet. Pick what to sell above: an event, a course or a fundraiser.",
+  "noOffers": "No offers yet. Pick what to sell: an event, a course or a fundraiser.",
   "types": {
     "event": "Event",
     "course": "Course",
