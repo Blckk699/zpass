@@ -58,5 +58,12 @@
     "noDescription": "No description",
     "blankAlert": "{count, plural, one {# spend has no description. It is already public as “No description”.} other {# spends have no description. They are already public as “No description”.}}",
     "createFundraiser": "Create a fundraiser"
-  }
+  },
+  "pitchTitle": "Sell tickets, courses and fundraisers for shielded ZEC",
+  "pitchPoints": {
+    "wallet": "Payments land in your own wallet",
+    "buyers": "Buyers need no account and no email",
+    "door": "Check passes at the door from a phone browser"
+  },
+  "loggedOutLinkLabel": "Your sign-in link looks like this"
 }

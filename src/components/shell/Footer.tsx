@@ -1,15 +1,19 @@
-// README "Header" → Footer: one line of t-body-sm muted: Testnet only · For organizers · Who sees what · GitHub.
+// Footer (v3): the mark, then one hairline row: Testnet only · For organizers · Who sees what · GitHub.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Logo } from "@/components/ui/Logo";
 
 export async function Footer() {
   const t = await getTranslations("shell");
   return (
-    <footer className="zp-container mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-12 pb-8 t-body-sm text-text-muted lg:pb-12">
-      <span>{t("footerNote")}</span>
-      <Link href="/dashboard" className="hover:text-text">{t("organizers")}</Link>
-      <Link href="/#who" className="hover:text-text">{t("whoTitle")}</Link>
-      <a href="https://github.com/Blckk699/zpass" target="_blank" rel="noreferrer" className="hover:text-text">GitHub</a>
+    <footer className="zp-foot zp-container">
+      <div className="zp-foot__in">
+        <Logo href={null} className="mr-auto" />
+        <span>{t("footerNote")}</span>
+        <Link href="/dashboard" className="inline-flex min-h-11 items-center">{t("organizers")}</Link>
+        <Link href="/#who" className="inline-flex min-h-11 items-center">{t("whoTitle")}</Link>
+        <a href="https://github.com/Blckk699/zpass" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center">GitHub</a>
+      </div>
     </footer>
   );
 }

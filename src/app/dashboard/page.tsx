@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { getDb, schema } from "@/db";
 import { getOrganizer } from "@/lib/session";
 import { fingerprint, zatToZec } from "@/lib/protocol";
+import { OrganizerPitch } from "@/components/shell/OrganizerPitch";
 import { ButtonLink, Kind, Note, PassNumber, Status, Surface, Table, type StatusKind } from "@/components/ui";
 
 const ORDER_STATUS: Record<string, { kind: StatusKind; key: "awaiting" | "confirming" | "paid" | "underpaid" }> = {
@@ -27,13 +28,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
   if (!org) {
     return (
-      <main className="flex max-w-[40rem] flex-col gap-6">
-        <h1 className="text-display-md">{t("loggedOutTitle")}</h1>
-        <p className="text-body-lg text-text-muted">{t("loggedOutBody")}</p>
-        <Surface variant="well">/dashboard?k=&lt;token&gt;</Surface>
-        <div>
-          <ButtonLink href="/login" variant="primary" size="lg">{t("loginCta")}</ButtonLink>
-        </div>
+      <main className="zp-split">
+        <section className="zp-panel justify-center" aria-labelledby="out-h">
+          <h1 id="out-h" className="text-display-md lg:text-display-lg">{t("loggedOutTitle")}</h1>
+          <p className="text-body-lg text-text-muted">{t("loggedOutBody")}</p>
+          <Surface variant="well" aria-label={t("loggedOutLinkLabel")}>/dashboard?k=&lt;token&gt;</Surface>
+          <div>
+            <ButtonLink href="/login" variant="primary" size="lg" className="max-sm:w-full">{t("loginCta")}</ButtonLink>
+          </div>
+        </section>
+        <OrganizerPitch />
       </main>
     );
   }
@@ -129,7 +133,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </Note>
       )}
 
-      <dl className="zp-figs max-sm:gap-4">
+      <dl className="zp-figs zp-figs--tiles">
         <div className="zp-fig">
           <dt className="zp-fig__k">{t("figPaid")}</dt>
           <dd className="zp-fig__v">{paidTotal}</dd>

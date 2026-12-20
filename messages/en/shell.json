@@ -35,15 +35,18 @@
   "demos": {
     "meetup": {
       "title": "Event tickets",
-      "body": "Limited seats, one entry per pass."
+      "body": "Limited seats, one entry per pass.",
+      "cta": "Try the ticket demo"
     },
     "course": {
       "title": "Courses",
-      "body": "A page, a file or a private link opens with the pass."
+      "body": "A page, a file or a private link opens with the pass.",
+      "cta": "Try the course demo"
     },
     "fundraiser": {
       "title": "Fundraisers",
-      "body": "Any amount. Donors find their own payment; spending is public."
+      "body": "Any amount. Donors find their own payment; spending is public.",
+      "cta": "Try the fundraiser demo"
     }
   },
   "demoLink": "Demo",
@@ -86,5 +89,34 @@
         "notSees": "Sender, receiver, amount, memo"
       }
     }
-  }
+  },
+  "heroPoints": {
+    "shielded": "Shielded ZEC",
+    "browser": "The pass lives in your browser",
+    "direct": "Money goes straight to the organizer"
+  },
+  "sellLead": "Three kinds of offer, one anonymous pass.",
+  "whoLead": "Each side learns only what it needs to do its part. The full list is here.",
+  "trust": {
+    "key": {
+      "title": "The key stays with you",
+      "body": "The pass key is created in your browser. The service never sees it."
+    },
+    "watch": {
+      "title": "ZPass cannot spend",
+      "body": "It watches incoming payments with a viewing key. Moving money takes the organizer’s own wallet."
+    },
+    "open": {
+      "title": "Open source",
+      "body": "The code is on GitHub under the MIT license. Run your own server and the operator drops out."
+    }
+  },
+  "cta": {
+    "buyerTitle": "See it from the buyer’s side",
+    "buyerBody": "Buy a demo ticket with testnet ZEC and watch the pass appear in your browser.",
+    "orgTitle": "Sell your own",
+    "orgBody": "Connect a watch-only wallet, create an offer and share the link.",
+    "orgButton": "Start selling"
+  },
+  "passArt": "A sample pass: {title}"
 }
