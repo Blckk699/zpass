@@ -142,7 +142,7 @@ export default async function Home() {
         </ol>
       </section>
 
-      <section className="zp-container" aria-labelledby="for">
+      <section className="zp-container -my-4 lg:-my-10" aria-labelledby="for">
         <div className="zp-block zp-block--ink relative gap-10 overflow-hidden">
           <span className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(244,183,40,0.18),transparent)]" aria-hidden />
           <div className="relative flex flex-col gap-3">
@@ -214,7 +214,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="zp-container" aria-labelledby="vs">
+      <section className="zp-container -my-4 lg:-my-10" aria-labelledby="vs">
         <div className="zp-block zp-block--ink gap-10">
           <div className="flex flex-col gap-3">
             <h2 id="vs" className="text-display-md lg:text-display-lg scroll-mt-6">{t("vsTitle")}</h2>
@@ -290,7 +290,7 @@ export default async function Home() {
         </ul>
       </section>
 
-      <section className="zp-container flex flex-col gap-8" aria-labelledby="faq">
+      <section className="zp-container -mt-4 flex flex-col gap-8 lg:-mt-10" aria-labelledby="faq">
         <h2 id="faq" className="text-display-md lg:text-display-lg scroll-mt-6">{t("faqTitle")}</h2>
         <div className="flex flex-col">
           {FAQ.map((k) => (
