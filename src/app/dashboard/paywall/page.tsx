@@ -8,6 +8,8 @@ import { formatKzt } from "@/components/shell/format";
 import { ButtonLink, Note } from "@/components/ui";
 import { embedSnippet, organizerItems } from "@/app/r/_lib/paywall";
 import { CopyField } from "./CopyField";
+import { PageHead } from "@/app/dashboard/_components/PageHead";
+import { EmptyVignette } from "@/components/art/pages";
 
 export const dynamic = "force-dynamic";
 
@@ -39,15 +41,18 @@ export default async function PaywallDashboardPage() {
 
   return (
     <main className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <Link href="/dashboard" className="text-label text-text-muted">{t("back")}</Link>
-        <h1 className="text-display-md lg:text-display-lg">{t("title")}</h1>
-        <p className="max-w-[44em] text-body-lg text-text-muted">{t("intro")}</p>
-        <ButtonLink href="/dashboard/new/course" variant="primary" className="self-start">{t("create")}</ButtonLink>
-      </div>
+      <PageHead
+        back={t("back")}
+        title={t("title")}
+        lead={t("intro")}
+        action={<ButtonLink href="/dashboard/new/course" variant="primary" size="lg" className="max-sm:w-full">{t("create")}</ButtonLink>}
+      />
 
       {items.length === 0 ? (
-        <p className="zp-panel text-body-lg text-text-muted">{t("empty")}</p>
+        <div className="zp-panel !flex-row flex-wrap items-center justify-between !gap-6 overflow-hidden">
+          <p className="min-w-0 flex-1 basis-[22rem] max-w-[40rem] text-body-lg text-text-muted">{t("empty")}</p>
+          <EmptyVignette label={t("title")} count="0" icon="doc" className="max-md:hidden" />
+        </div>
       ) : (
         <ul className="flex flex-col gap-6">
           {items.map((it) => (

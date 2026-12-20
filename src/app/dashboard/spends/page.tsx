@@ -10,6 +10,7 @@ import { zatToZec } from "@/lib/protocol";
 import { Note, Table } from "@/components/ui";
 import { LABEL_MAX, organizerFundraisers, organizerSpends } from "@/app/api/spends/spends";
 import { SpendRow } from "./SpendRow";
+import { PageHead } from "@/app/dashboard/_components/PageHead";
 
 export const dynamic = "force-dynamic";
 
@@ -39,16 +40,12 @@ export default async function SpendsDashboardPage() {
 
   return (
     <main className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <Link href="/dashboard" className="text-label text-text-muted">{t("back")}</Link>
-        <h1 className="text-display-md lg:text-display-lg">{t("dashTitle")}</h1>
-        <p className="max-w-[44em] text-body-lg text-text-muted">{t("dashIntro")}</p>
-        {fundraisers.length === 0 && (
-          <Note>
-            {t("noFundraisers")} <Link href="/dashboard/new/fundraiser">{td("createFundraiser")}</Link>
-          </Note>
-        )}
-      </div>
+      <PageHead back={t("back")} title={t("dashTitle")} lead={t("dashIntro")} />
+      {fundraisers.length === 0 && (
+        <Note>
+          {t("noFundraisers")} <Link href="/dashboard/new/fundraiser">{td("createFundraiser")}</Link>
+        </Note>
+      )}
 
       {blank > 0 && <Note tone="alert">{td("blankAlert", { count: blank })}</Note>}
 

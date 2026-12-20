@@ -15,7 +15,7 @@ export async function Footer() {
         </div>
         <nav className="zp-foot__nav" aria-label={t("footerNavLabel")}>
           <Link href="/dashboard">{t("organizers")}</Link>
-          <Link href="/#who">{t("whoTitle")}</Link>
+          <Link href="/privacy-model">{t("whoTitle")}</Link>
           <Link href="/privacy">{tl("privacy")}</Link>
           <Link href="/terms">{tl("terms")}</Link>
           <a href="https://github.com/Blckk699/zpass" target="_blank" rel="noreferrer" className="gap-1.5">

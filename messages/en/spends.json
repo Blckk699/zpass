@@ -14,7 +14,7 @@
   "dashTitle": "Spending report",
   "dashIntro": "Outgoing payments from your wallet appear here automatically. Attach each one to a fundraiser and describe it: donors see the amount, day, short transaction id and your description, never the recipient's address.",
   "dashEmpty": "No outgoing payments yet. Send a payment from your wallet and it will show up here within a minute.",
-  "back": "← Dashboard",
+  "back": "Dashboard",
   "loggedOut": "Sign in to the dashboard first.",
   "fundraiser": "Fundraiser",
   "notAttached": "Not attached",
