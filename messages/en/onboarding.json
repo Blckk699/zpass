@@ -90,5 +90,8 @@
     "zecd_unavailable": "The wallet service is not reachable. Try again in a minute.",
     "unauthorized": "Your session expired. Open your login link again.",
     "generic": "Something went wrong. Please try again."
-  }
+  },
+  "createLeadTitle": "Create an organizer",
+  "createLeadBody": "Pick a name and get a private sign-in link. You connect a watch-only wallet in the next step.",
+  "signInTitle": "Already an organizer?"
 }

@@ -1,6 +1,6 @@
 {
-  "loggedOutTitle": "Organizer dashboard",
-  "loggedOutBody": "Open the private sign-in link you saved when you created the organizer. It looks like this and signs you in on this device.",
+  "loggedOutTitle": "Sell with ZPass",
+  "loggedOutBody": "Create an organizer in a minute: a name and a watch-only wallet. No password, no email.",
   "loginCta": "Sign in or create an organizer",
   "verified": "Address verified",
   "synced": "Synced",
@@ -65,5 +65,8 @@
     "buyers": "Buyers need no account and no email",
     "door": "Check passes at the door from a phone browser"
   },
-  "loggedOutLinkLabel": "Your sign-in link looks like this"
+  "loggedOutLinkLabel": "Your sign-in link looks like this",
+  "createCta": "Create an organizer",
+  "signInCta": "Sign in",
+  "loggedOutHave": "Already have one? Open the private sign-in link you saved. It looks like this:"
 }
