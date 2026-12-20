@@ -275,6 +275,10 @@ export default async function Home() {
               ))}
             </tbody>
           </table>
+          <Link href="/privacy-model" className="inline-flex items-center gap-2 self-start font-semibold underline-offset-4 hover:underline">
+            {(await getTranslations("privacyModel"))("landingMore")}
+            <Icon name="arrow" />
+          </Link>
         </div>
         <ul className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6 lg:mt-14">
           {TRUST.map((k) => (
