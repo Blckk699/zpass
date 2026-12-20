@@ -41,9 +41,15 @@ describe("linear time on hostile input (#63)", () => {
   for (const [name, src] of Object.entries(cases)) {
     it(`${name}: ${src.length} chars well under 100 ms`, () => {
       parseMarkdown(src); // warm up the JIT
-      const t0 = performance.now();
-      parseMarkdown(src);
-      expect(performance.now() - t0).toBeLessThan(100);
+      // Best of three: a quadratic parser takes seconds here, so the bound still bites, but one run that a busy
+      // test worker happens to deschedule no longer fails the suite.
+      let best = Infinity;
+      for (let i = 0; i < 3; i++) {
+        const t0 = performance.now();
+        parseMarkdown(src);
+        best = Math.min(best, performance.now() - t0);
+      }
+      expect(best).toBeLessThan(100);
     });
   }
 

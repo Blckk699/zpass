@@ -2,7 +2,7 @@
 // The alert overlay: polls /api/streams/overlay every few seconds, queues new donations and shows them one at a time
 // (pop in, hold, fade out). Hash options: t=<token> (required), test=1 (one sample alert on load), sound=0 (no chime),
 // hold=<seconds> (4..30, default 8).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { zatToZec } from "@/lib/protocol";
 
@@ -15,8 +15,11 @@ interface Alert {
   message: string | null;
 }
 
-function hashParams(): URLSearchParams {
-  return new URLSearchParams(window.location.hash.replace(/^#/, ""));
+// The options live in the URL fragment (never sent to the server). Read it as an external store so the server
+// render and hydration see "unknown" (null) and the client re-renders once with the real hash.
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
 }
 
 function chime() {
@@ -45,24 +48,31 @@ function chime() {
 
 export function OverlayClient() {
   const t = useTranslations("stream");
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => null);
+  const params = useMemo(() => (hash === null ? null : new URLSearchParams(hash.replace(/^#/, ""))), [hash]);
+  const token = params?.get("t") ?? "";
+  const tokenOk = /^[0-9a-f]{64}$/.test(token);
+  const sound = params?.get("sound") !== "0";
+  const holdParam = Number(params?.get("hold"));
+  const holdMs = holdParam >= 4 && holdParam <= 30 ? holdParam * 1000 : 8000;
+
+  // Pending alerts; the one on screen is queue[0]. The test=1 sample alert goes first, once.
   const [queue, setQueue] = useState<Alert[]>([]);
-  const [current, setCurrent] = useState<Alert | null>(null);
+  const [testDone, setTestDone] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [error, setError] = useState<"no_token" | "unknown" | null>(null);
+  const [fetchError, setFetchError] = useState<"unknown" | null>(null);
   const seen = useRef(new Set<string>());
-  const opts = useRef({ sound: true, holdMs: 8000 });
+  const testMessage = t("overlay.testMessage");
+  const testAlert = useMemo<Alert | null>(
+    () => (params?.get("test") === "1" && !testDone ? { key: "test", amountZat: 1_250_000, message: testMessage } : null),
+    [params, testDone, testMessage],
+  );
+  const current = testAlert ?? queue[0] ?? null;
+  const error = params === null ? null : !tokenOk ? "no_token" : fetchError;
 
   // Poll the feed. The first call only fetches the cursor, so old donations are not replayed.
   useEffect(() => {
-    const p = hashParams();
-    const token = p.get("t") ?? "";
-    const hold = Number(p.get("hold"));
-    opts.current = { sound: p.get("sound") !== "0", holdMs: hold >= 4 && hold <= 30 ? hold * 1000 : 8000 };
-    if (p.get("test") === "1") setQueue([{ key: "test", amountZat: 1_250_000, message: t("overlay.testMessage") }]);
-    if (!/^[0-9a-f]{64}$/.test(token)) {
-      setError("no_token");
-      return;
-    }
+    if (!tokenOk) return;
     let alive = true;
     let cursor: string | null = null;
     let timer: ReturnType<typeof setTimeout>;
@@ -73,7 +83,7 @@ export function OverlayClient() {
           cache: "no-store",
         });
         if (res.status === 404) {
-          if (alive) setError("unknown");
+          if (alive) setFetchError("unknown");
           return; // stop polling: the link is wrong or was rotated
         }
         if (res.ok) {
@@ -82,7 +92,7 @@ export function OverlayClient() {
           const fresh = data.alerts.filter((a) => !seen.current.has(a.key));
           fresh.forEach((a) => seen.current.add(a.key));
           if (alive && fresh.length) setQueue((q) => [...q, ...fresh]);
-          if (alive) setError(null);
+          if (alive) setFetchError(null);
         }
       } catch {
         /* network blip: try again */
@@ -94,28 +104,24 @@ export function OverlayClient() {
       alive = false;
       clearTimeout(timer);
     };
-  }, [t]);
+  }, [token, tokenOk]);
 
-  // Show the queue one alert at a time.
-  useEffect(() => {
-    if (current || queue.length === 0) return;
-    const [next, ...rest] = queue;
-    setQueue(rest);
-    setCurrent(next);
-    setLeaving(false);
-    if (opts.current.sound) chime();
-  }, [queue, current]);
-
+  // Show the queue one alert at a time: chime, hold, fade out, then drop it so the next one comes up.
   useEffect(() => {
     if (!current) return;
-    const hold = opts.current.holdMs + Math.min(6000, (current.message?.length ?? 0) * 40);
+    if (sound) chime();
+    const hold = holdMs + Math.min(6000, (current.message?.length ?? 0) * 40);
     const a = setTimeout(() => setLeaving(true), hold);
-    const b = setTimeout(() => setCurrent(null), hold + OUT_MS);
+    const b = setTimeout(() => {
+      if (current.key === "test") setTestDone(true);
+      else setQueue((q) => q.slice(1));
+      setLeaving(false);
+    }, hold + OUT_MS);
     return () => {
       clearTimeout(a);
       clearTimeout(b);
     };
-  }, [current]);
+  }, [current, holdMs, sound]);
 
   return (
     <div data-zp-overlay className="zpo">
