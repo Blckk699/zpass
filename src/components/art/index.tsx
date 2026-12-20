@@ -167,8 +167,8 @@ export function LogoMark({ className }: { className?: string }) {
         <rect width="32" height="32" fill="#fff" />
         {MARK_NOTCHES.map(([cx, cy, r]) => <circle key={cx} cx={cx} cy={cy} r={r} fill="#000" />)}
       </mask>
-      <rect width="32" height="32" rx="8" fill="#F4B728" />
-      <g transform="translate(4 4) scale(.75)">
+      <path transform="scale(1.142857)" d="M7 2h14a5 5 0 015 5v4a3 3 0 000 6v4a5 5 0 01-5 5H7a5 5 0 01-5-5v-4a3 3 0 000-6V7a5 5 0 015-5z" fill="#F4B728" />
+      <g transform="translate(6.5 6.5) scale(.6)">
         <path mask={`url(#${id})`} d={MARK_Z} fill="#17150F" />
         <path d={MARK_PERF} stroke="#F4B728" strokeWidth="2" strokeLinecap="round" fill="none" />
       </g>
