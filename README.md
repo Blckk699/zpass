@@ -1,82 +1,158 @@
-# ZPass
+<p align="center">
+  <a href="https://zpass.systm.kz">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.webp">
+      <source media="(prefers-color-scheme: light)" srcset="docs/readme/banner-light.webp">
+      <img alt="ZPass: private payments and passes on Zcash. Pay in shielded ZEC, get a pass. No name, no email, no sign-up." src="docs/readme/banner-light.webp" width="100%">
+    </picture>
+  </a>
+</p>
 
-**ZPass — private payments and passes on Zcash, no name, no sign-up.** Pay in shielded ZEC, get an anonymous pass. Event tickets with door check-in, paid course access and
-verifiable fundraisers — the buyer never gives an email, a phone number, a name or an account.
+<p align="center">
+  <a href="https://zpass.systm.kz"><b>Live demo</b></a> ·
+  <a href="https://github.com/Blckk699/zpass/releases/tag/apps-v1.0">Android APK</a> ·
+  <a href="https://zpass.systm.kz/privacy-model">Who sees what</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#run-it-locally">Run it locally</a>
+</p>
 
-- **Zcash Build Weekend 2026 — Challenge I: Payments, Finance & Commerce**
-- **Network: Zcash testnet only** (TAZ, no real value)
-- **License:** [MIT](LICENSE)
-- **Live demo:** https://zpass.systm.kz *(public demo server; see [§8](#8-demo-and-submitted-version))*
-- **Demo video (≤ 3 min):** *link to the Telegram message — added in the submission form*
-- **Submitted version:** the exact commit hash is given in the submission form (`git rev-parse HEAD` of `main`)
+<p align="center">
+  <img alt="Network: Zcash testnet" src="https://img.shields.io/badge/network-Zcash%20testnet-F4B728?style=flat-square">
+  <img alt="Zcash Build Weekend 2026, Challenge I" src="https://img.shields.io/badge/Build%20Weekend-Challenge%20I%20%C2%B7%20Payments-17150F?style=flat-square">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-17150F?style=flat-square"></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-17150F?style=flat-square&logo=nextdotjs">
+  <img alt="Tests: 338 passing" src="https://img.shields.io/badge/tests-338%20passing-2E7D32?style=flat-square">
+  <img alt="Android app: Kotlin + Compose" src="https://img.shields.io/badge/Android-APK-17150F?style=flat-square&logo=android">
+  <img alt="iOS app: SwiftUI, App Store soon" src="https://img.shields.io/badge/iOS-SwiftUI%20%C2%B7%20App%20Store%20soon-17150F?style=flat-square&logo=apple">
+</p>
+
+**ZPass — private payments and passes on Zcash, no name, no sign-up.** Sell tickets, courses, memberships, stream donations and fundraisers for shielded ZEC. The buyer pays from any Zcash wallet and gets an anonymous **pass**: a key that lives in their browser or phone. They never give an email, a phone number, a name or an account. The money goes straight into the seller's own wallet.
+
+> [!IMPORTANT]
+> **Testnet only.** ZPass runs on the Zcash **testnet**; payments are in TAZ, which has no value. The code is not audited. Built for **Zcash Build Weekend 2026 — Challenge I: Payments, Finance & Commerce**.
+
+## Why people use it
+
+- **Just a wallet** — buyers need no email, account or card. Scan a QR, pay, done.
+- **Your purchase stays yours** — the seller sees a pass number like `f533 3614 91bc 0975`, not a name.
+- **Money straight to the seller** — ZPass only *watches* the seller's wallet with a viewing key. No platform balance, no payout wait.
+- **0 % to the platform** — only the Zcash network fee.
+- **No list of names** — there is no customer database to leak: the pass key is created on the buyer's device.
+
+## Try it in 60 seconds
+
+1. Open the demo event **[zpass.systm.kz/o/demo-meetup](https://zpass.systm.kz/o/demo-meetup)** and press **Buy a ticket**.
+2. Scan the QR with a **testnet** wallet that supports ZIP-321 memos (free TAZ: [faucet.testnet.valargroup.dev](https://faucet.testnet.valargroup.dev)). The page goes **Waiting → Seen** within seconds and **Paid** after one block (about 25 s on this testnet).
+3. Your pass appears under **Passes**. Save the backup link: it is the only copy of the key.
+4. At the door, the checker's screen shows a QR. Point your phone camera at it: the page signs a one-time challenge and the checker gets a green **admitted** or a red reason (`already_used`, `not_paid`, `wrong_event`, …).
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/readme/01-event.webp" alt="Event page: Zcash Almaty Meetup, 5 000 tenge, about 0.0157 ZEC, Buy a ticket" width="100%"><br><sub><b>1 · Pick</b> — price in tenge and ZEC</sub></td>
+    <td align="center" width="25%"><img src="docs/readme/02-paid.webp" alt="Payment page: Paid in block 4 765 546, steps Waiting, Seen, Paid, and the new pass" width="100%"><br><sub><b>2 · Pay</b> — Waiting → Seen → Paid</sub></td>
+    <td align="center" width="25%"><img src="docs/readme/03-pass.webp" alt="Pass page: the ticket card with the pass number and instructions for the door" width="100%"><br><sub><b>3 · Keep</b> — the pass lives on your device</sub></td>
+    <td align="center" width="25%"><img src="docs/readme/04-stream.webp" alt="Stream donation page: Zcash dev stream, amount in tenge and a message for the stream" width="100%"><br><sub><b>More</b> — stream donations with a message</sub></td>
+  </tr>
+</table>
+<p align="center"><sub>Real screens of <a href="https://zpass.systm.kz">zpass.systm.kz</a> on a phone (testnet).</sub></p>
+
+## What you can sell
+
+| Sell | What the buyer gets | Try it |
+|---|---|---|
+| 🎟️ **Event tickets** | A pass that enters once; the door screen checks it by signature. Seats are reserved while a quote is live. | [demo-meetup](https://zpass.systm.kz/o/demo-meetup) |
+| 🔁 **Memberships** | A pass valid for N days, any number of entries; renew from the pass page with the same key. | [demo-club](https://zpass.systm.kz/o/demo-club) |
+| 📚 **Courses & paid reads** | A page, a file or a link that opens after the browser signs a challenge (24 h access session). | [demo-course](https://zpass.systm.kz/o/demo-course) |
+| 📺 **Stream donations** | A tip with a message in the encrypted memo, shown as an OBS alert. The stream sees amount and message only. | [demo-stream](https://zpass.systm.kz/s/demo-stream) |
+| 🤝 **Fundraisers** | Any amount. Only *your* browser marks "this is your donation" in the public feed; spends are labelled: Raised / Spent / Remaining. | [demo-fundraiser](https://zpass.systm.kz/o/demo-fundraiser) |
+| 💬 **Telegram access** | A paid channel or group: the bot checks your pass and sends a one-time invite for your Telegram account. | via the organizer's link |
+| 🍕 **Split bills** | An organizer types `@bot 5000 for dinner x4` in any Telegram chat; friends each pay their share in ZEC to the organizer's wallet. | via Telegram |
+| 🎁 **Gifts** | Buy a ticket, membership or course as a gift and send a gift card with a claim link. | "Buy as a gift" on the offer page |
+
+Prices are set in **tenge** and paid in **ZEC** at a 20-minute quote. The UI is in **English, Russian and Kazakh**.
+
+## ZPass on your phone
+
+- **Android:** native Kotlin + Jetpack Compose app, [**download the APK**](https://github.com/Blckk699/zpass/releases/tag/apps-v1.0) (≈ 19 MB, testnet only, sideload). Source: [`apps/android-native`](apps/android-native).
+- **iPhone:** native SwiftUI app in [`apps/ios-native`](apps/ios-native) — **App Store: coming soon**. Until then, add the site to your Home Screen: it installs as a PWA and opens on *My passes*.
+- In the apps the pass key is kept in the phone's secure storage (Keychain / Android Keystore), you buy and pay as on the web, and you get in by scanning the code at the door. Passes move over from the browser with the backup link.
+- [`apps/mobile`](apps/mobile) holds the Capacitor shells for iOS and Android that load the live site.
 
 ---
 
-## 1. Team
+## Who it is for, and the problem
 
-| Name | Role |
-|---|---|
-| Aleksandr (GitHub `Blckk699`) | Team lead, core: architecture, zecd integration, buy flow, pass wallet, challenges, app shell, deploy |
-| Nikolay (GitHub `N1kollo`) | Spending report (#9), organizer onboarding (#10), submission (#12) |
+To buy a ticket, a course or to donate, people hand over an email, a phone number and a card. Organizers and payment processors pile up databases of personal data that leak and get sold. Donors cannot check whether their money arrived or how it was spent.
 
----
+ZPass is for **organizers of meetups, clubs, courses, streams and community fundraisers** (our demo persona: an event organizer in Kazakhstan) and for **the people who pay them and want to stay private**.
 
-## 2. Project Description
+## How it works
 
-### The problem
-To buy a ticket, a course or to donate, people hand over an email, a phone number and a card. Organizers and
-payment processors pile up databases of personal data that leak and get sold. Donors cannot check whether their
-money arrived or how it was spent.
+1. The organizer connects their shielded wallet with a **viewing key** (UFVK): ZPass can see payments but can never spend.
+2. The organizer creates an **event**, a **course** or a **fundraiser** (a stream page and memberships are variants of these) with a price in tenge.
+3. The buyer's browser (or app) generates an **Ed25519 key pair**. The private key stays on the device, plus a backup link whose key part is after `#`, so it never reaches the server.
+4. ZPass creates an order with a **fresh shielded address** and shows a **ZIP-321 QR**: the ZEC amount and an encrypted **memo `ZPASS1:<pubkey>`**.
+5. The buyer pays from any testnet wallet. The worker reads the organizer's wallet through the viewing key, matches the payment by address, checks the memo and marks the order **paid** after 1 confirmation.
+6. The paid order **is the pass**. To use it, the device **signs a one-time challenge** with its private key.
 
-### Who it is for
-Organizers of meetups, clubs, courses and community fundraisers (our demo persona: an event organizer in
-Kazakhstan), and the people who pay them and want to stay private.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor B as Buyer (browser or app)
+    participant Z as ZPass server
+    participant W as Organizer wallet (zecd, watch-only)
+    participant C as Zcash testnet
+    actor D as Door screen
 
-### How it works
-1. The organizer connects their shielded wallet to ZPass with a **viewing key** (UFVK): ZPass can see payments
-   but can never spend.
-2. The organizer creates an **event**, a **course** or a **fundraiser** with a price in tenge.
-3. The buyer's browser generates an **Ed25519 key pair**. The private key stays in the browser (IndexedDB) plus a
-   backup link whose key part is after `#`, so it never reaches the server.
-4. ZPass creates an order with a **fresh shielded address** and shows a **ZIP-321 QR code**: amount in ZEC
-   (converted from tenge at a 20-minute quote) and an encrypted **memo `ZPASS1:<pubkey>`**.
-5. The buyer pays from any testnet wallet. The ZPass worker reads the organizer's wallet through the viewing key,
-   matches the payment by address, checks the memo and marks the order **paid** after 1 confirmation.
-6. The paid order is the **pass**. To use it, the browser **signs a one-time challenge** with its private key:
-   - **Event:** the door checker's screen shows a QR challenge → the guest scans it with their phone → green
-     "admitted" or red with a reason (`already_used`, `not_paid`, `wrong_event`, …). Each pass enters once.
-   - **Course:** "Open course" signs a challenge → 24 h access session to a page, a file or a hidden link.
-   - **Fundraiser:** public feed of donations (amount, day, pass fingerprint — no names, no addresses). The
-     donor's own row is highlighted "this is your donation" **only in their browser**.
-7. **Spending report:** the worker also reads the wallet's **outgoing** payments. The organizer attaches each
-   spend to a fundraiser and labels it; the public page shows Raised / Spent / Remaining.
+    B->>B: Create Ed25519 key pair (private key stays on device)
+    B->>Z: Create order with the public key
+    Z->>W: getnewaddress
+    Z-->>B: ZIP-321 QR: fresh address, amount in ZEC, memo ZPASS1:pubkey
+    B->>C: Shielded payment with the encrypted memo
+    C-->>W: Payment visible only to the viewing key
+    Z->>W: z_listtransactions (worker, every 10 s)
+    Z-->>B: awaiting → seen (mempool) → paid (1 confirmation)
+    D->>Z: Open a one-time challenge
+    D-->>B: Challenge QR on the door screen
+    B->>Z: Signature over ZPASS1|checkin|challenge|offer
+    Z->>Z: Paid? key matches? signature valid? first entry?
+    Z-->>D: Green admitted / red with a reason
+```
+
+- **Course or paid read:** "Open" signs an `access` challenge and gets a 24 h access session.
+- **Fundraiser:** donations of any amount; the worker also reads the wallet's **outgoing** payments, the organizer labels each spend, and the public page shows Raised / Spent / Remaining.
+- **Telegram:** the bot asks the buyer to prove the pass in the browser, then creates a join-request invite that it approves for that Telegram account only.
 
 ### What works now
-- Organizer: create an account without email (private login link), connect a testnet UFVK, strict address
-  binding badge, create events / courses (page, file, link) / fundraisers, door-check link, spending labels.
-- Buyer: buy → ZIP-321 QR → `awaiting → seen → paid` live status → pass with backup link → `/my` passes.
-- Door check-in with single use, course access, donor self-verification, public spending report.
+
+- **Organizer:** account without email (private sign-in link, confirmed), testnet UFVK connection, "Address verified" badge, events / memberships / courses (page, file, link) / fundraisers / stream pages with an OBS alert overlay, door-check link, spending labels, Telegram bot (paid chats, payment requests and split bills).
+- **Buyer:** buy → ZIP-321 QR → live `awaiting → seen → paid` → pass with backup link → *My passes*; gifts; optional end-to-end encrypted account (nickname + password + 12-word seed) that syncs passes as a sealed vault.
+- Door check-in with single use (or until expiry for memberships), course access, donor self-verification, public spending report.
+- Native **Android** app (APK released) and **iOS** app (source, App Store pending), PWA install, Capacitor shells.
+- Security hardening: organizer sessions, CSRF guard and security headers; price window with one re-quote, order deadline, seat reservation and donation minimums; body and upload caps, zecd timeouts, rate limits, cleanup jobs.
 - UI in **English, Russian and Kazakh**.
 
 ---
 
-## 3. Zcash Integration
+## Zcash integration
 
 ### Why Zcash
-Shielded payments let the buyer pay **without revealing who they are** to the public chain, and **memos** let
-the payment itself carry the pass's public key — encrypted, visible only to the organizer's viewing key.
-Viewing keys let a service **watch a wallet without being able to spend from it**.
+Shielded payments let the buyer pay **without revealing who they are** to the public chain, and **memos** let the payment itself carry the pass's public key — encrypted, visible only to the organizer's viewing key. Viewing keys let a service **watch a wallet without being able to spend from it**, so ZPass never touches the money.
 
 ### Tools, protocols and services
 | What | Used for |
 |---|---|
-| [zecd](https://github.com/zecrocks/zecd) `v0.11.0-rc1` (Apache-2.0), **fleet mode** | Watch-only wallets registered at runtime from each organizer's UFVK (`createwallet`), JSON-RPC: `getnewaddress`, `z_listtransactions`, `z_validateaddress` |
+| [zecd](https://github.com/zecrocks/zecd) `v0.11.0-rc1` (Apache-2.0), **fleet mode** | Watch-only wallets registered at runtime from each organizer's UFVK (`createwallet`); JSON-RPC `getnewaddress`, `z_listtransactions`, `z_validateaddress` |
 | lightwalletd `testnet.zec.rocks:443` | Chain data for zecd (light client mode) |
 | Unified addresses / **UFVK** (ZIP-316) | One fresh shielded address per order; watch-only access |
 | **ZIP-321** payment URIs | QR code with address, amount, memo, message |
-| **ZIP-302** text memo `ZPASS1:<pubkey_hex>` | Binds the payment to the buyer's pass key |
-| Ed25519 (`@noble/ed25519`) | Pass keys and challenge signatures (`ZPASS1|checkin|<challenge>|<offer>`) |
+| **ZIP-302** text memo `ZPASS1:<pubkey_hex>` | Binds the payment to the buyer's pass key (stream messages travel in the memo too) |
+| Ed25519 (`@noble/ed25519`; CryptoKit on iOS, BouncyCastle on Android) | Pass keys and challenge signatures (`ZPASS1\|checkin\|<challenge>\|<offer>`) |
 | CoinGecko | ZEC/KZT rate for the tenge price (cached, with a fallback rate) |
+| Telegram Bot API (optional) | Paid chat access and payment requests |
+
+### Network
+**Testnet only.** zecd is configured for testnet ([`infra/zecd`](infra/zecd)), and organizer onboarding rejects mainnet keys and addresses (UFVKs must be `uviewtest1…`).
 
 ### What Zcash guarantees vs. what the app enforces
 | Guarantee | Comes from |
@@ -85,15 +161,13 @@ Viewing keys let a service **watch a wallet without being able to spend from it*
 | Only the viewing-key holder can read incoming payments and memos | **Zcash** (note encryption) |
 | ZPass cannot spend the organizer's funds | **Zcash** (a viewing key has no spend authority) |
 | Each pass's public key is recorded **in the encrypted memo of a real payment** | **Zcash** + app |
-| One order = one address; paid only after 1 confirmation and ≥ 99 % of the quote | **App** (worker) |
-| A pass enters an event once; course access needs a valid signature | **App** (server + SQLite) |
+| One order = one address; paid only after 1 confirmation and ≥ 99.9 % of the quote within its price window | **App** (worker) |
+| A pass enters an event once; memberships until expiry; course access needs a valid signature | **App** (server + SQLite) |
+| A Telegram invite works only for the account that proved the pass | **App** + Telegram (join requests) |
 | Price in tenge | **App + CoinGecko** — indicative only, settlement is in ZEC |
 | Organizer address badge | **App** checks `z_validateaddress(addr).ismine` on the organizer's wallet |
 
-**Audit trail.** Because the pass key travels in the payment memo, an organizer can independently check with their
-own wallet (same UFVK) that every pass ZPass issued corresponds to a real payment with that key: the service
-cannot issue passes nobody paid for. This answers the event guide's warning that wallet-native orders can be
-fabricated by the operator.
+**Audit trail.** Because the pass key travels in the payment memo, an organizer can independently check with their own wallet (same UFVK) that every pass ZPass issued corresponds to a real payment with that key: the service cannot issue passes nobody paid for.
 
 ### Who can see what
 | Party | Sees | Does not see |
@@ -104,128 +178,126 @@ fabricated by the operator.
 | Door checker | "Pass #fingerprint valid / rejected" | Anything personal |
 | ZPass operator (server) | Organizer's UFVK → all of that wallet's incoming and outgoing payments | Buyer identity (none is collected) |
 | Visitors of a fundraiser page | Amount, **day** and fingerprint of each donation; labelled spends | Names, addresses, txids of donations |
+| Stream viewers | Amount and message of a donation | Who sent it |
+| Telegram (only if you join a chat via the bot) | Your Telegram account and which paid chat you join; ZPass stores the Telegram id ↔ pass link | Your payment |
 
-\* shielded payments do not reveal the sender's address to the receiver.
+\* shielded payments do not reveal the sender's address to the receiver. The full model is on [zpass.systm.kz/privacy-model](https://zpass.systm.kz/privacy-model).
 
-### Network
-**Testnet only.** zecd is configured for testnet (`infra/zecd`), and organizer onboarding rejects mainnet keys and addresses (UFVKs must be `uviewtest1…`).
-
-### Comparison with ZecTix
-ZecTix sells Luma tickets for ZEC through CipherPay and **requires an email**. ZPass collects **no personal data
-from buyers at all**, proves access with a key the buyer holds, and runs **its own watch-only wallet daemon**, so
-no third-party payment processor sees the payments.
+### Compared with ZecTix
+ZecTix sells Luma tickets for ZEC through CipherPay and **requires an email**. ZPass collects **no personal data from buyers at all**, proves access with a key the buyer holds, and runs **its own watch-only wallet daemon**, so no third-party payment processor sees the payments.
 
 ---
 
-## 4. Installation
+## Run it locally
 
-### Prerequisites
-- macOS or Linux (tested on macOS 27 / Apple Silicon)
-- **Node.js 24** and npm
-- **Docker** with Compose v2 (Docker Desktop, OrbStack or Docker Engine) — runs zecd
-- Internet access to `testnet.zec.rocks:443` and `api.coingecko.com`
-- ~1 GB of disk; zecd in light mode syncs from a recent birthday in seconds to minutes
+**Prerequisites:** macOS or Linux (tested on macOS 27 / Apple Silicon) · **Node.js 24** + npm · **Docker** with Compose v2 (Docker Desktop, OrbStack or Docker Engine) for zecd · access to `testnet.zec.rocks:443` and `api.coingecko.com` · ~1 GB of disk.
 
-### Dependencies
-Installed by `npm ci`: Next.js 16, React 19, next-intl, Drizzle ORM + better-sqlite3 (native, prebuilt), @noble
-ed25519/hashes, qrcode, Tailwind CSS 4; dev: Vitest, tsx, TypeScript, ESLint. zecd is built from `infra/zecd`.
-
-### Steps
 ```bash
 git clone https://github.com/Blckk699/zpass && cd zpass
 npm ci
 cp .env.example .env
-# set a long random ZECD_RPC_PASSWORD in .env, e.g.:
-sed -i.bak "s/^ZECD_RPC_PASSWORD=.*/ZECD_RPC_PASSWORD=$(openssl rand -hex 24)/" .env
-docker compose up -d --build        # zecd on testnet, RPC on 127.0.0.1:18232 only
+sed -i.bak "s/^ZECD_RPC_PASSWORD=.*/ZECD_RPC_PASSWORD=$(openssl rand -hex 24)/" .env   # any long random secret
+docker compose up -d --build   # zecd on testnet, RPC on 127.0.0.1:18232 only
+npm run seed                   # demo organizer wallet + 5 demo offers; prints a private sign-in link ONCE
+npm run worker &               # payment sync every 10 s
+npm run dev                    # http://localhost:3000  (or: npm run build && npm start)
 ```
 
----
+Then open `/o/demo-meetup`, `/o/demo-club`, `/o/demo-course`, `/o/demo-fundraiser` or `/s/demo-stream`. Sign in as the demo organizer with the printed link, or create a new organizer at `/login`. Test funds: TAZ from **[faucet.testnet.valargroup.dev](https://faucet.testnet.valargroup.dev)** (coins from fauzec.com are on a different testnet branch and will not arrive). A 5 000 ₸ ticket costs about 0.016 TAZ.
 
-## 5. Running the Project
+<details>
+<summary><b>Dependencies</b></summary>
 
-### Configuration (`.env`, never committed)
+Installed by `npm ci`: Next.js 16, React 19, next-intl, Drizzle ORM + better-sqlite3 (native, prebuilt), @noble ed25519/hashes, qrcode, Tailwind CSS 4; dev: Vitest, tsx, TypeScript, ESLint. zecd is built from `infra/zecd` (Docker). The native apps need Xcode 26+ (iOS 18+) or JDK 21 + Android SDK (minSdk 28); see their READMEs.
+</details>
+
+<details>
+<summary><b>Configuration (<code>.env</code>, never committed)</b></summary>
+
 | Variable | Meaning |
 |---|---|
-| `ZECD_RPC_USER`, `ZECD_RPC_PASSWORD` | zecd RPC credentials (**secret**) |
+| `ZECD_RPC_USER`, `ZECD_RPC_PASSWORD` | zecd RPC credentials (**secret**, e.g. `<long-random-password>`) |
 | `ZECD_RPC_URL` | default `http://127.0.0.1:18232` |
 | `ZECD_SERVER` | lightwalletd, default `https://testnet.zec.rocks:443` |
+| `ZECD_TIMEOUT_MS` | timeout of one zecd call (default 15 000; `createwallet` gets 120 s) |
 | `DEMO_UFVK`, `DEMO_BIRTHDAY` | filled after the first `npm run seed` (testnet viewing key of the demo wallet) |
 | `ZPASS_FALLBACK_RATE` | KZT per ZEC if CoinGecko is unreachable |
-| `ZCASHME_CLIENT_ID`, `ZPASS_PUBLIC_URL` | optional: "Sign in with Zcash" (see Limitations) |
-| `ZPASS_MAX_ORGANIZERS` | optional cap on organizers without an account (default 50) |
+| `ZCASHME_CLIENT_ID`, `ZPASS_PUBLIC_URL` | optional: "Sign in with Zcash" (disabled, see Limitations) |
+| `ZPASS_MAX_ORGANIZERS` | cap on organizers created without an account (default 50) |
+| `ZPASS_ORG_QUOTA_MB` | storage per organizer for course files (default 500) |
+| `TELEGRAM_BOT_TOKEN` | optional: `<token-from-BotFather>`; run the bot with `npm run bot` |
+</details>
 
-### Commands
+<details>
+<summary><b>Production deploy</b></summary>
+
+`docker-compose.prod.yml` runs `zecd`, `app` and `worker` behind a Caddy edge proxy; secrets live in `.env.prod` (chmod 600). Step by step: [`infra/deploy/README.md`](infra/deploy/README.md).
+</details>
+
+## Testing
+
 ```bash
-npm run seed       # demo organizer wallet + 3 demo offers; prints a private admin link ONCE
-npm run worker &   # payment sync every 10 s
-npm run dev        # http://localhost:3000  (or: npm run build && npm start)
-```
-- Organizer dashboard: open the printed `http://localhost:3000/dashboard?k=<token>` once, or create a new
-  organizer at `/login` → "Create organizer without account".
-- Demo offers: `/o/demo-meetup` (event), `/o/demo-course` (course), `/o/demo-fundraiser` (fundraiser).
-
-### Test funds
-Get TAZ from **https://faucet.testnet.valargroup.dev** (0.125 TAZ / day / IP). Coins from fauzec.com are on a
-different testnet branch and will not arrive. A ticket of 5 000 ₸ costs about 0.016 TAZ.
-
----
-
-## 6. Testing
-
-### Automated
-```bash
-npm test             # Vitest: payment rule, ZIP-321/memo, signatures, sync, orders, challenges, spends, onboarding, OIDC
+npm test             # Vitest: 32 files, 338 tests
 npm run typecheck    # Next route types + tsc
-npx next build       # production build
+npm run lint         # ESLint
+npm run build        # production build
 ```
-Expected: all test files pass, no type errors, build succeeds.
+**Expected:** all 32 test files / 338 tests pass (payment rule, ZIP-321/memo, signatures, sync, orders, challenges, spends, onboarding, sessions, memberships, streams, Telegram, accounts, paywall, resilience), no type errors, no lint errors, the build succeeds. The native apps have their own tests (`xcodebuild … test`, `./gradlew testDebugUnitTest`) that check keys, signatures and fingerprints against values produced by the web code.
 
-### Reproduce the core demonstration
-1. **Buy:** open `/o/demo-meetup` → **Buy ticket** → `/pay/<orderId>` shows a QR with the ZEC amount, tenge
-   price and a 20:00 timer.
-2. **Pay** the QR from a testnet wallet that supports ZIP-321 memos. Expected: the order page moves to
-   **"payment seen"** within seconds (mempool) and to **paid** after one block (~25 s on this testnet).
-   To check the payment path without a phone wallet, use the scripted test wallet:
+<details>
+<summary><b>Reproduce the core demonstration</b></summary>
+
+1. **Buy:** open `/o/demo-meetup` → **Buy a ticket** → `/pay/<orderId>` shows a QR with the ZEC amount, the tenge price and a 20:00 timer.
+2. **Pay** the QR from a testnet wallet that supports ZIP-321 memos. Expected: the page moves to **Seen** within seconds (mempool) and to **Paid** after one block (~25 s). To check the payment path without a phone wallet, use the scripted test wallet:
    ```bash
-   docker compose --profile test up -d zecd-buyer      # RPC on 127.0.0.1:18233; fund its getnewaddress from the faucet
-   npm run pay-test                                    # pays a fresh demo-organizer address with a ZPass memo
+   docker compose --profile test up -d zecd-buyer   # RPC on 127.0.0.1:18233; fund its getnewaddress from the faucet
+   npm run pay-test                                 # pays a fresh demo-organizer address with a ZPass memo
    ```
    Expected: the watch-only demo wallet sees the payment with the memo intact, first in the mempool, then confirmed.
-3. **Door check-in:** in the dashboard open the event's door-check link on a laptop → scan its QR with the phone
-   that bought the ticket → **green**. Scan again → **red `already_used`**.
-4. **Course:** buy `/o/demo-course` → **Open course** → content opens; in another browser without the pass → refused.
-5. **Fundraiser:** donate any amount at `/o/demo-fundraiser` → your row is highlighted in your browser only;
-   "Raised" equals the sum of the feed.
-6. **Spending:** send a small payment **from** the organizer wallet → it appears in `/dashboard/spends` → attach it
-   to the fundraiser with a label → the public page shows it and recalculates Remaining.
-7. **Onboarding:** `/login` → create organizer → save the one-time link → `/dashboard/wallet` → paste a testnet
-   UFVK → paste a testnet address of the same wallet → "Address verified" badge on your offer pages.
+3. **Door check-in:** in the dashboard open the event's door-check link on a laptop → scan its QR with the phone that bought the ticket → **green**. Scan again → **red `already_used`**.
+4. **Membership:** buy `/o/demo-club` → the pass enters any number of times until it expires; **Renew** adds days with the same key.
+5. **Course:** buy `/o/demo-course` → **Open the course** → content opens; in another browser without the pass → refused.
+6. **Fundraiser:** donate at `/o/demo-fundraiser` → your row is highlighted in your browser only; "Raised" equals the sum of the feed.
+7. **Stream:** donate with a message at `/s/demo-stream` → it appears in *Recent messages* and on the OBS overlay from the dashboard.
+8. **Spending:** send a small payment **from** the organizer wallet → it appears in `/dashboard/spends` → attach it to the fundraiser with a label → the public page shows it and recalculates Remaining.
+9. **Onboarding:** `/login` → create organizer → save the one-time link → `/dashboard/wallet` → paste a testnet UFVK → paste a testnet address of the same wallet → "Address verified" badge on your offer pages.
+</details>
 
----
+<details>
+<summary><b>Repository layout</b></summary>
 
-## 7. Limitations
+| Path | What |
+|---|---|
+| [`src/app`](src/app) | Next.js routes: offer `/o`, stream `/s`, paid read `/r`, pay `/pay`, pass `/p`, door `/check` + `/c`, dashboard, Telegram `/tg`, API |
+| [`src/lib`](src/lib) | Core logic: payment rule, ZIP-321/memo protocol, crypto, zecd adapter, sync, orders, challenges, Telegram |
+| [`src/db`](src/db), [`drizzle`](drizzle) | SQLite schema (Drizzle) and migrations |
+| [`scripts`](scripts) | `seed`, `worker`, `bot`, `pay-test` |
+| [`infra`](infra) | zecd image and production deploy |
+| [`apps`](apps) | Native iOS (SwiftUI), native Android (Compose), Capacitor shells |
+| [`messages`](messages) | UI strings in en / ru / kk |
+| [`docs`](docs) | Spec, design decisions, event rules |
+</details>
+
+## Limitations
 
 **Incomplete / not enabled**
-- **"Sign in with Zcash" (zcash.me OIDC) is implemented but disabled.** zcash.me registers client apps only in its
-  own source code, and its profile addresses are **mainnet** while ZPass runs on **testnet**, so the strict binding
-  cannot match a zcash.me address. Organizers use the no-account login and bind a testnet address instead.
-- Mainnet, refunds, top-ups, recurring payments, tenge settlement and native mobile apps are out of scope.
+- **"Sign in with Zcash" (zcash.me OIDC) is implemented but disabled.** zcash.me registers client apps only in its own source code, and its profile addresses are **mainnet** while ZPass runs on **testnet**, so the strict binding cannot match a zcash.me address. Organizers use the no-account login and bind a testnet address instead.
+- The iOS app is not in the App Store yet (build from source or use the PWA); the Android APK is a sideloaded testnet build.
+- Mainnet, refunds, recurring auto-payments and tenge settlement are out of scope.
+
+**Known issues**
+- A payment that arrives after the price window is re-priced once; if it no longer covers the order, the order stays `underpaid` and there is no automatic refund.
+- Payments to an order's address within its price window are added up, so a second payment can complete an underpaid order, although the UI does not offer top-ups.
 
 **Security and privacy assumptions**
 - A pass's key (and its backup link) can be handed to someone else, like a paper ticket.
-- **Challenge relay:** a person at the door can forward the challenge QR to a pass holder elsewhere, who signs it
-  remotely — equivalent to lending a ticket.
-- The service stores the organizer's UFVK and sees all of that wallet's incoming and outgoing payments. You must
-  trust the operator; self-hosting removes this.
+- **Challenge relay:** a person at the door can forward the challenge QR to a pass holder elsewhere, who signs it remotely — equivalent to lending a ticket.
+- The service stores the organizer's UFVK and sees all of that wallet's incoming and outgoing payments. You must trust the operator; self-hosting removes this.
 - A donor could be linked to a payment by amount and timing; the public feed shows the **day** only, not the block.
-- An organizer can receive or spend from a **second, unregistered wallet**; the spending report only covers the
-  registered UFVK.
+- An organizer can receive or spend from a **second, unregistered wallet**; the spending report only covers the registered UFVK.
 - The address badge proves that an address belongs to the registered viewing key, **not who the person is**.
-- Tenge prices are indicative (CoinGecko rate, 20-minute quote, 1 % tolerance); settlement is in ZEC.
-- Orders started before an event sold out still count, so an event can slightly oversell.
-- A second payment to an order's address is counted and can turn `underpaid` into `paid`, although the UI does not
-  offer top-ups.
+- Joining a chat through the Telegram bot links a Telegram account to a pass on the server.
+- Tenge prices are indicative (CoinGecko rate, 20-minute quote, 0.1 % tolerance); settlement is in ZEC.
 
 **Experimental components**
 - zecd `0.11.0-rc1` is a pre-release and its fleet mode is experimental.
@@ -233,27 +305,30 @@ Expected: all test files pass, no type errors, build succeeds.
 
 ---
 
-## 8. Demo and submitted version
+## Team
+
+| Name | Role |
+|---|---|
+| Aleksandr (GitHub `Blckk699`) | Team lead, core: architecture, zecd integration, buy flow, pass wallet, challenges, streams, memberships, Telegram bot, app shell, native iOS and Android apps, deploy |
+| Nikolay (GitHub `N1kollo`) | Spending report, organizer onboarding, end-to-end encrypted accounts, paid reads, security hardening (sessions, payment rules, Telegram access, resilience), submission |
+
+## Existing work and AI assistance
+
+- **Before Build Weekend:** research and idea selection only. The spec ([docs/ZPass-spec.md](docs/ZPass-spec.md)), design decisions ([docs/ZPass-design.md](docs/ZPass-design.md)) and all code were written during the event (first commit: 19.12.2026, 14:14 Astana time).
+- **Team contributions:** everything in this repository except the libraries below; work is tracked in GitHub issues and their pull requests.
+- **Reused software:** zecd (Apache-2.0), Next.js, React, next-intl, better-sqlite3, @noble/ed25519, @noble/hashes, qrcode, Tailwind CSS, Vitest, tsx (MIT), Drizzle ORM (Apache-2.0); in the apps: Capacitor (MIT), BouncyCastle (MIT), CameraX (Apache-2.0) and ML Kit (Google terms).
+- **AI assistance:** a significant part of the code, tests, translations, documentation and this README's images was written with **Claude (Anthropic) via Claude Code**, working ticket by ticket under the team's review. The team defined the design and spec, reviewed and merged every pull request, and verified the payment flows on testnet.
+
+## Submitted version and demo
+
 - **Repository:** https://github.com/Blckk699/zpass
-- **Submitted version:** exact commit hash in the submission form.
-- **Demo video (≤ 3 min, EN):** posted in the Build Weekend Telegram submission topic; link in the form.
-- **Application URL:** https://zpass.systm.kz (testnet demo server).
+- **Submitted version:** the exact 40-character commit hash of `main` is given in the submission form.
+- **Demo video (≤ 3 min, EN):** posted in the Build Weekend Telegram submission topic; link in the submission form.
+- **Application URL:** https://zpass.systm.kz (testnet demo server) · **Android APK:** [apps-v1.0](https://github.com/Blckk699/zpass/releases/tag/apps-v1.0)
 
----
+## License
 
-## 9. Existing work and AI assistance
-- **Before Build Weekend:** research and idea selection only. The spec
-  ([docs/ZPass-spec.md](docs/ZPass-spec.md)), design decisions ([docs/ZPass-design.md](docs/ZPass-design.md))
-  and all code were written during the event (first commit: 19.12.2026, 14:14 Astana time).
-- **Team contributions:** everything in this repository except the libraries below; work is tracked in GitHub
-  issues #1–#12 and their pull requests.
-- **Reused software:** zecd (Apache-2.0), Next.js, React, next-intl, better-sqlite3, @noble/ed25519,
-  @noble/hashes, qrcode, Tailwind CSS, Vitest, tsx (MIT), Drizzle ORM (Apache-2.0).
-- **AI assistance:** a significant part of the code, tests, translations and documentation was written with
-  **Claude (Anthropic) via Claude Code**, working ticket by ticket under the team's review. The team defined the
-  design and spec, reviewed and merged every pull request, and verified the payment flows on testnet.
+[MIT](LICENSE) © ZPass team. zecd is Apache-2.0.
 
----
-
-Spec: [docs/ZPass-spec.md](docs/ZPass-spec.md) · Design decisions: [docs/ZPass-design.md](docs/ZPass-design.md) ·
-Event rules: [docs/zcash-build-weekend-guide.md](docs/zcash-build-weekend-guide.md) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+<sub>Spec: [docs/ZPass-spec.md](docs/ZPass-spec.md) · Design decisions: [docs/ZPass-design.md](docs/ZPass-design.md) ·
+Event rules: [docs/zcash-build-weekend-guide.md](docs/zcash-build-weekend-guide.md) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)</sub>
