@@ -291,6 +291,10 @@
   /* layout */
   .zp-container { width: 100%; max-width: calc(var(--container) + 2 * var(--space-12)); margin-left: auto; margin-right: auto; padding-left: var(--space-6); padding-right: var(--space-6); }
   @media (min-width: 64rem) { .zp-container { max-width: calc(var(--container) + 160px); padding-left: 80px; padding-right: 80px; } }
+  /* Site header: 64 px (80 px from lg) plus the notch when the page runs edge to edge (home-screen app,
+     Capacitor shell, landscape iPhone). env() is 0 in a normal browser tab, so nothing changes there. */
+  .zp-header { height: calc(4rem + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); padding-left: max(var(--space-6), env(safe-area-inset-left)); padding-right: max(var(--space-6), env(safe-area-inset-right)); }
+  @media (min-width: 64rem) { .zp-header { height: calc(5rem + env(safe-area-inset-top)); padding-left: max(80px, env(safe-area-inset-left)); padding-right: max(80px, env(safe-area-inset-right)); } }
   .zp-narrow { width: 100%; max-width: calc(var(--container-narrow) + 2 * var(--space-6)); margin-left: auto; margin-right: auto; padding-left: var(--space-6); padding-right: var(--space-6); }
   .zp-cols { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-8); align-items: start; }
   @media (min-width: 64rem) { .zp-cols { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-12); } }
@@ -628,6 +632,8 @@
   .zp-flow--sm h3 { font: 600 17px/24px var(--zp-sans); }
   @media (min-width: 48rem) { .zp-flow--sm li:not(:last-child)::after { top: 19px; left: 56px; } }
   @media (max-width: 47.99rem) { .zp-flow--sm { gap: var(--space-6); } }
+  /* the offer page puts these steps in the left column: three across is too tight there until 80rem */
+  @media (min-width: 64rem) and (max-width: 79.99rem) { .zp-flow--sm { grid-template-columns: minmax(0, 1fr); } .zp-flow--sm li:not(:last-child)::after { display: none; } }
   .zp-flow h3 { font: 600 19px/26px var(--zp-sans); letter-spacing: -0.01em; }
 
   .zp-bento { display: grid; gap: var(--space-4); }
@@ -671,7 +677,7 @@
   @media (max-width: 47.99rem) { .zp-ticket3d { width: min(84%, 320px); } .zp-ticket3d__coin { width: 76px; left: -30px; } .zp-ticket3d__shield { width: 72px; right: -26px; } .zp-ticket3d__title { font-size: 21px; line-height: 26px; } .zp-ticket3d__no { font-size: 14px; } .zp-ticket3d__qr { width: 64px; height: 64px; padding: 5px; } .zp-ticket3d__card { padding: 22px; gap: 18px; } .zp-ticket3d__perf { margin: 2px -22px; } }
 
   /* footer */
-  .zp-foot { margin-top: auto; padding-top: var(--space-16); }
+  .zp-foot { margin-top: auto; padding-top: var(--space-16); padding-bottom: env(safe-area-inset-bottom); }
   .zp-foot__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-6); padding: var(--space-6) 0 var(--space-8); border-top: 1px solid var(--line); font: 400 13px/18px var(--zp-sans); color: var(--text-muted); }
   .zp-foot__brand { display: flex; align-items: center; gap: var(--space-3); }
   .zp-foot__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); }
@@ -688,7 +694,9 @@
   .zp-trust a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .zp-more { display: grid; gap: var(--space-4); }
   @media (min-width: 40rem) { .zp-more { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .zp-more { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); } }
+  /* four across only from 80rem: at 1024 px the cards were too narrow and their art and buttons got cut */
+  @media (min-width: 64rem) { .zp-more { gap: var(--space-6); } }
+  @media (min-width: 80rem) { .zp-more { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .zp-more__card { gap: var(--space-2); padding: var(--space-6); border-radius: 28px; }
   @media (min-width: 40rem) { .zp-more__card { min-height: 208px; } }
   .zp-more__card h4 { font: 800 21px/26px var(--zp-display); letter-spacing: -0.025em; }
@@ -699,6 +707,8 @@
   .zp-get h2 { font: 800 28px/34px var(--zp-display); letter-spacing: -0.03em; }
   .zp-get .zp-case__text { max-width: 19em; }
   @media (min-width: 64rem) { .zp-get.zp-case { min-height: 260px; } .zp-get.zp-case .zp-case__art { width: 220px; right: 0; bottom: -16px; } }
+  /* the offer page's left column is narrow until 80rem: keep the text clear of the ticket art */
+  @media (min-width: 64rem) and (max-width: 79.99rem) { .zp-get .zp-case__text { max-width: 56%; } }
   .zp-flow--stack { grid-template-columns: minmax(0, 1fr) !important; gap: var(--space-6); }
   .zp-flow--stack li { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
   .zp-flow--stack li::after { display: none; }
@@ -971,6 +981,13 @@
     .zp-ui--fund .zp-uif__feed { flex: none; height: 9.1em; }
     .zp-ui--fund .zp-uif__spendPos { left: calc(50% - 6.4em); top: 27.6em; width: 23.4em; }
     .zp-ui--fund .zp-uif__toastPos { left: auto; right: calc(50% - 17em); top: 0.9em; }
+  }
+  /* tablets: --fs stops growing at 13-14 px, so the aspect-ratio box grew taller than the picture in it (a 700 px
+     tall empty card at 768). Size the box by --fs instead: same picture, no dead space. */
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .zp-ui--tickets { aspect-ratio: auto; height: calc(var(--fs) * 35); }
+    .zp-ui--course { aspect-ratio: auto; height: calc(var(--fs) * 34.8); }
+    .zp-ui--fund { aspect-ratio: auto; height: calc(var(--fs) * 42); }
   }
   @media (min-width: 64rem) {
     .zp-case:has(> .zp-ui--tickets) .zp-case__text { max-width: min(330px, 52%); }

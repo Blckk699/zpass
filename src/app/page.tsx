@@ -149,15 +149,15 @@ export default async function Home() {
             <h2 id="for" className="text-display-md lg:text-display-lg scroll-mt-6">{t("forTitle")}</h2>
             <p className="text-body-lg zp-measure text-text-muted">{t("forLead")}</p>
           </div>
-          <ul className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="relative grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {FOR.map((k) => (
               <li key={k} className="flex flex-col gap-3 rounded-[24px] bg-white/[0.06] p-6 ring-1 ring-white/10">
                 <span className="grid size-11 place-items-center rounded-2xl bg-[#F4B728] text-[#17150F]" aria-hidden>{FOR_ICONS[k]}</span>
-                <h3 className="text-title-md">{t(`for.${k}.title`)}</h3>
+                <h3 className="text-title-md break-words">{t(`for.${k}.title`)}</h3>
                 <p className="text-text-muted">{t(`for.${k}.body`)}</p>
-                <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1.5 font-mono text-[12px]" aria-hidden>
-                  <b className="font-semibold text-[#F4B728]">{f(`${k}.a`)}</b>
-                  <span className="text-text-muted">{f(`${k}.b`)}</span>
+                <span className="mt-auto inline-flex w-fit flex-wrap items-center gap-x-2 rounded-[14px] bg-white/[0.08] px-3 py-1.5 font-mono text-[12px]" aria-hidden>
+                  <b className="font-semibold whitespace-nowrap text-[#F4B728]">{f(`${k}.a`)}</b>
+                  <span className="whitespace-nowrap text-text-muted">{f(`${k}.b`)}</span>
                 </span>
               </li>
             ))}
@@ -171,7 +171,7 @@ export default async function Home() {
           <p className="text-body-lg text-text-muted">{t("sellLead")}</p>
         </div>
         <div className="zp-bento">
-          <article className="zp-block zp-block--ink zp-case zp-tex lg:col-span-7">
+          <article className="zp-block zp-block--ink zp-case zp-tex lg:col-span-12 xl:col-span-7">
             <div className="zp-case__text">
               <h3>{t("demos.meetup.title")}</h3>
               <p>{t("demos.meetup.body")}</p>
@@ -179,7 +179,7 @@ export default async function Home() {
             <ButtonLink href="/o/demo-meetup" variant="primary" className="zp-case__cta">{t("demos.meetup.cta")}</ButtonLink>
             <TicketsArt />
           </article>
-          <article className="zp-block zp-block--accent zp-case zp-tex lg:col-span-5">
+          <article className="zp-block zp-block--accent zp-case zp-tex lg:col-span-12 xl:col-span-5">
             <div className="zp-case__text">
               <h3>{t("demos.course.title")}</h3>
               <p>{t("demos.course.body")}</p>

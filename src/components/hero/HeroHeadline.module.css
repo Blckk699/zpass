@@ -11,6 +11,21 @@
   display: block;
 }
 
+/* Every word's line sits in the same grid cell: the invisible ones size the box, the live one hugs the tail. */
+.line {
+  display: grid;
+}
+
+.ghost,
+.live {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+
+.ghost {
+  visibility: hidden;
+}
+
 .typed {
   white-space: nowrap;
   padding: 0 0.14em;
