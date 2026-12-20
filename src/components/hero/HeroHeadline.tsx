@@ -15,13 +15,19 @@ const TYPE_MS = 75;
 
 /** Types words[i], holds, deletes it, types the next one. Static under reduced motion; pauses in hidden tabs. */
 export function useTypewriter(words: string[], onIndexChange?: (i: number) => void) {
-  const [state, setState] = useState({ i: 0, text: words[0] ?? "" });
+  // A language switch (router.refresh) brings new words: start over from the first one at once, in the new
+  // language, instead of finishing the old word. Keyed by content, so a refresh with the same words changes nothing.
+  const key = words.join("\u0000");
+  const [state, setState] = useState({ key, i: 0, text: words[0] ?? "" });
+  if (state.key !== key) setState({ key, i: 0, text: words[0] ?? "" });
   const cb = useRef(onIndexChange);
   useEffect(() => {
     cb.current = onIndexChange;
   }, [onIndexChange]);
 
   useEffect(() => {
+    const words = key.split("\u0000");
+    cb.current?.(0);
     if (words.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let i = 0;
@@ -44,7 +50,7 @@ export function useTypewriter(words: string[], onIndexChange?: (i: number) => vo
       if (phase === "delete") {
         if (text.length > 0) {
           text = text.slice(0, -1);
-          setState({ i, text });
+          setState({ key, i, text });
           timer = setTimeout(step, DELETE_MS);
           return;
         }
@@ -55,7 +61,7 @@ export function useTypewriter(words: string[], onIndexChange?: (i: number) => vo
       const target = words[i];
       if (text.length < target.length) {
         text = target.slice(0, text.length + 1);
-        setState({ i, text });
+        setState({ key, i, text });
         timer = setTimeout(step, TYPE_MS);
         return;
       }
@@ -68,7 +74,7 @@ export function useTypewriter(words: string[], onIndexChange?: (i: number) => vo
       alive = false;
       if (timer) clearTimeout(timer);
     };
-  }, [words]);
+  }, [key]);
 
   return state;
 }
