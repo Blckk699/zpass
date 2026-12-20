@@ -8,7 +8,7 @@ export interface NewEventState {
   values?: Record<string, string>;
 }
 
-const FIELDS = ["title", "description", "price", "capacity", "startsAt", "startsLocal"] as const;
+const FIELDS = ["title", "description", "price", "capacity", "startsAt", "startsLocal", "validityDays"] as const;
 
 export async function createEventAction(_prev: NewEventState, formData: FormData): Promise<NewEventState> {
   const org = await getOrganizer();

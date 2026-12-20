@@ -1,0 +1,40 @@
+{
+  "form": {
+    "label": "Membership: valid for, days",
+    "hint": "Optional. Leave empty for a one-off ticket. With a number, each pass works at the door any number of times until it expires, and the holder can renew it.",
+    "error": "A whole number of days, 1 to 3660."
+  },
+  "validFor": "Membership · valid {days, plural, one {# day} other {# days}} from payment",
+  "slot": {
+    "note": "Membership: the pass is valid {days, plural, one {# day} other {# days}} from payment and lets you in any number of times. Renew it from your pass page with the same key."
+  },
+  "pass": {
+    "title": "Membership",
+    "validUntil": "Valid until",
+    "expiredOn": "Expired on",
+    "active": "Active",
+    "expired": "Expired",
+    "pending": "Becomes valid when the payment confirms.",
+    "payments": "{count, plural, one {# payment} other {# payments}}",
+    "renew": "Renew for {days, plural, one {# day} other {# days}}",
+    "renewHint": "A renewal is a new payment for the same pass. The time is added to the end of the current period, so nothing is lost by renewing early.",
+    "renewError": "Could not start the renewal. Try again in a moment."
+  },
+  "checker": {
+    "mode": "Membership · multi-entry",
+    "validUntil": "Valid until {date}",
+    "counter": "{n} {n, plural, one {entry} other {entries}} in 24 h",
+    "members": "{active} active · {expired} expired",
+    "reason": {
+      "membership_expired": "The membership has expired. The holder can renew it from the pass page.",
+      "cooldown": "This pass was just used. Wait a few minutes before it can enter again."
+    },
+    "short": {
+      "membership_expired": "Expired",
+      "cooldown": "Just used"
+    }
+  },
+  "dashboard": {
+    "counts": "{active} active · {expired} expired"
+  }
+}

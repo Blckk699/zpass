@@ -5,6 +5,7 @@ import { getDb, type DB } from "../db";
 import { offers, orders, organizers, type OfferType, type OrderStatus } from "../db/schema";
 import { newId } from "./ids";
 import { QUOTE_TTL_MS, quoteZat } from "./payment";
+import { hasPaidOrder, memberCount } from "./membership";
 import { buildZip321, encodeMemo, fingerprint, isTransparent, zatToZec } from "./protocol";
 import { getKztPerZec } from "./rates";
 import { sanitizeDonorMessage } from "./stream-message";
@@ -124,8 +125,12 @@ export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {})
     donorMessage = m.message;
   }
 
-  if (offer.type === "event" && offer.capacity != null && paidCount(db, offer.id) >= offer.capacity) {
-    throw new OrderError("sold_out", 409);
+  if (offer.type === "event" && offer.capacity != null) {
+    // Memberships (#41): capacity counts members; a renewal (same pubkey, already paid once) is always allowed.
+    const full = offer.validityDays
+      ? !hasPaidOrder(offer.id, pubkey, db) && memberCount(offer.id, db) >= offer.capacity
+      : paidCount(db, offer.id) >= offer.capacity;
+    if (full) throw new OrderError("sold_out", 409);
   }
 
   let rateKzt: number;

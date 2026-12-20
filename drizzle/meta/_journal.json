@@ -15,6 +15,13 @@
       "when": 1797750157704,
       "tag": "0001_stream_donations",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797750818155,
+      "tag": "0002_memberships",
+      "breakpoints": true
     }
   ]
 }

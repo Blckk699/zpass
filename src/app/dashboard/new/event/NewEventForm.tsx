@@ -20,7 +20,7 @@ function defaultStart(): string {
 
 const noop = () => () => {};
 
-type Preview = { title: string; price: string; capacity: string; startsLocal: string };
+type Preview = { title: string; price: string; capacity: string; startsLocal: string; validityDays: string };
 
 function digits(v: string): number | null {
   const s = v.replace(/[\s\u00a0\u202f]/g, "");
@@ -29,6 +29,7 @@ function digits(v: string): number | null {
 
 export function NewEventForm() {
   const t = useTranslations("event");
+  const tm = useTranslations("membership");
   const locale = useLocale();
   const [state, formAction, pending] = useActionState<NewEventState, FormData>(createEventAction, {});
   const [start] = useState(defaultStart);
@@ -39,6 +40,7 @@ export function NewEventForm() {
     price: v.price ?? "",
     capacity: v.capacity ?? "",
     startsLocal: v.startsLocal || start,
+    validityDays: v.validityDays ?? "",
   });
 
   const errorText = (f: keyof NonNullable<NewEventState["errors"]>) =>
@@ -67,7 +69,7 @@ export function NewEventForm() {
         onInput={(e) => {
           const fd = new FormData(e.currentTarget);
           const g = (k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : "");
-          setPreview({ title: g("title"), price: g("price"), capacity: g("capacity"), startsLocal: g("startsLocal") });
+          setPreview({ title: g("title"), price: g("price"), capacity: g("capacity"), startsLocal: g("startsLocal"), validityDays: g("validityDays") });
         }}
         action={(fd) => {
           // The browser knows the organizer's time zone: send the start as unix ms.
@@ -103,6 +105,11 @@ export function NewEventForm() {
           </Field>
         </div>
 
+        {/* Memberships (#41): optional; empty = a one-off ticket. */}
+        <Field label={tm("form.label")} hint={tm("form.hint")} error={err.validityDays ? tm("form.error") : undefined}>
+          {(p) => <Input {...p} name="validityDays" inputMode="numeric" pattern="[0-9]*" defaultValue={v.validityDays} placeholder="30" />}
+        </Field>
+
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button type="submit" variant="primary" size="lg" loading={pending}>
             {t("new.submit")}
@@ -121,6 +128,7 @@ export function NewEventForm() {
             {preview.title.trim() || t("new.placeholders.title")}
           </p>
           {when && <p className="text-body text-text-muted">{when}</p>}
+          {digits(preview.validityDays) ? <p className="text-body text-text-muted">{tm("validFor", { days: digits(preview.validityDays)! })}</p> : null}
           <p className="flex items-baseline justify-between gap-4 pt-2">
             <span className="text-title-md">{price != null ? formatKzt(price, locale) : "— ₸"}</span>
             {seats != null && seats > 0 && <span className="text-body-sm text-text-muted">{t("slot.seatsLeft", { left: seats, capacity: seats })}</span>}
