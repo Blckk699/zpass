@@ -25,13 +25,16 @@ export default function OpengraphImage() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "64px 72px", background: GOLD, color: INK }}>
+        <div style={{ position: "absolute", right: -90, top: 40, display: "flex", opacity: 0.12 }}>
+          <Mark px={520} />
+        </div>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <Mark px={84} />
           <div style={{ fontSize: 64, letterSpacing: -2.5, ...bold }}>ZPass</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 108, lineHeight: 1, letterSpacing: -5, maxWidth: 900, ...bold }}>A ticket with no name on it</div>
-          <div style={{ fontSize: 36, letterSpacing: -0.8, maxWidth: 900 }}>Pay in shielded ZEC, get an anonymous pass. No email, no account.</div>
+          <div style={{ fontSize: 36, letterSpacing: -0.8, maxWidth: 1000 }}>Pay in shielded ZEC, get an anonymous pass. No email, no account.</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 28 }}>
           <div style={{ display: "flex" }}>zpass.systm.kz</div>
@@ -40,9 +43,6 @@ export default function OpengraphImage() {
               <div key={s} style={{ display: "flex", padding: "8px 20px", borderRadius: 999, background: INK, color: "#F8F5EC" }}>{s}</div>
             ))}
           </div>
-        </div>
-        <div style={{ position: "absolute", right: -70, top: 60, display: "flex", opacity: 0.12 }}>
-          <Mark px={520} />
         </div>
       </div>
     ),

@@ -679,7 +679,7 @@
   @media (max-width: 39.99rem) { .zp-foot__in { flex-direction: column; align-items: flex-start; gap: var(--space-1); } .zp-foot__brand { width: 100%; justify-content: space-between; } .zp-foot__nav { gap: 0 20px; } }
 
   /* v4: trust strip under the hero, the row of four more uses, the offer page "what you get" block, the stream mock */
-  .zp-trust { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-5); font: 500 13px/18px var(--zp-sans); color: var(--text-muted); }
+  .zp-trust { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: 20px; font: 500 13px/18px var(--zp-sans); color: var(--text-muted); }
   .zp-trust li { display: inline-flex; align-items: center; gap: var(--space-2); }
   .zp-trust .zp-tick { width: 18px; height: 18px; margin: 0; }
   .zp-trust .zp-tick .zp-ico { width: 12px; height: 12px; }
