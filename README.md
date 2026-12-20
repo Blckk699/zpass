@@ -1,6 +1,6 @@
 # ZPass
 
-**Pay in shielded ZEC, get an anonymous pass.** Event tickets with door check-in, paid course access and
+**ZPass — private payments and passes on Zcash, no name, no sign-up.** Pay in shielded ZEC, get an anonymous pass. Event tickets with door check-in, paid course access and
 verifiable fundraisers — the buyer never gives an email, a phone number, a name or an account.
 
 - **Zcash Build Weekend 2026 — Challenge I: Payments, Finance & Commerce**
