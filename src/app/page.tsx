@@ -20,6 +20,27 @@ const MORE = [
   { key: "telegram", href: "https://t.me/zpasskz_bot" },
 ] as const;
 
+// ZEC currency sign (Z with a bar above and below), a key, and a signed check for the three steps.
+const STEP_ICONS: Record<(typeof STEPS)[number], React.ReactNode> = {
+  pay: (
+    <svg viewBox="0 0 24 24">
+      <path d="M12 2.5v3M12 18.5v3M7.5 6.5h9l-9 11h9" />
+    </svg>
+  ),
+  pass: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="8" cy="12" r="4" />
+      <path d="M12 12h9M18 12v3M21 12v2" />
+    </svg>
+  ),
+  prove: (
+    <svg viewBox="0 0 24 24">
+      <path d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2" />
+      <path d="M8 12.5l2.8 2.8L16.5 9" />
+    </svg>
+  ),
+};
+
 function Tick() {
   return (
     <span className="zp-tick" aria-hidden>
@@ -75,7 +96,8 @@ export default async function Home() {
         <ol className="zp-flow">
           {STEPS.map((s, i) => (
             <li key={s}>
-              <span className="zp-flow__n" aria-hidden>{i + 1}</span>
+              <span className="zp-flow__n" aria-hidden>{STEP_ICONS[s]}</span>
+              <span className="zp-flow__k">{t("stepLabel")} {i + 1}</span>
               <h3>{t(`steps.${s}.title`)}</h3>
               <p className="text-body-lg text-text-muted">{t(`steps.${s}.body`)}</p>
             </li>

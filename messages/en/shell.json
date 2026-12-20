@@ -19,16 +19,16 @@
   "howTitle": "How it works",
   "steps": {
     "pay": {
-      "title": "Pay in shielded ZEC",
-      "body": "Scan the QR with a Zcash wallet. The money goes straight to the organizer."
+      "title": "Pay in ZEC",
+      "body": "Scan the QR with a Zcash wallet. The money goes straight to the seller; we never hold it."
     },
     "pass": {
-      "title": "Get a pass",
-      "body": "A key is created in your browser. Only you have it. No sign-up."
+      "title": "Get your pass",
+      "body": "Your browser creates the pass key and keeps it with you. No email or account needed."
     },
     "prove": {
-      "title": "Prove it with a signature",
-      "body": "At the door or before a lesson the browser signs a one-time challenge."
+      "title": "Prove access",
+      "body": "At the door, in a course or in Telegram, your browser signs the request with that key. No name involved."
     }
   },
   "sellTitle": "What you can sell",
@@ -149,5 +149,6 @@
     "viewing": "Viewing key only: ZPass cannot spend"
   },
   "trustStripLabel": "Why you can trust it",
-  "footerNavLabel": "Footer"
+  "footerNavLabel": "Footer",
+  "stepLabel": "Step"
 }
