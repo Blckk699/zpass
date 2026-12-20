@@ -1,0 +1,107 @@
+{
+  "label": "Account",
+  "title": "Keep your passes on every device",
+  "intro": "An optional account: your passes are encrypted in this browser and stored as a sealed vault. Sign in anywhere to get them back. No email, no phone.",
+  "loading": "Loading…",
+  "tabsLabel": "Account",
+  "tabs": {
+    "signin": "Sign in",
+    "create": "Create account",
+    "restore": "Forgot password"
+  },
+  "honest": {
+    "title": "What to know",
+    "e2e": "Passes are encrypted in your browser. The server stores a sealed vault it cannot open.",
+    "password": "If the server's database leaked, a weak password could be guessed offline. Use a long passphrase of four or more words.",
+    "seed": "The 12 words are the only way back if you forget the password. Lose both and the vault is gone; nobody can reset it.",
+    "nickname": "The nickname is visible to the server. Pick one that is not your name.",
+    "metadata": "The server still sees when the vault changes and how big it is, and which orders you look up in your history."
+  },
+  "deriving": "Deriving keys from the password… {pct}%",
+  "fields": {
+    "nickname": "Nickname",
+    "nicknameHint": "3–32 characters: latin letters, digits, dot, dash, underscore. Not your real name.",
+    "password": "Password",
+    "passwordHint": "At least {min} characters. A passphrase of four words is best.",
+    "password2": "Repeat the password",
+    "mismatch": "The passwords do not match."
+  },
+  "strength": {
+    "short": "Too short.",
+    "weak": "Weak: easy to guess if the database leaks. Make it longer.",
+    "ok": "Fair. Longer is better.",
+    "strong": "Strong."
+  },
+  "signin": "Sign in",
+  "back": "Back",
+  "error": {
+    "bad_login": "Wrong nickname or password.",
+    "bad_nickname": "Check the nickname: 3–32 latin letters, digits, dot, dash or underscore.",
+    "nickname_taken": "This nickname is taken. Pick another one.",
+    "bad_recovery": "These words do not match this nickname.",
+    "rate_limited": "Too many attempts. Wait ten minutes and try again.",
+    "network": "No connection. Try again.",
+    "unwrap_failed": "Signed in, but the key did not open. Try again or restore with the 12 words.",
+    "limit_reached": "New accounts are closed for now.",
+    "conflict": "Another device was saving at the same time. Try again.",
+    "too_large": "The vault is too big.",
+    "generic": "Something went wrong. Try again.",
+    "password": "Check the password: at least 10 characters, both fields the same.",
+    "checkWords": "These words do not match. Look at your list again.",
+    "seedWord": "One of the words is not from the list. Check the spelling.",
+    "seedCount": "Enter exactly 12 words.",
+    "seedChecksum": "The words are valid but not in this order or not from this phrase. Check the order."
+  },
+  "create": {
+    "next": "Next: your 12 words",
+    "wordsTitle": "Write down these 12 words",
+    "wordsBody": "On paper, in this order. They restore the account if you forget the password. We never see them and cannot show them again.",
+    "wordsLabel": "Recovery words",
+    "wordsWarning": "Anyone with these words can take over the account. Do not screenshot them or send them to anyone.",
+    "wrote": "I wrote down all 12 words in order",
+    "toConfirm": "Check the words",
+    "confirmTitle": "Check three words",
+    "confirmBody": "Type the words with these numbers from your list.",
+    "wordN": "Word {n}",
+    "finish": "Create account",
+    "showAgain": "Show the words again"
+  },
+  "restore": {
+    "body": "Set a new password with your 12 words. Other devices will be signed out.",
+    "phrase": "12 words",
+    "phraseHint": "Separated by spaces, in order.",
+    "newPassword": "New password",
+    "submit": "Restore and sign in"
+  },
+  "signedIn": "Signed in",
+  "vaultSummary": "{count, plural, =0 {The vault is empty.} one {# pass in the vault.} other {# passes in the vault.}}",
+  "uploaded": "{count, plural, one {# new pass from this browser saved.} other {# new passes from this browser saved.}}",
+  "restored": "{count, plural, one {# pass added to this browser.} other {# passes added to this browser.}}",
+  "syncNow": "Sync now",
+  "toPasses": "My passes",
+  "syncNote": "Passes bought in this browser are saved to the vault when you open this page. Gift passes stay out of it.",
+  "history": {
+    "title": "History",
+    "empty": "No passes yet.",
+    "note": "Built in your browser from the vault: the server only answers for orders you already hold.",
+    "checkedIn": "checked in {date}",
+    "type": {
+      "event": "Event",
+      "course": "Course",
+      "fundraiser": "Donation"
+    },
+    "status": {
+      "awaiting": "Awaiting payment",
+      "seen": "Confirming",
+      "paid": "Paid",
+      "underpaid": "Underpaid"
+    }
+  },
+  "signout": "Sign out",
+  "delete": {
+    "open": "Delete account",
+    "warning": "This deletes the vault from the server. Passes already in this browser stay here; on other devices they are gone unless you kept backup links.",
+    "sure": "I understand this cannot be undone",
+    "confirm": "Delete account"
+  }
+}
