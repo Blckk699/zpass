@@ -1,0 +1,248 @@
+{
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "badge": "Testnet demo",
+  "notice": "ZPass is a demo built for Zcash Build Weekend. It runs on the Zcash testnet only, and the money in it has no real value. These texts describe honestly how the service works, but they are not legal advice.",
+  "effective": "Effective date: 20 December 2026",
+  "tocLabel": "Contents",
+  "seeAlsoTerms": "Rules for using the service:",
+  "seeAlsoPrivacy": "What data we keep:",
+  "privacy": {
+    "metaTitle": "Privacy policy",
+    "title": "Privacy policy",
+    "lead": "What ZPass keeps on its server, what stays only in your browser, and what we never have. You can check every point against the open source code.",
+    "sections": [
+      {
+        "id": "summary",
+        "title": "In short",
+        "body": [
+          [
+            "We never ask buyers for a name, email or phone number. Buyers need no account.",
+            "Your browser creates and keeps the pass key. The server sees only its public half.",
+            "Payments go straight to the seller’s wallet. The service holds only a viewing key and cannot spend.",
+            "No analytics, ads or third-party trackers. Cookies are technical only.",
+            "The service is run by the ZPass team. The code is open: https://github.com/Blckk699/zpass"
+          ]
+        ]
+      },
+      {
+        "id": "server",
+        "title": "What the server stores",
+        "body": [
+          "Data lives in a SQLite database on our server. This is everything that goes into it.",
+          [
+            "Organizers: profile name, the wallet’s viewing key (UFVK) and the block height to scan it from, the wallet’s name on our node, and a secret login token. If you sign in with Zcash.me, also your unified address, which Zcash.me passes as your identifier.",
+            "Offers: title, description, price, capacity, date and venue, course content (text, an uploaded file or a link), and the secret tokens of the door-check page and the stream overlay.",
+            "Orders: a one-time payment address, the amount in tenge and in ZEC, the rate at order time, the pass public key, status, amount received, transaction id (txid), block height and time, whether the key in the payment memo matched, and creation and payment times.",
+            "Stream donor messages: the text, and a flag if the organizer hid it.",
+            "Organizer outgoing payments visible through the viewing key: txid, amount, time, and a label the organizer adds.",
+            "Pass checks: one-time signing challenges and their result, an event check-in (one per pass), membership entries (pass public key and time), and 24-hour course access sessions.",
+            "Telegram, if you use the bot: the organizer’s numeric Telegram id and which organizer it belongs to; the id and title of a chat linked to an offer; join requests (Telegram id, order, status); the binding of a pass to one Telegram account (by pass key fingerprint); payment requests made in the bot (Telegram id, amount, note, number of shares, addresses and share status); one-time link codes valid for 15 minutes."
+          ],
+          "How long. There is no automatic deletion yet: records stay until the team wipes the demo database. Unlinking Telegram in the dashboard deletes that link. Challenges and codes expire within minutes, but their records remain.",
+          "What this means for privacy. The server can link a pass public key to its order, its payment and its check-ins. If you bound a pass to Telegram, the server knows which Telegram account holds it. None of this tells the server who you are."
+        ]
+      },
+      {
+        "id": "browser",
+        "title": "What stays only with you",
+        "body": [
+          [
+            "The pass private key is stored in your browser’s IndexedDB and is never sent to the server.",
+            "Backup and gift links carry the key (and the gift greeting) after the # sign. Browsers keep that part of the address and never send it to the server.",
+            "The share you claimed in a Telegram split request is remembered in your browser’s localStorage."
+          ],
+          "If you clear the site’s data without saving the backup link, the pass is gone. We cannot restore it."
+        ]
+      },
+      {
+        "id": "never",
+        "title": "What we never have",
+        "body": [
+          [
+            "Buyer names, emails or phone numbers. The service has no fields for them.",
+            "The address you pay from: payments land in the shielded pool, and we see only the amount, receipt and memo.",
+            "Organizer spending keys. Only a viewing key is connected.",
+            "Your money. The service is non-custodial: it never holds, moves or exchanges funds."
+          ]
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "Cookies and browser storage",
+        "body": [
+          "We set only these cookies:",
+          [
+            "zpass_locale: your language, for 1 year.",
+            "zpass_org: the organizer’s dashboard session, for 30 days, not readable by scripts (httpOnly).",
+            "zpass_access: course access after a pass check, for 24 hours, httpOnly.",
+            "zpass_oidc: technical, for 10 minutes, only during Zcash.me sign-in."
+          ],
+          "No analytics, ads, pixels or third-party scripts. Fonts are served from our own server; your browser never fetches them from Google."
+        ]
+      },
+      {
+        "id": "third-parties",
+        "title": "Third parties",
+        "body": [
+          [
+            "The Zcash network (testnet). A payment is a blockchain transaction. In a shielded transaction the sender, receiver, amount and memo are encrypted.",
+            "The lightwalletd server testnet.zec.rocks. Our node fetches blocks through it. It sees our server’s requests, not your browser’s. Your own wallet talks to its own servers when you pay.",
+            "CoinGecko. The server fetches the ZEC to tenge rate, at most once a minute. The request carries no user data.",
+            "Telegram. If you message the bot, Telegram processes your messages under its own terms. The bot receives your Telegram id and commands through the Telegram Bot API.",
+            "Zcash.me. If an organizer signs in with Zcash.me, sign-in happens on auth.zcash.me under its terms.",
+            "Hosting. The service runs on a rented server at zpass.systm.kz. The provider runs the hardware, and the database sits on its disks."
+          ]
+        ]
+      },
+      {
+        "id": "logs",
+        "title": "Logs",
+        "body": [
+          [
+            "The proxy in front of the service keeps no request log. We do not record IP addresses, least of all next to pass, check or payment page paths.",
+            "The app logs errors only: no IPs, no keys, no secret links. Container logs rotate: at most three files of 20 MB.",
+            "To limit brute force, an IP is held in server memory for one minute and never written anywhere.",
+            "Pages are served with Referrer-Policy: no-referrer, so sites you follow links to do not see where you came from."
+          ]
+        ]
+      },
+      {
+        "id": "choices",
+        "title": "Your choices",
+        "body": [
+          [
+            "To remove a pass from your browser, clear the site’s data. Save the backup link first if you still need the pass.",
+            "An organizer can hide a donor message and unlink their Telegram account and chats in the dashboard.",
+            "To ask us to delete data from the server, open a GitHub issue. Do not post keys, backup links or personal data there: issues are public.",
+            "The code is MIT licensed. Run your own server and the ZPass team stores nothing at all."
+          ]
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "Changes",
+        "body": [
+          "If the service starts storing something new, we will update this page and the date at the top. The history of edits is in the repository."
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "Contact",
+        "body": [
+          "Questions and requests go to GitHub issues: https://github.com/Blckk699/zpass/issues"
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "metaTitle": "Terms of use",
+    "title": "Terms of use",
+    "lead": "The rules for using ZPass: what the service is, what we are responsible for, and what you are.",
+    "sections": [
+      {
+        "id": "about",
+        "title": "About the service",
+        "body": [
+          "ZPass is a service by the ZPass team, built for the Zcash Build Weekend hackathon in December 2026. A buyer pays in shielded ZEC and gets an anonymous pass: a key in their browser. A seller receives payments to their own wallet and checks passes.",
+          "By using the service you accept these terms. If you do not, please do not use it."
+        ]
+      },
+      {
+        "id": "testnet",
+        "title": "This is a testnet demo",
+        "body": [
+          [
+            "ZPass runs on the Zcash testnet only. TAZ coins have no real value, and neither do passes bought with them.",
+            "Tenge prices and the ZEC rate are shown for demonstration. TAZ is valued at the ZEC rate by convention.",
+            "Do not send real mainnet ZEC to ZPass addresses. Such a transfer will not reach anyone."
+          ]
+        ]
+      },
+      {
+        "id": "as-is",
+        "title": "As is",
+        "body": [
+          "The service is provided “as is”, without warranties of any kind: that it will run without interruption or errors, or that it suits your purpose. We may change or stop the demo and wipe its database at any time."
+        ]
+      },
+      {
+        "id": "non-custodial",
+        "title": "We never hold money",
+        "body": [
+          [
+            "Payments go straight to the seller’s wallet. The service holds only a viewing key: it sees incoming payments but cannot move funds.",
+            "The service does not hold money, exchange currencies, or take part in settlement between buyer and seller.",
+            "So we cannot refund, reverse or send a payment for anyone. Refunds are a matter between you and the seller."
+          ]
+        ]
+      },
+      {
+        "id": "pass",
+        "title": "Your pass",
+        "body": [
+          [
+            "The pass key lives only in your browser. If you lose it and the backup link, we cannot restore the pass.",
+            "Backup and gift links work like a paper ticket: whoever holds the link holds the pass. Do not publish them, and share them only with people you trust.",
+            "An event ticket admits once; a membership admits any number of times while valid. A pass binds to one Telegram account."
+          ]
+        ]
+      },
+      {
+        "id": "sellers",
+        "title": "For sellers",
+        "body": [
+          [
+            "You are responsible for your offers: the description, the content, running the event, access to the course or chat, and refunds.",
+            "You comply with the law of your country, including taxes and any rules for what you sell.",
+            "You keep your wallet’s spending keys and your secret dashboard login link. Whoever gets the login link controls your offers.",
+            "The sale is between you and the buyer. ZPass is not a party to it."
+          ]
+        ]
+      },
+      {
+        "id": "prohibited",
+        "title": "Prohibited use",
+        "body": [
+          [
+            "Selling illegal goods or services, or raising money for illegal purposes.",
+            "Fraud: impersonating others, promising what will not be delivered, misleading buyers.",
+            "Abusing the bot or the service: spam, guessing codes and links, overloading the server, getting around limits.",
+            "Posting other people’s personal data, abuse or calls to violence in descriptions or donor messages."
+          ],
+          "We may remove an offer, disable an organizer or block access to the bot without notice."
+        ]
+      },
+      {
+        "id": "license",
+        "title": "Open source",
+        "body": [
+          "The ZPass code is MIT licensed: https://github.com/Blckk699/zpass. The license lets you use, change and run the code yourself. Your own deployment is yours to run, and these terms do not cover it."
+        ]
+      },
+      {
+        "id": "liability",
+        "title": "Liability",
+        "body": [
+          "To the extent the law allows, the ZPass team is not liable for losses from using the service: lost passes, errors, downtime, or the actions of sellers, buyers, the Zcash network or third-party services."
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "Changes",
+        "body": [
+          "We may change these terms. A new version applies from the date shown at the top of the page. The history of edits is in the repository."
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "Contact",
+        "body": [
+          "Questions and complaints go to GitHub issues: https://github.com/Blckk699/zpass/issues"
+        ]
+      }
+    ]
+  }
+}

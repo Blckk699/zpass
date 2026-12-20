@@ -5,6 +5,7 @@ import { Logo } from "@/components/ui/Logo";
 
 export async function Footer() {
   const t = await getTranslations("shell");
+  const tl = await getTranslations("legal.footer");
   return (
     <footer className="zp-foot zp-container">
       <div className="zp-foot__in">
@@ -15,6 +16,8 @@ export async function Footer() {
         <nav className="zp-foot__nav" aria-label={t("footerNavLabel")}>
           <Link href="/dashboard">{t("organizers")}</Link>
           <Link href="/#who">{t("whoTitle")}</Link>
+          <Link href="/privacy">{tl("privacy")}</Link>
+          <Link href="/terms">{tl("terms")}</Link>
           <a href="https://github.com/Blckk699/zpass" target="_blank" rel="noreferrer">GitHub</a>
         </nav>
       </div>
