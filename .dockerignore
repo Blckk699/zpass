@@ -5,6 +5,7 @@ data
 .env*
 !.env.example
 .claude
+apps
 .git
 .github
 coverage
