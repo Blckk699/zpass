@@ -10,7 +10,8 @@ import { fingerprint } from "@/lib/protocol";
 import { parseGiftFragment, type GiftFragment } from "@/lib/gift-link";
 import { stripFragment } from "@/lib/pass-backup";
 import { getPass, savePass } from "@/lib/pass-store";
-import { Button, ButtonLink, Note } from "@/components/ui";
+import { Button, ButtonLink, Icon, Note } from "@/components/ui";
+import { Padlock } from "@/components/art";
 import type { PassMeta } from "@/components/pass/meta";
 import { GiftCard } from "./GiftCard";
 
@@ -84,73 +85,86 @@ export function GiftClaim({ orderId, meta }: { orderId: string; meta: PassMeta |
     setBusy(false);
   }
 
-  const card = meta && (
-    <GiftCard type={meta.type} title={meta.title} when={meta.when} greeting={gift?.greeting} />
-  );
-
   if (state === "loading") {
     return (
-      <main className="zp-narrow pt-6 pb-16 lg:pt-12">
-        <p className="text-text-muted" role="status">{t("loading")}</p>
+      <main className="zp-container pt-6 pb-16 lg:pt-12">
+        <p className="zp-center text-text-muted" role="status">{t("loading")}</p>
       </main>
     );
   }
 
   if (state === "invalid" || state === "mismatch" || !meta) {
+    const k = state === "mismatch" || !meta ? "mismatch" : "invalid";
     return (
-      <main className="zp-narrow flex flex-col gap-6 pt-6 pb-16 lg:pt-12">
-        <h1 className="text-display-md text-balance">{t(`${state === "mismatch" || !meta ? "mismatch" : "invalid"}.title`)}</h1>
-        <p className="zp-measure text-text-muted">{t(`${state === "mismatch" || !meta ? "mismatch" : "invalid"}.body`)}</p>
-        <Link href="/my" className="self-start underline decoration-1 underline-offset-[3px]">{t("toMy")}</Link>
+      <main className="zp-container pt-6 pb-16 lg:pt-12">
+        <div className="zp-center zp-panel items-start">
+          <Padlock className="!w-20" />
+          <h1 className="text-display-md text-balance">{t(`${k}.title`)}</h1>
+          <p className="zp-measure text-text-muted">{t(`${k}.body`)}</p>
+          <Link href="/my" className="underline decoration-1 underline-offset-[3px]">{t("toMy")}</Link>
+        </div>
       </main>
     );
   }
 
+  const opening = state === "ready";
   return (
-    <main className="zp-narrow flex flex-col gap-8 pt-6 pb-16 lg:pt-12">
-      <div className="flex flex-col gap-2">
-        <p className="text-label text-accent-text uppercase tracking-[0.08em]">{t("kicker")}</p>
-        <h1 className="text-display-md text-balance" role="status">{t(`${state}.title`)}</h1>
+    <main className="zp-container pt-6 pb-16 lg:pt-12">
+      <div className="zp-split">
+        <GiftCard
+          type={meta.type}
+          title={meta.title}
+          when={meta.when}
+          greeting={gift?.greeting}
+          className={opening ? "motion-safe:animate-[zp-rise_500ms_ease-out_both]" : undefined}
+        />
+        <div className="zp-panel justify-center">
+          <div className="flex flex-col gap-3">
+            <p className="text-label font-semibold uppercase tracking-[0.08em] text-accent-text">{t("kicker")}</p>
+            <h1 className="text-display-md text-balance lg:text-display-lg" role="status">{t(`${state}.title`)}</h1>
+          </div>
+
+          {state === "ready" && (
+            <>
+              <p className="zp-measure text-body-lg">{t("ready.body")}</p>
+              {paid === false && <Note tone="alert">{t("notPaid")}</Note>}
+              <Button variant="primary" size="lg" block loading={busy} onClick={accept}>{t("ready.accept")}</Button>
+              {failed && <Note tone="alert">{t("ready.error")}</Note>}
+              <Note>{t("ready.note")}</Note>
+            </>
+          )}
+
+          {state === "accepted" && (
+            <>
+              <ul className="zp-ticks text-body-lg">
+                <li><span className="zp-tick" aria-hidden><Icon name="check" /></span>{t("accepted.body")}</li>
+                <li><span className="zp-tick" aria-hidden><Icon name="check" /></span>{t("accepted.note")}</li>
+              </ul>
+              <ButtonLink href={`/p/${encodeURIComponent(orderId)}`} variant="primary" size="lg" block>
+                {t("accepted.open")}
+              </ButtonLink>
+            </>
+          )}
+
+          {state === "have" && (
+            <>
+              <p className="zp-measure text-body-lg">{t("have.body")}</p>
+              <ButtonLink href={`/p/${encodeURIComponent(orderId)}`} variant="primary" size="lg" block>
+                {t("accepted.open")}
+              </ButtonLink>
+            </>
+          )}
+
+          {state === "own" && (
+            <>
+              <p className="zp-measure text-body-lg">{t("own.body")}</p>
+              <ButtonLink href={`/gift/${encodeURIComponent(orderId)}/send`} variant="primary" size="lg" block>
+                {t("back")}
+              </ButtonLink>
+            </>
+          )}
+        </div>
       </div>
-      {card}
-
-      {state === "ready" && (
-        <div className="flex flex-col gap-4">
-          <p className="zp-measure">{t("ready.body")}</p>
-          {paid === false && <Note tone="alert">{t("notPaid")}</Note>}
-          <Button variant="primary" size="lg" block loading={busy} onClick={accept}>{t("ready.accept")}</Button>
-          {failed && <Note tone="alert">{t("ready.error")}</Note>}
-          <Note>{t("ready.note")}</Note>
-        </div>
-      )}
-
-      {state === "accepted" && (
-        <div className="flex flex-col gap-4">
-          <p className="zp-measure">{t("accepted.body")}</p>
-          <ButtonLink href={`/p/${encodeURIComponent(orderId)}`} variant="primary" size="lg" block>
-            {t("accepted.open")}
-          </ButtonLink>
-          <Note>{t("accepted.note")}</Note>
-        </div>
-      )}
-
-      {state === "have" && (
-        <div className="flex flex-col gap-4">
-          <p className="zp-measure">{t("have.body")}</p>
-          <ButtonLink href={`/p/${encodeURIComponent(orderId)}`} variant="primary" size="lg" block>
-            {t("accepted.open")}
-          </ButtonLink>
-        </div>
-      )}
-
-      {state === "own" && (
-        <div className="flex flex-col gap-4">
-          <p className="zp-measure">{t("own.body")}</p>
-          <ButtonLink href={`/gift/${encodeURIComponent(orderId)}/send`} size="lg" block>
-            {t("back")}
-          </ButtonLink>
-        </div>
-      )}
     </main>
   );
 }

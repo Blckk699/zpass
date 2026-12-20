@@ -6,9 +6,9 @@ import { ButtonLink, Note } from "@/components/ui";
 export function GiftPayPanel({ orderId }: { orderId: string }) {
   const t = useTranslations("gift.pay");
   return (
-    <section className="zp-sec" aria-labelledby="gift-ready-title">
-      <h2 id="gift-ready-title">{t("title")}</h2>
-      <p className="zp-measure">{t("body")}</p>
+    <section className="zp-block zp-block--accent gap-5" aria-labelledby="gift-ready-title">
+      <h2 id="gift-ready-title" className="text-display-md text-balance">{t("title")}</h2>
+      <p className="zp-measure text-body-lg">{t("body")}</p>
       <ButtonLink href={`/gift/${encodeURIComponent(orderId)}/send`} variant="primary" size="lg" block>
         {t("cta")}
       </ButtonLink>

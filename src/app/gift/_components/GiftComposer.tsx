@@ -26,9 +26,9 @@ export function GiftComposer({ orderId, meta }: { orderId: string; meta: PassMet
   const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
-    setCanShare(typeof navigator.share === "function");
     getPass(orderId)
       .then((p) => {
+        setCanShare(typeof navigator.share === "function");
         setPass(p ?? null);
         setState(p ? "ready" : "missing");
       })
@@ -74,7 +74,9 @@ export function GiftComposer({ orderId, meta }: { orderId: string; meta: PassMet
       setSentLink(link);
       flashToast(t("copiedToast"));
     } catch {
+      // Clipboard blocked: reveal the link for a manual copy and let the hand-over step go on.
       setShown(true);
+      setSentLink(link);
     }
   }
 
@@ -98,44 +100,43 @@ export function GiftComposer({ orderId, meta }: { orderId: string; meta: PassMet
 
   if (state === "loading") {
     return (
-      <main className="zp-narrow pt-6 pb-16 lg:pt-12">
-        <p className="text-text-muted" role="status">{t("loading")}</p>
+      <main className="zp-container pt-6 pb-16 lg:pt-12">
+        <p className="zp-center text-text-muted" role="status">{t("loading")}</p>
       </main>
     );
   }
 
   if (state === "missing") {
     return (
-      <main className="zp-narrow flex flex-col gap-6 pt-6 pb-16 lg:pt-12">
-        <h1 className="text-display-md text-balance">{t("missing.title")}</h1>
-        <p className="zp-measure text-text-muted">{t("missing.body")}</p>
-        <Link href="/my" className="self-start underline decoration-1 underline-offset-[3px]">{t("toMy")}</Link>
+      <main className="zp-container pt-6 pb-16 lg:pt-12">
+        <div className="zp-center zp-panel">
+          <h1 className="text-display-md text-balance">{t("missing.title")}</h1>
+          <p className="zp-measure text-text-muted">{t("missing.body")}</p>
+          <Link href="/my" className="self-start underline decoration-1 underline-offset-[3px]">{t("toMy")}</Link>
+        </div>
       </main>
     );
   }
 
   if (state === "removed") {
     return (
-      <main className="zp-narrow flex flex-col gap-8 pt-6 pb-16 lg:pt-12">
-        <GiftCard type={meta?.type} title={title} when={meta?.when} greeting={cleanGreeting(greeting)} />
-        <div className="flex flex-col gap-3">
-          <h1 className="text-display-md text-balance" role="status">{t("removed.title")}</h1>
-          <p className="zp-measure text-text-muted">{t("removed.body")}</p>
+      <main className="zp-container pt-6 pb-16 lg:pt-12">
+        <div className="zp-split">
+          <GiftCard type={meta?.type} title={title} when={meta?.when} greeting={cleanGreeting(greeting)} />
+          <div className="zp-panel justify-center">
+            <h1 className="text-display-md text-balance lg:text-display-lg" role="status">{t("removed.title")}</h1>
+            <p className="zp-measure text-body-lg text-text-muted">{t("removed.body")}</p>
+            <ButtonLink href="/my" size="lg" block>{t("toMy")}</ButtonLink>
+          </div>
         </div>
-        <ButtonLink href="/my" size="lg" block>{t("toMy")}</ButtonLink>
       </main>
     );
   }
 
   return (
     <main className="zp-container pt-6 pb-16 lg:pt-12">
-      <div className="mb-8 flex max-w-[40rem] flex-col gap-3 lg:mb-12">
-        <h1 className="text-display-md text-balance lg:text-display-lg">{t("title")}</h1>
-        <p className="zp-measure text-text-muted">{t("lead")}</p>
-      </div>
-
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-8 lg:self-start">
+      <div className="zp-split lg:items-start">
+        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-8">
           <GiftCard
             type={meta?.type}
             title={title}
@@ -143,16 +144,18 @@ export function GiftComposer({ orderId, meta }: { orderId: string; meta: PassMet
             greeting={cleanGreeting(greeting)}
             placeholder={t("greetingPlaceholder")}
           />
-          <p className="text-body-sm text-text-muted">{t("previewNote")}</p>
+          <p className="px-2 text-body-sm text-text-muted">{t("previewNote")}</p>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-10">
+        <div className="zp-panel gap-10">
+          <div className="flex flex-col gap-3">
+            <h1 className="text-display-md text-balance lg:text-display-lg">{t("title")}</h1>
+            <p className="zp-measure text-body-lg text-text-muted">{t("lead")}</p>
+          </div>
+
           {paid === false && <Note tone="alert">{t("notPaid")}</Note>}
 
-          <Field
-            label={t("greetingLabel")}
-            hint={t("greetingHint", { used, max: GREETING_MAX })}
-          >
+          <Field label={t("greetingLabel")} hint={t("greetingHint", { used, max: GREETING_MAX })}>
             {(p) => (
               <Textarea
                 {...p}
@@ -184,9 +187,7 @@ export function GiftComposer({ orderId, meta }: { orderId: string; meta: PassMet
               <Button variant="primary" size="lg" className="flex-1" onClick={copy}>
                 {sent ? t("link.copied") : t("link.copy")}
               </Button>
-              {canShare && (
-                <Button variant="text" onClick={share}>{t("link.share")}</Button>
-              )}
+              {canShare && <Button variant="text" onClick={share}>{t("link.share")}</Button>}
             </div>
             {sentLink !== null && !sent && <Note tone="alert">{t("link.changed")}</Note>}
             <Note>{t("link.warning")}</Note>
@@ -199,7 +200,7 @@ export function GiftComposer({ orderId, meta }: { orderId: string; meta: PassMet
               <div className="flex flex-col gap-3">
                 <Note tone="alert">{t("handover.confirm")}</Note>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                  <Button size="lg" className="flex-1" onClick={remove}>{t("handover.yes")}</Button>
+                  <Button variant="ink" size="lg" className="flex-1" onClick={remove}>{t("handover.yes")}</Button>
                   <Button variant="text" onClick={() => setConfirming(false)}>{t("handover.no")}</Button>
                 </div>
               </div>

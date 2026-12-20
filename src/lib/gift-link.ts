@@ -12,7 +12,6 @@ export const GREETING_MAX = 200;
 /** Trims, drops control characters (keeps line breaks), collapses 3+ blank lines and caps the length. */
 export function cleanGreeting(s: string | null | undefined): string {
   if (!s) return "";
-  // eslint-disable-next-line no-control-regex
   const noCtl = s.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "");
   const collapsed = noCtl.replace(/\n{3,}/g, "\n\n").trim();
   return Array.from(collapsed).slice(0, GREETING_MAX).join("").trim();

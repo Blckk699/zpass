@@ -1,11 +1,26 @@
 "use client";
-// The gift card (#42): a gold block with a ribbon, what the pass opens and the giver's greeting.
-// Self-contained styles (Tailwind utilities + the --accent token) so it does not depend on shared CSS.
+// The gift card (#42), design v3: a gold block (zp-block--accent) tied with an ink ribbon and a bow, what the pass
+// opens and the giver's greeting. The block re-scopes text tokens, so muted text and the greeting box adapt.
 import { useTranslations } from "next-intl";
 import type { OfferType } from "@/db/schema";
 import { cx } from "@/components/ui";
 
-const INK = "#151514";
+const RIBBON = "#17150F";
+
+/** Ink ribbon across the top-right corner with a bow where the bands cross. Decorative. */
+function Ribbon() {
+  return (
+    <svg aria-hidden focusable="false" viewBox="0 0 200 200" className="pointer-events-none absolute -top-2 -right-2 size-[150px] sm:size-[190px]">
+      <rect x="118" y="0" width="22" height="200" fill={RIBBON} />
+      <rect x="0" y="58" width="200" height="22" fill={RIBBON} />
+      <path d="M129 69c-8-36-58-56-66-30-5 20 30 32 66 30z" fill={RIBBON} />
+      <path d="M129 69c8-36 58-56 66-30 5 20-30 32-66 30z" fill={RIBBON} />
+      <path d="M129 69l-20 44 11 2 9-20 9 20 11-2z" fill={RIBBON} />
+      <circle cx="129" cy="69" r="10" fill="#35312A" />
+      <path d="M74 42c10-14 34-8 46 16" stroke="#F4B728" strokeOpacity="0.35" strokeWidth="3" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function GiftCard({
   type,
@@ -26,41 +41,20 @@ export function GiftCard({
   const t = useTranslations("gift.card");
   const to = useTranslations("offer.type");
   return (
-    <article
-      className={cx("relative isolate overflow-hidden rounded-[20px] p-6 sm:p-8 shadow-[0_18px_40px_-18px_rgba(122,86,0,0.55)]", className)}
-      style={{
-        color: INK,
-        background:
-          "radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 55%), linear-gradient(135deg, var(--accent) 0%, #E9A20E 100%)",
-      }}
-      aria-label={t("label")}
-    >
-      {/* Ribbon: one vertical and one horizontal band, with a bow where they cross. */}
-      <span aria-hidden className="absolute inset-y-0 right-14 w-5 sm:right-20" style={{ background: "rgba(21,21,20,0.88)" }} />
-      <span aria-hidden className="absolute inset-x-0 top-14 h-5" style={{ background: "rgba(21,21,20,0.88)" }} />
-      <span
-        aria-hidden
-        className="absolute top-[38px] right-[38px] size-[52px] sm:right-[62px]"
-        style={{
-          background:
-            "radial-gradient(circle at 30% 50%, transparent 9px, rgba(21,21,20,0.88) 10px, rgba(21,21,20,0.88) 15px, transparent 16px), radial-gradient(circle at 70% 50%, transparent 9px, rgba(21,21,20,0.88) 10px, rgba(21,21,20,0.88) 15px, transparent 16px)",
-        }}
-      />
-      <div className="relative flex flex-col gap-10 pr-16 sm:pr-24">
-        <span className="text-label font-semibold tracking-[0.08em] uppercase">{t("kicker")}</span>
-        <div className="flex flex-col gap-1">
-          {type && <span className="text-body-sm font-medium opacity-75">{to(type)}</span>}
-          <h2 className="text-display-md text-balance break-words">{title}</h2>
-          {when && <span className="text-body opacity-80">{when}</span>}
-        </div>
+    <article className={cx("zp-block zp-block--accent gap-8 overflow-hidden lg:min-h-[420px]", className)} aria-label={t("label")}>
+      <Ribbon />
+      <span className="text-label font-semibold uppercase tracking-[0.08em]">{t("kicker")}</span>
+      <div className="relative flex flex-col gap-2 pr-10 sm:pr-24">
+        {type && <span className="text-body-sm font-medium text-text-muted">{to(type)}</span>}
+        <h2 className="text-display-md text-balance break-words lg:text-display-lg">{title}</h2>
+        {when && <span className="text-body-lg text-text-muted">{when}</span>}
       </div>
       {(greeting || placeholder) && (
         <blockquote
           className={cx(
-            "relative mt-8 rounded-[14px] px-5 py-4 text-body whitespace-pre-line break-words",
-            !greeting && "italic opacity-60",
+            "mt-auto rounded-[20px] bg-surface px-5 py-4 text-body-lg whitespace-pre-line break-words",
+            !greeting && "text-text-muted italic",
           )}
-          style={{ background: "rgba(255,255,255,0.55)" }}
         >
           {greeting || placeholder}
         </blockquote>
