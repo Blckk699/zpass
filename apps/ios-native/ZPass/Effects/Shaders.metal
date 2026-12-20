@@ -32,9 +32,9 @@ static float hash21(float2 p) {
     float a = float(color.a);
     float luma = dot(c / a, float3(0.299, 0.587, 0.114));
     // Foil reads strongest on dark ink, gentler on light areas so text stays legible.
-    float foil = strength * mix(0.32, 0.14, luma);
+    float foil = strength * mix(0.20, 0.08, luma);
     c = mix(c, (c * 0.55 + rainbow * 0.45 * a), foil);
-    c += streak * strength * 0.30 * a;
+    c += streak * strength * 0.22 * a;
     c += grain * a;
     return half4(half3(clamp(c, 0.0, a)), color.a);
 }

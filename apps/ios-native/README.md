@@ -20,9 +20,12 @@ Links: `zpass://o/<slug>`, `zpass://c/<id>`, `zpass://p/<orderId>#k=…&o=…`, 
 brew install xcodegen          # once
 cd apps/ios-native
 xcodegen generate              # project.yml → ZPass.xcodeproj (the generated project is committed too)
-xcodebuild -downloadComponent MetalToolchain   # once, Xcode 26+ ships the Metal compiler separately
+xcodebuild -downloadComponent MetalToolchain   # once, Xcode 26+ ships the Metal compiler separately (~840 MB)
 xcodebuild -project ZPass.xcodeproj -scheme ZPass -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
+
+Without the Metal Toolchain, add `ZPASS_METAL_EXCLUDE='*.metal' ZPASS_METAL_FLAG=` to the `xcodebuild` line: the foil,
+ripple and shimmer then use SwiftUI-only versions (gradients and keyframes) instead of `Effects/Shaders.metal`.
 
 Bundle id `kz.systm.zpass.native`, iOS 18+, Liquid Glass on iOS 26+ (material fallback below).
 Debug launch arguments for screenshots: `-zpassOpen <link>` and `-zpassRoute scan|import|open|first|firstpay`.

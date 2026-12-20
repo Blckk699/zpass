@@ -455,8 +455,10 @@
 				PRODUCT_BUNDLE_IDENTIFIER = kz.systm.zpass.native;
 				PRODUCT_NAME = ZPass;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(ZPASS_METAL_FLAG)";
 				TARGETED_DEVICE_FAMILY = 1;
-				ZPASS_METAL_EXCLUDE = "*.metal";
+				ZPASS_METAL_EXCLUDE = "";
+				ZPASS_METAL_FLAG = ZPASS_METAL;
 			};
 			name = Debug;
 		};
@@ -484,8 +486,10 @@
 				PRODUCT_BUNDLE_IDENTIFIER = kz.systm.zpass.native;
 				PRODUCT_NAME = ZPass;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(ZPASS_METAL_FLAG)";
 				TARGETED_DEVICE_FAMILY = 1;
-				ZPASS_METAL_EXCLUDE = "*.metal";
+				ZPASS_METAL_EXCLUDE = "";
+				ZPASS_METAL_FLAG = ZPASS_METAL;
 			};
 			name = Release;
 		};
