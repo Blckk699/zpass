@@ -12,6 +12,7 @@ import { MembershipBox } from "@/components/membership/MembershipBox";
 import { BackupLinkBox } from "./BackupLinkBox";
 import { GiftPassNote } from "@/app/gift/_components/GiftPayPanel";
 import { PassCard } from "./PassCard";
+import { EmptyPassesArt } from "@/components/art/pages";
 import { RestoreForm } from "./RestoreForm";
 import { StatusBadge, type PassStatus } from "./StatusBadge";
 import { groupDigits, zec8, type PassMeta } from "./meta";
@@ -104,6 +105,7 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
   if (!pass) {
     return (
       <main className="zp-narrow flex flex-col gap-8 pt-6 pb-16 lg:pt-12">
+        <EmptyPassesArt className="-mb-2" />
         <div className="flex flex-col gap-3">
           <h1 className="text-display-md text-balance">{t("missing.title")}</h1>
           <p className="text-text-muted">{t("missing.body")}</p>
