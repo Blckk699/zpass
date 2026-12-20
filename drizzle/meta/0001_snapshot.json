@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c04bfd9e-310f-45fd-9db0-fca1d124d69a",
+  "id": "d046d3ee-a9d3-4ad2-b8e6-e5f6960f0ba3",
   "prevId": "9a7b19e0-5d35-40d1-9aa8-65879ceec091",
   "tables": {
     "access_sessions": {
@@ -34,112 +34,6 @@
         "access_sessions_order_id_orders_id_fk": {
           "name": "access_sessions_order_id_orders_id_fk",
           "tableFrom": "access_sessions",
-          "tableTo": "orders",
-          "columnsFrom": [
-            "order_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "ai_requests": {
-      "name": "ai_requests",
-      "columns": {
-        "nonce": {
-          "name": "nonce",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "offer_id": {
-          "name": "offer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "product": {
-          "name": "product",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'pending'"
-        },
-        "charged_cents": {
-          "name": "charged_cents",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "ai_requests_offer_id_offers_id_fk": {
-          "name": "ai_requests_offer_id_offers_id_fk",
-          "tableFrom": "ai_requests",
-          "tableTo": "offers",
-          "columnsFrom": [
-            "offer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "ai_usage": {
-      "name": "ai_usage",
-      "columns": {
-        "order_id": {
-          "name": "order_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "used": {
-          "name": "used",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "ai_usage_order_id_orders_id_fk": {
-          "name": "ai_usage_order_id_orders_id_fk",
-          "tableFrom": "ai_usage",
           "tableTo": "orders",
           "columnsFrom": [
             "order_id"
@@ -398,9 +292,9 @@
           "autoincrement": false,
           "default": 1
         },
-        "ai_credits": {
-          "name": "ai_credits",
-          "type": "integer",
+        "overlay_token": {
+          "name": "overlay_token",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -418,6 +312,13 @@
           "name": "offers_slug_unique",
           "columns": [
             "slug"
+          ],
+          "isUnique": true
+        },
+        "offers_overlay_token_unique": {
+          "name": "offers_overlay_token_unique",
+          "columns": [
+            "overlay_token"
           ],
           "isUnique": true
         }
@@ -557,6 +458,21 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "donor_message": {
+          "name": "donor_message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "donor_message_hidden": {
+          "name": "donor_message_hidden",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         },
         "created_at": {
           "name": "created_at",

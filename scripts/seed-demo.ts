@@ -94,6 +94,14 @@ function upsertOffers(organizerId: string) {
       goalKzt: 200_000,
     },
     {
+      // Stream donations (#36): a fundraiser with an overlay token; minConf 0 so alerts fire from the mempool.
+      type: "fundraiser",
+      slug: "demo-stream",
+      title: "Zcash dev stream",
+      descriptionMd: "Live coding on private payments. Send a shielded tip with a message and it pops up on stream.",
+      minConf: 0,
+    },
+    {
       // ZPass AI credit pack (#38): the pass holds 20 signed AI requests; contentMd is the tutor's course context.
       type: "ai",
       slug: "demo-ai",
@@ -112,12 +120,21 @@ function upsertOffers(organizerId: string) {
   for (const o of demo) {
     const existing = db.select().from(offers).where(eq(offers.slug, o.slug)).get();
     if (existing) {
-      db.update(offers).set({ ...o, organizerId }).where(eq(offers.id, existing.id)).run();
+      // Keep an existing overlay token (the streamer's OBS link); give a stream one if it has none.
+      const overlayToken = o.slug === "demo-stream" ? (existing.overlayToken ?? newSecret()) : existing.overlayToken;
+      db.update(offers).set({ ...o, organizerId, overlayToken }).where(eq(offers.id, existing.id)).run();
       console.log(`offer ${o.slug} updated (${existing.id})`);
     } else {
       const id = newId();
       db.insert(offers)
-        .values({ ...o, id, organizerId, checkerToken: o.type === "event" ? newSecret() : null, createdAt: now })
+        .values({
+          ...o,
+          id,
+          organizerId,
+          checkerToken: o.type === "event" ? newSecret() : null,
+          overlayToken: o.slug === "demo-stream" ? newSecret() : null,
+          createdAt: now,
+        })
         .run();
       console.log(`offer ${o.slug} created (${id})`);
     }

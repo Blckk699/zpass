@@ -8,6 +8,7 @@ export type PurchaseErrorCode =
   | "bad_request"
   | "bad_pubkey"
   | "bad_amount"
+  | "bad_message"
   | "unknown_offer"
   | "sold_out"
   | "rate_unavailable"
@@ -25,8 +26,12 @@ export class PurchaseError extends Error {
 export interface StartPurchaseOptions {
   /** Stored with the pass (StoredPass.offerTitle) so /p and /my can show it without a request. */
   offerTitle?: string;
+  /** Buying for someone else (#42): marks the stored pass so /pay leads to the gift card. */
+  gift?: boolean;
   /** Override navigation (e.g. Next router.push). Defaults to a full page load. */
   navigate?: (url: string) => void;
+  /** Stream donations (#36): donor message for the memo. */
+  message?: string;
 }
 
 /** Returns the new orderId after saving the pass and starting navigation. Throws PurchaseError. */
@@ -37,7 +42,7 @@ export async function startPurchase(offerId: string, amountKzt?: number, opts: S
     res = await fetch("/api/orders", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ offerId, pubkey: key.pubkeyHex, ...(amountKzt !== undefined ? { amountKzt } : {}) }),
+      body: JSON.stringify({ offerId, pubkey: key.pubkeyHex, ...(amountKzt !== undefined ? { amountKzt } : {}), ...(opts.message ? { message: opts.message } : {}) }),
     });
   } catch {
     throw new PurchaseError("network");
@@ -50,6 +55,7 @@ export async function startPurchase(offerId: string, amountKzt?: number, opts: S
       orderId: body.orderId,
       offerId,
       offerTitle: opts.offerTitle ?? body.offerTitle,
+      ...(opts.gift ? { gift: true } : {}),
       secretHex: key.secretHex,
       pubkeyHex: key.pubkeyHex,
       createdAt: Date.now(),
