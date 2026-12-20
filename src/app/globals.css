@@ -1102,3 +1102,19 @@
 @keyframes zp-ui-roll-in { 0%, 30% { opacity: 0; transform: translateY(0.5em); } 36%, 92% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: translateY(0.5em); } }
 @keyframes zp-ui-pop { 0%, 26% { opacity: 0; transform: translateY(1em) scale(0.7); } 36%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: scale(0.96); } }
 @keyframes zp-ui-tint { 0%, 34% { background: #DCD6C6; } 40%, 94% { background: #1F8A5B; } 100% { background: #DCD6C6; } }
+
+/* Decorative concentric rings behind a block's content (hero, dark and tonal blocks). The ring colour follows the
+   block's text colour; the mask fades them out so they read as light ripples, not lines. */
+@layer components {
+  .zp-ringsbg { position: relative; isolation: isolate; overflow: hidden; }
+  .zp-ringsbg::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    width: var(--rings-size, 900px); aspect-ratio: 1; left: var(--rings-x, 78%); top: var(--rings-y, 45%);
+    translate: -50% -50%; border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 calc(var(--rings-gap, 90px) - 1.5px), currentColor calc(var(--rings-gap, 90px) - 1.5px) var(--rings-gap, 90px));
+    opacity: var(--rings-opacity, 0.07);
+    mask-image: radial-gradient(circle, #000 20%, transparent 70%);
+  }
+  .zp-ringsbg--left::before { --rings-x: 8%; --rings-y: 90%; }
+  .zp-ringsbg--top::before { --rings-x: 92%; --rings-y: 0%; }
+}
