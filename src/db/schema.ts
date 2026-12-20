@@ -15,7 +15,7 @@ export const organizers = sqliteTable("organizers", {
   createdAt: integer("created_at").notNull(),
 });
 
-export type OfferType = "event" | "course" | "fundraiser";
+export type OfferType = "event" | "course" | "fundraiser" | "ai"; // "ai" = ZPass AI credit pack (#38)
 export type ContentKind = "page" | "file" | "link";
 
 export const offers = sqliteTable("offers", {
@@ -38,6 +38,7 @@ export const offers = sqliteTable("offers", {
   contentUrl: text("content_url"),
   checkerToken: text("checker_token"), // events only: secret for /check/<offerId>#t=…
   minConf: integer("min_conf").notNull().default(1),
+  aiCredits: integer("ai_credits"), // "ai" credit packs only (#38): AI requests a paid pass of this offer may make
   createdAt: integer("created_at").notNull(),
 });
 
@@ -124,4 +125,29 @@ export const syncState = sqliteTable("sync_state", {
     .references(() => organizers.id),
   lastSyncAt: integer("last_sync_at").notNull(),
   lastError: text("last_error"),
+});
+
+/** ZPass AI (#38): credits spent per paid pass of an "ai" offer. Balance = offer.aiCredits - used. */
+export const aiUsage = sqliteTable("ai_usage", {
+  orderId: text("order_id")
+    .primaryKey()
+    .references(() => orders.id),
+  used: integer("used").notNull().default(0),
+});
+
+export type AiRequestStatus = "pending" | "ok" | "failed";
+
+/**
+ * ZPass AI (#38): one row per signed request. The nonce primary key is the replay guard.
+ * Deliberately no order id and no prompt text: only what the unit-economics block needs.
+ */
+export const aiRequests = sqliteTable("ai_requests", {
+  nonce: text("nonce").primaryKey(),
+  offerId: text("offer_id")
+    .notNull()
+    .references(() => offers.id),
+  product: text("product").notNull(), // "tutor" | "translate"
+  status: text("status").$type<AiRequestStatus>().notNull().default("pending"),
+  chargedCents: real("charged_cents"), // Overpay charge in US cents, when known
+  createdAt: integer("created_at").notNull(),
 });

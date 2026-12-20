@@ -1,7 +1,7 @@
 // Payment acceptance rule (spec §6.3). Pure: the worker feeds it chain data and the current quote.
 
 export type OrderStatus = "awaiting" | "seen" | "paid" | "underpaid";
-export type OfferType = "event" | "course" | "fundraiser";
+export type OfferType = "event" | "course" | "fundraiser" | "ai";
 
 export const QUOTE_TTL_MS = 20 * 60 * 1000;
 /** Accept payments within 1% below the quoted amount. */
