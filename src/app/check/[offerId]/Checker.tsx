@@ -347,12 +347,15 @@ export function Checker({ offerId }: { offerId: string }) {
         <div
           key={result.key}
           onClick={dismiss}
-          className={`zp-signal fixed inset-0 z-[60] h-dvh w-full cursor-pointer ${result.kind === "ok" ? "" : "zp-signal--deny"} px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] md:p-16`}
+          className={`zp-signal fixed inset-0 z-[60] h-dvh w-full cursor-pointer portrait:justify-center portrait:gap-10 md:portrait:gap-16 ${result.kind === "ok" ? "" : "zp-signal--deny"} px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] md:p-16`}
           style={{ animation: "zp-flip 160ms ease-out" }}
         >
-          <div className="flex items-start justify-between gap-6">
+          {/* Phone: the counter sits on its own line above the art (beside it, it wrapped word by word and ran
+              off the edge); md+: art left, counter right. Portrait screens centre the art and the verdict as one
+              group instead of pinning them to opposite edges with an empty half-screen between. */}
+          <div className="flex flex-col-reverse items-start gap-4 md:flex-row md:justify-between md:gap-6">
             <SignalVignette key={result.key} kind={result.kind === "ok" ? "admit" : "deny"} fp={result.kind === "ok" ? result.fp : undefined} label={result.kind === "ok" ? t("checker.ok") : t("checker.rejected")} />
-            {counter && <p className="text-title-md md:text-title-lg">{counter}</p>}
+            {counter && <p className="text-title-md whitespace-nowrap md:text-title-lg">{counter}</p>}
           </div>
           <div role="alert" className="flex flex-col gap-5 md:gap-6">
             <p className="text-[clamp(3.5rem,11vw,7rem)] leading-[0.93] font-semibold tracking-[-0.04em] text-balance">
