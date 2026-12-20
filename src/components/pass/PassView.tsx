@@ -14,6 +14,7 @@ import { GiftPassNote } from "@/app/gift/_components/GiftPayPanel";
 import { PassCard } from "./PassCard";
 import { EmptyVignette } from "@/components/art/pages";
 import { RestoreForm } from "./RestoreForm";
+import "@/components/pay/pay.css";
 import { StatusBadge, type PassStatus } from "./StatusBadge";
 import { groupDigits, zec8, type PassMeta } from "./meta";
 
@@ -96,8 +97,11 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
 
   if (state === "loading") {
     return (
-      <main className="zp-narrow pt-6 pb-16 lg:pt-12">
-        <p className="text-text-muted" role="status">{t("loading")}</p>
+      <main className="zp-container pt-6 pb-16 lg:pt-10">
+        <div className="zp-buy" role="status" aria-label={t("loading")}>
+          <div className="zp-skel h-64 rounded-3xl" aria-hidden />
+          <div className="zp-skel h-48 rounded-3xl max-lg:hidden" aria-hidden />
+        </div>
       </main>
     );
   }
@@ -122,8 +126,10 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
   const title = meta?.title ?? pass.offerTitle ?? t("untitled");
   const paid = order?.status === "paid";
   return (
-    <main className="zp-narrow flex flex-col gap-8 pt-6 pb-16 lg:pt-12">
+    <main className="zp-container pt-6 pb-16 lg:pt-10">
       <h1 className="sr-only">{t("title")}</h1>
+      <div className="zp-buy">
+      <div className="zp-buy__main">
       <PassCard
         type={meta?.type}
         title={title}
@@ -142,6 +148,8 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
         </section>
       )}
 
+      </div>
+      <div className="zp-buy__side">
       {pass.gift && <GiftPassNote orderId={orderId} />}
       <BackupLinkBox pass={pass} />
 
@@ -151,8 +159,8 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
           <dl className="zp-kv zp-kv--split">
             <dt>{t("payment.paid")}</dt>
             <dd>
-              {order.amountKzt != null && <>{formatKzt(order.amountKzt, locale)}{" · "}</>}
               <span className="font-mono">{zec8(order.receivedZat ?? order.quoteZat ?? 0)} ZEC</span>
+              {order.amountKzt != null && <span className="text-text-muted">{" · "}{formatKzt(order.amountKzt, locale)}</span>}
             </dd>
             {order.blockHeight != null && (
               <>
@@ -175,6 +183,8 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
       <Link href="/my" className="self-start underline decoration-1 underline-offset-[3px]">
         {t("allPasses")}
       </Link>
+      </div>
+      </div>
     </main>
   );
 }

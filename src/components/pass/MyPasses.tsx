@@ -84,7 +84,9 @@ export function MyPasses() {
     <main className="zp-narrow flex flex-col gap-8 pt-6 pb-16 lg:pt-12">
       <h1 className="text-display-md">{t("my.title")}</h1>
       {passes === null ? (
-        <p className="text-text-muted" role="status">{t("loading")}</p>
+        <div className="flex flex-col gap-3" role="status" aria-label={t("loading")}>
+          {[0, 1, 2].map((i) => <div key={i} className="zp-skel h-14 rounded-xl" aria-hidden />)}
+        </div>
       ) : (
         <nav aria-label={t("my.title")} className="zp-list zp-list--flush">
           {passes.map((p) => (
