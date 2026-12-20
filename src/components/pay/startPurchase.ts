@@ -25,6 +25,8 @@ export class PurchaseError extends Error {
 export interface StartPurchaseOptions {
   /** Stored with the pass (StoredPass.offerTitle) so /p and /my can show it without a request. */
   offerTitle?: string;
+  /** Buying for someone else (#42): marks the stored pass so /pay leads to the gift card. */
+  gift?: boolean;
   /** Override navigation (e.g. Next router.push). Defaults to a full page load. */
   navigate?: (url: string) => void;
 }
@@ -50,6 +52,7 @@ export async function startPurchase(offerId: string, amountKzt?: number, opts: S
       orderId: body.orderId,
       offerId,
       offerTitle: opts.offerTitle ?? body.offerTitle,
+      ...(opts.gift ? { gift: true } : {}),
       secretHex: key.secretHex,
       pubkeyHex: key.pubkeyHex,
       createdAt: Date.now(),

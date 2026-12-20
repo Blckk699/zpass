@@ -7,6 +7,8 @@ export interface StoredPass {
   orderId: string;
   offerId: string;
   offerTitle?: string;
+  /** Bought as a gift (#42): /pay shows the gift-card step instead of the backup step. */
+  gift?: boolean;
   secretHex: string;
   pubkeyHex: string;
   createdAt: number;
