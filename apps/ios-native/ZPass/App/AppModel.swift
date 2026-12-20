@@ -93,8 +93,9 @@ final class AppModel {
                 toast = "Ключ в ссылке не подходит к этому пропуску."
                 return
             }
-            let title = await api.passTitle(orderId: b.orderId) ?? "Пропуск ZPass"
-            let pass = Pass(orderId: b.orderId, offerId: b.offerId, offerSlug: nil, title: title, when: nil, venue: nil,
+            let meta = await api.passMeta(orderId: b.orderId)
+            let pass = Pass(orderId: b.orderId, offerId: b.offerId, offerSlug: nil, title: meta?.title ?? "Пропуск ZPass",
+                            when: meta?.when, venue: nil,
                             pubkeyHex: key.pubkeyHex, createdAt: .now, status: view?.status ?? .awaiting,
                             blockHeight: view?.blockHeight, uri: nil, address: nil, quoteZec: nil, amountKzt: view?.amountKzt,
                             expiresAt: nil)

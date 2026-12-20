@@ -35,6 +35,11 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.lifestyle
+        # Metal shaders (Effects/Shaders.metal) need Xcode's separate Metal Toolchain component.
+        # Default build uses the SwiftUI-only versions of the effects; to use the shaders:
+        #   xcodebuild ... ZPASS_METAL_EXCLUDE= SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) ZPASS_METAL'
+        ZPASS_METAL_EXCLUDE: "*.metal"
+        EXCLUDED_SOURCE_FILE_NAMES: "$(ZPASS_METAL_EXCLUDE)"
   ZPassTests:
     type: bundle.unit-test
     platform: iOS

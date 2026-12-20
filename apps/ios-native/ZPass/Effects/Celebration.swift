@@ -12,6 +12,7 @@ struct RippleEffect<T: Equatable>: ViewModifier {
         if reduceMotion {
             content
         } else {
+            #if ZPASS_METAL
             content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { [origin, duration] view, elapsed in
                 view.visualEffect { effect, proxy in
                     let o = CGPoint(x: proxy.size.width * origin.x, y: proxy.size.height * origin.y)
@@ -24,8 +25,59 @@ struct RippleEffect<T: Equatable>: ViewModifier {
                 MoveKeyframe(0)
                 LinearKeyframe(duration, duration: duration)
             }
+            #else
+            // Without Metal: the object takes the hit (squash and settle) while light rings run outward from it.
+            content
+                .keyframeAnimator(initialValue: 1.0, trigger: trigger) { view, scale in
+                    view.scaleEffect(scale)
+                } keyframes: { _ in
+                    KeyframeTrack {
+                        SpringKeyframe(0.94, duration: 0.12)
+                        SpringKeyframe(1.05, duration: 0.25, spring: .bouncy)
+                        SpringKeyframe(1.0, duration: 0.6, spring: .smooth)
+                    }
+                }
+                .overlay {
+                    ZStack {
+                        ForEach(0..<3, id: \.self) { i in
+                            RingWave(trigger: trigger, delay: Double(i) * 0.14)
+                        }
+                    }
+                    .allowsHitTesting(false)
+                }
+            #endif
         }
     }
+}
+
+private struct RingWave<T: Equatable>: View {
+    let trigger: T
+    let delay: Double
+
+    var body: some View {
+        Circle()
+            .strokeBorder(Color.zYellow, lineWidth: 3)
+            .keyframeAnimator(initialValue: RingState(), trigger: trigger) { view, s in
+                view.scaleEffect(s.scale).opacity(s.opacity)
+            } keyframes: { _ in
+                KeyframeTrack(\.scale) {
+                    MoveKeyframe(0.2)
+                    LinearKeyframe(0.2, duration: delay)
+                    CubicKeyframe(2.6, duration: 1.1)
+                }
+                KeyframeTrack(\.opacity) {
+                    MoveKeyframe(0)
+                    LinearKeyframe(0, duration: delay)
+                    LinearKeyframe(0.9, duration: 0.08)
+                    CubicKeyframe(0, duration: 1.0)
+                }
+            }
+    }
+}
+
+private struct RingState {
+    var scale = 0.2
+    var opacity = 0.0
 }
 
 extension View {

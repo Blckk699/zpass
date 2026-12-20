@@ -51,10 +51,14 @@ struct HoloFoil: ViewModifier {
     func body(content: Content) -> some View {
         TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion || motion.hasSensor)) { ctx in
             let tilt = currentTilt(ctx.date)
+            #if ZPASS_METAL
             content.visualEffect { [strength] effect, proxy in
                 effect.colorEffect(ShaderLibrary.holoFoil(
                     .float2(proxy.size), .float2(Float(tilt.x), Float(tilt.y)), .float(Float(strength))))
             }
+            #else
+            content.overlay { FoilLayer(tilt: tilt, strength: strength).allowsHitTesting(false) }
+            #endif
         }
     }
 
@@ -69,5 +73,43 @@ struct HoloFoil: ViewModifier {
 extension View {
     func holoFoil(strength: Double = 1, extra: CGPoint = .zero) -> some View {
         modifier(HoloFoil(strength: strength, extra: extra))
+    }
+}
+
+/// Foil without Metal: a rainbow band and a specular streak that slide across with the tilt,
+/// blended onto whatever is underneath. The caller clips it to the card's shape.
+struct FoilLayer: View {
+    let tilt: CGPoint
+    var strength: Double = 1
+
+    private static let rainbow: [Color] = [
+        .clear, Color(hue: 0.0, saturation: 0.7, brightness: 1), Color(hue: 0.13, saturation: 0.8, brightness: 1),
+        Color(hue: 0.33, saturation: 0.6, brightness: 1), Color(hue: 0.55, saturation: 0.7, brightness: 1),
+        Color(hue: 0.75, saturation: 0.6, brightness: 1), Color(hue: 0.92, saturation: 0.6, brightness: 1), .clear,
+    ]
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            ZStack {
+                LinearGradient(colors: Self.rainbow + Self.rainbow.dropFirst(), startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .frame(width: w * 2.0, height: h * 2.0)
+                    .offset(x: CGFloat(tilt.x) * w * 0.55, y: CGFloat(tilt.y) * h * 0.45)
+                    .blendMode(.screen)
+                    .opacity(0.13 * strength)
+                LinearGradient(stops: [
+                    .init(color: .clear, location: 0.38),
+                    .init(color: .white.opacity(0.22), location: 0.5),
+                    .init(color: .clear, location: 0.62),
+                ], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .frame(width: w * 2.2, height: h * 2.2)
+                    .offset(x: -CGFloat(tilt.x) * w * 0.7, y: CGFloat(tilt.y) * h * 0.4)
+                    .blendMode(.plusLighter)
+                    .opacity(strength)
+            }
+            .frame(width: w, height: h)
+            .clipped()
+        }
+        .accessibilityHidden(true)
     }
 }

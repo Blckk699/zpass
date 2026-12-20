@@ -22,17 +22,17 @@ struct ZPassApp: App {
         if let i = args.firstIndex(of: "-zpassOpen"), i + 1 < args.count { model.handle(text: args[i + 1]) }
         if let i = args.firstIndex(of: "-zpassRoute"), i + 1 < args.count {
             let value = args[i + 1]
+            #if DEBUG
+            // Signal screens for screenshots (a real door code needs the organizer's checker page).
+            if value == "admit", let p = model.store.sorted.first { model.checkin = .admitted(p) }
+            if value == "deny", let p = model.store.sorted.first { model.checkin = AppModel.state(for: "already_used", pass: p) }
+            #endif
             if value == "scan" { model.startScanning() }
             else if value == "import" { model.sheet = .importBackup }
             else if value == "open" { model.sheet = .openLink }
             else if value.hasPrefix("pass:") { model.path = [.pass(String(value.dropFirst(5)))] }
             else if value.hasPrefix("pay:") { model.path = [.payment(String(value.dropFirst(4)))] }
             else if value == "first" { if let p = model.store.sorted.first { model.path = [.pass(p.orderId)] } }
-            #if DEBUG
-            // Signal screens for screenshots (a real door code needs the organizer's checker page).
-            else if value == "admit", let p = model.store.sorted.first { model.checkin = .admitted(p) }
-            else if value == "deny", let p = model.store.sorted.first { model.checkin = AppModel.state(for: "already_used", pass: p) }
-            #endif
             else if value == "firstpay" { if let p = model.store.sorted.last(where: { !$0.isPaid }) { model.path = [.payment(p.orderId)] } }
         }
     }

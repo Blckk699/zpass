@@ -30,8 +30,8 @@ struct PassCardView: View {
             content
         }
         .aspectRatio(large ? 0.68 : 1.42, contentMode: .fit)
-        .clipShape(TicketShape(notch: notch, radius: large ? 32 : 28))
         .holoFoil(strength: pass.isPaid ? 1 : 0.35, extra: foilExtra)
+        .clipShape(TicketShape(notch: notch, radius: large ? 32 : 28))
         .overlay(
             TicketShape(notch: notch, radius: large ? 32 : 28)
                 .strokeBorderCompat(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.04), .zYellow.opacity(0.35)],

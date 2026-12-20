@@ -45,6 +45,12 @@ struct PaymentView: View {
     private var pass: Pass? { model.store.pass(orderId) }
 
     private func poll() async {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-zpassCelebrate"), pass?.isPaid == true {
+            try? await Task.sleep(for: .milliseconds(600))
+            celebrate += 1
+        }
+        #endif
         while !Task.isCancelled {
             let before = model.store.pass(orderId)?.status
             let fresh = await model.refresh(orderId)

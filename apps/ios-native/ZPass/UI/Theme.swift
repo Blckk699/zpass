@@ -184,9 +184,23 @@ struct Shimmer: ViewModifier {
         } else {
             TimelineView(.animation) { ctx in
                 let t = ctx.date.timeIntervalSinceReferenceDate
+                #if ZPASS_METAL
                 content.visualEffect { effect, proxy in
                     effect.colorEffect(ShaderLibrary.shimmer(.float2(proxy.size), .float(t), .float(period)))
                 }
+                #else
+                let phase = (t / period).truncatingRemainder(dividingBy: 1) * 2.2 - 0.6
+                content.overlay {
+                    GeometryReader { geo in
+                        LinearGradient(colors: [.clear, .white.opacity(0.5), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: geo.size.width * 0.35)
+                            .offset(x: geo.size.width * phase)
+                            .blendMode(.plusLighter)
+                    }
+                    .mask(content)
+                    .allowsHitTesting(false)
+                }
+                #endif
             }
         }
     }

@@ -130,12 +130,13 @@ nonisolated struct ZPassAPI: Sendable {
         throw APIError.server("\(code)")
     }
 
-    /// Title of the offer a pass opens, from the public /p/<orderId> page (no secret is sent: the key lives in the fragment).
-    func passTitle(orderId: String) async -> String? {
+    /// What a pass opens (title, "27 декабря, 19:00"), from the public /p/<orderId> page. No secret is sent:
+    /// the key lives in the URL fragment, which never leaves the device.
+    func passMeta(orderId: String) async -> (title: String, when: String?)? {
         var req = URLRequest(url: base.appending(path: "p/\(orderId)"))
         req.setValue("zpass_locale=ru", forHTTPHeaderField: "Cookie")
         guard let (data, _) = try? await load(req), let html = String(data: data, encoding: .utf8) else { return nil }
-        return OfferPage.title(html)
+        return OfferPage.passMeta(html)
     }
 
     private func load(_ req: URLRequest) async throws -> (Data, URLResponse) {
@@ -179,6 +180,14 @@ nonisolated enum OfferPage {
             seats: seats,
             soldOut: soldOut
         )
+    }
+
+    /// `\"meta\":{…\"title\":\"…\",\"when\":\"…\"}` in the RSC payload of /p/<orderId>.
+    static func passMeta(_ html: String) -> (title: String, when: String?)? {
+        guard let meta = first(#"\\"meta\\":\{([^}]*)\}"#, in: html),
+              let title = first(#"\\"title\\":\\"((?:[^"\\]|\\\\.)*)\\""#, in: meta) else { return nil }
+        let when = first(#"\\"when\\":\\"((?:[^"\\]|\\\\.)*)\\""#, in: meta)
+        return (title, when)
     }
 
     static func title(_ html: String) -> String? {

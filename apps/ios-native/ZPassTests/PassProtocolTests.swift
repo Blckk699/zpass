@@ -83,4 +83,11 @@ struct PassProtocolTests {
         #expect(o.priceZec == "0.0158")
         #expect(o.seats == "Осталось 42 из 50")
     }
+
+    @Test func `pass meta is read from the pass page`() throws {
+        let html = #"x\"order\":\"o1\",\"meta\":{\"offerId\":\"87ad\",\"type\":\"event\",\"title\":\"Zcash Almaty Meetup\",\"when\":\"27 декабря, 19:00\"}y"#
+        let meta = try #require(OfferPage.passMeta(html))
+        #expect(meta.title == "Zcash Almaty Meetup")
+        #expect(meta.when == "27 декабря, 19:00")
+    }
 }

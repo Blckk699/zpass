@@ -438,6 +438,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(ZPASS_METAL_EXCLUDE)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ZPass/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZPass;
@@ -455,6 +456,7 @@
 				PRODUCT_NAME = ZPass;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
+				ZPASS_METAL_EXCLUDE = "*.metal";
 			};
 			name = Debug;
 		};
@@ -465,6 +467,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(ZPASS_METAL_EXCLUDE)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ZPass/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ZPass;
@@ -482,6 +485,7 @@
 				PRODUCT_NAME = ZPass;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
+				ZPASS_METAL_EXCLUDE = "*.metal";
 			};
 			name = Release;
 		};

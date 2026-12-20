@@ -264,11 +264,13 @@ private struct SignalScreen: View {
 
     var body: some View {
         ZStack {
-            (admit ? Color.zAdmit : Color.zDeny).ignoresSafeArea()
-            RadialGradient(colors: [.white.opacity(0.22), .clear], center: .init(x: 0.5, y: 0.3), startRadius: 0, endRadius: 420)
-                .ignoresSafeArea()
-                .scaleEffect(shown ? 1 : 0.3)
-                .opacity(shown ? 1 : 0)
+            ZStack {
+                admit ? Color.zAdmit : Color.zDeny
+                RadialGradient(colors: [.white.opacity(0.22), .clear], center: .init(x: 0.5, y: 0.3), startRadius: 0, endRadius: 420)
+                    .scaleEffect(shown ? 1 : 0.3)
+                    .opacity(shown ? 1 : 0)
+            }
+            .ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("ZPass").font(.headline(17))
