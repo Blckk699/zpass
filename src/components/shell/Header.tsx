@@ -9,7 +9,7 @@ export async function Header() {
   const t = await getTranslations("shell");
   const locale = await getLocale();
   return (
-    <header className="zp-container flex h-16 shrink-0 items-center gap-3 lg:h-20">
+    <header className="zp-container zp-header flex shrink-0 items-center gap-3">
       <Logo />
       <span className="zp-net max-[420px]:hidden">testnet</span>
       <nav aria-label={t("navLabel")} className="ml-auto flex min-w-0 items-center gap-3 t-label md:gap-6">

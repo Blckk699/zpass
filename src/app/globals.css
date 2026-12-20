@@ -291,6 +291,10 @@
   /* layout */
   .zp-container { width: 100%; max-width: calc(var(--container) + 2 * var(--space-12)); margin-left: auto; margin-right: auto; padding-left: var(--space-6); padding-right: var(--space-6); }
   @media (min-width: 64rem) { .zp-container { max-width: calc(var(--container) + 160px); padding-left: 80px; padding-right: 80px; } }
+  /* Site header: 64 px (80 px from lg) plus the notch when the page runs edge to edge (home-screen app,
+     Capacitor shell, landscape iPhone). env() is 0 in a normal browser tab, so nothing changes there. */
+  .zp-header { height: calc(4rem + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); padding-left: max(var(--space-6), env(safe-area-inset-left)); padding-right: max(var(--space-6), env(safe-area-inset-right)); }
+  @media (min-width: 64rem) { .zp-header { height: calc(5rem + env(safe-area-inset-top)); padding-left: max(80px, env(safe-area-inset-left)); padding-right: max(80px, env(safe-area-inset-right)); } }
   .zp-narrow { width: 100%; max-width: calc(var(--container-narrow) + 2 * var(--space-6)); margin-left: auto; margin-right: auto; padding-left: var(--space-6); padding-right: var(--space-6); }
   .zp-cols { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-8); align-items: start; }
   @media (min-width: 64rem) { .zp-cols { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-12); } }
@@ -673,7 +677,7 @@
   @media (max-width: 47.99rem) { .zp-ticket3d { width: min(84%, 320px); } .zp-ticket3d__coin { width: 76px; left: -30px; } .zp-ticket3d__shield { width: 72px; right: -26px; } .zp-ticket3d__title { font-size: 21px; line-height: 26px; } .zp-ticket3d__no { font-size: 14px; } .zp-ticket3d__qr { width: 64px; height: 64px; padding: 5px; } .zp-ticket3d__card { padding: 22px; gap: 18px; } .zp-ticket3d__perf { margin: 2px -22px; } }
 
   /* footer */
-  .zp-foot { margin-top: auto; padding-top: var(--space-16); }
+  .zp-foot { margin-top: auto; padding-top: var(--space-16); padding-bottom: env(safe-area-inset-bottom); }
   .zp-foot__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-6); padding: var(--space-6) 0 var(--space-8); border-top: 1px solid var(--line); font: 400 13px/18px var(--zp-sans); color: var(--text-muted); }
   .zp-foot__brand { display: flex; align-items: center; gap: var(--space-3); }
   .zp-foot__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); }
