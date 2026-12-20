@@ -724,10 +724,10 @@
   .zp-tex { isolation: isolate; overflow: hidden; }
   .zp-tex::before, .zp-tex::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
   .zp-tex::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(70% 90% at 88% 100%, var(--tex-light, rgba(255,255,255,0.2)) 0%, transparent 70%);  }
-  .zp-tex::after { background: currentColor; opacity: var(--tex-z, 0.06); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M12 14h12L12 28h12M44 44h12L44 58h12' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), linear-gradient(100deg, transparent 34%, #000 100%); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M12 14h12L12 28h12M44 44h12L44 58h12' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), linear-gradient(100deg, transparent 34%, #000 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  .zp-block--ink.zp-tex { --tex-light: rgba(244,183,40,0.26); --tex-z: 0.07; }
-  .zp-block--accent.zp-tex { --tex-light: rgba(255,246,210,0.75); --tex-z: 0.08; }
-  .zp-block--green.zp-tex { --tex-light: rgba(98,204,151,0.34); --tex-z: 0.07; }
+  .zp-tex::after { background: radial-gradient(60% 70% at 0% 0%, var(--tex-sky, rgba(255,255,255,0.08)), transparent 70%); }
+  .zp-block--ink.zp-tex { --tex-light: rgba(244,183,40,0.22); --tex-sky: rgba(255,246,210,0.06); }
+  .zp-block--accent.zp-tex { --tex-light: rgba(255,246,210,0.7); --tex-sky: rgba(255,255,255,0.16); }
+  .zp-block--green.zp-tex { --tex-light: rgba(98,204,151,0.3); --tex-sky: rgba(255,255,255,0.06); }
 
   /* scenes: a box pinned to the block's bottom-right corner; parts are placed inside it in percent */
   .zp-scene { position: absolute; right: -14px; bottom: -20px; display: block; width: 240px; pointer-events: none; transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
@@ -748,8 +748,8 @@
   .zp-scene--fund .zp-scene__glow { inset: auto -4% -30% auto; width: 60%; height: 140%; }
   .zp-scene--fund .zp-scene__panel { width: 214px; left: 14px; bottom: -50px; transform: rotate(-4deg); }
   .zp-scene--fund .zp-scene__coins { width: 190px; right: -16px; bottom: -14px; }
-  .zp-scene--fund .zp-scene__drop { width: 40px; right: 128px; top: 8px; transform: rotate(24deg); filter: drop-shadow(0 8px 8px rgba(2,26,16,0.45)); animation: zp-float 5s ease-in-out infinite alternate; }
-  .zp-scene--fund .zp-scene__drop--2 { width: 30px; right: 22px; top: -2px; transform: rotate(-18deg); animation-delay: -2.4s; }
+  /* one loose coin, out of focus behind the stack (depth of field), on the same tilt as the stack */
+  .zp-scene--fund .zp-scene__drop { width: 40px; right: 118px; top: 10px; transform: rotate(-6deg); filter: blur(1.2px) drop-shadow(0 10px 8px rgba(2,26,16,0.4)); opacity: 0.92; animation: zp-float 6s ease-in-out infinite alternate; }
   @media (max-width: 63.99rem) { .zp-case--wide { padding-bottom: 176px; } }
 
   @media (min-width: 64rem) {
@@ -758,8 +758,7 @@
     .zp-scene--fund { left: auto; right: 44px; width: 640px; height: 100%; }
     .zp-scene--fund .zp-scene__panel { width: 318px; left: 0; bottom: auto; top: 50%; transform: translateY(-50%) rotate(-3deg); }
     .zp-scene--fund .zp-scene__coins { width: 330px; right: -20px; bottom: -22px; }
-    .zp-scene--fund .zp-scene__drop { width: 62px; right: 250px; top: 26px; }
-    .zp-scene--fund .zp-scene__drop--2 { width: 44px; right: 40px; top: 22px; }
+    .zp-scene--fund .zp-scene__drop { width: 54px; right: 300px; top: 30px; }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .zp-case:hover .zp-scene--tickets .zp-scene__main { transform: translateY(-8px) rotate(-2deg); }
@@ -838,6 +837,83 @@
     .zp-who span[data-k]::before { content: attr(data-k) ": "; font: 500 13px/22px var(--zp-sans); color: var(--text-muted); }
   }
 
+  /* Art v3: volume and motion. One light from the top-left everywhere; every object gets a soft contact shadow on
+     the block it sits over; idle loops are slow and out of phase so a block never pulses as one; entrances are
+     scroll-driven where the browser supports it (elsewhere the art is simply in place). The base state of every
+     animated part is its final look, so the global reduced-motion rule leaves a finished still. */
+  .zp-scene__floor { left: 8%; right: 6%; bottom: 2%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, var(--floor, rgba(0,0,0,0.42)), transparent); filter: blur(3px); }
+  .zp-scene--course { --floor: rgba(74,53,0,0.38); }
+  .zp-scene--course .zp-scene__floor { left: 4%; right: 2%; bottom: -2%; }
+  .zp-scene--tickets .zp-scene__floor { bottom: 4%; }
+
+  /* coin stacks: each coin occludes the one below it (a tight drop shadow on the seam), the pile sits on a soft shadow */
+  :where(.zp-coinstack) { position: relative; }
+  .zp-coinstack__coin { position: absolute; display: block; filter: drop-shadow(0 1.5px 1.2px rgba(40,24,0,0.45)); }
+  .zp-coinstack__floor { position: absolute; left: 0; right: 2%; bottom: -4%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.45), transparent); filter: blur(4px); }
+
+  /* tickets: a scanner line runs down the QR, the check badge lands with a ripple */
+  .zp-ts__scan { animation: zp-ts-scan 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  .zp-scene--tickets .zp-scene__badge { animation: zp-bob 4.8s ease-in-out -1.2s infinite alternate; }
+  .zp-badge__ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: zp-ripple 3.6s cubic-bezier(0.23, 1, 0.32, 1) 1.5s infinite; }
+  .zp-badge__tick { stroke-dasharray: 1; animation: zp-draw 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .zp-scene__spark { animation: zp-twinkle 2.8s ease-in-out infinite alternate; }
+
+  /* course: the play button breathes, the progress bar creeps on, the padlock's shackle eases open and shut */
+  .zp-lp__halo { transform-box: fill-box; transform-origin: center; animation: zp-breathe 3.2s ease-in-out infinite alternate; }
+  .zp-lp__prog { animation: zp-prog 6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  .zp-scene--course .zp-scene__lock { animation: zp-bob 5.6s ease-in-out -2s infinite alternate; }
+  .zp-scene--course .zp-lock__shackle { transform-box: fill-box; transform-origin: 18% 100%; animation: zp-shackle 5.6s cubic-bezier(0.34, 1.45, 0.64, 1) infinite; }
+
+  /* fundraiser: the goal bar glints, the newest donation slides into the feed */
+  .zp-fp__shine { animation: zp-glint 4.2s cubic-bezier(0.45, 0, 0.55, 1) 0.8s infinite; }
+  .zp-fp__new { animation: zp-feed 6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+
+  /* the four cards: each object has its own small loop */
+  .zp-more__card[data-k="stream"] .zp-moreart__pop { animation: zp-alert 4.4s cubic-bezier(0.34, 1.45, 0.64, 1) infinite; }
+  .zp-moreart__burst { animation: zp-twinkle 2.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 100%; }
+  .zp-moreart__arc { stroke-dasharray: 1; animation: zp-renew 5s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .zp-moreart__lid { transform-box: fill-box; transform-origin: 10% 100%; animation: zp-lid 4.8s cubic-bezier(0.34, 1.45, 0.64, 1) infinite; }
+  .zp-more__card[data-k="gift"] .zp-moreart__pop { animation: zp-peek 4.8s cubic-bezier(0.34, 1.45, 0.64, 1) infinite; }
+  .zp-moreart__twinkle { transform-box: fill-box; transform-origin: center; animation: zp-twinkle 2.6s ease-in-out -0.8s infinite alternate; }
+  .zp-more__card[data-k="telegram"] .zp-moreart__pop { animation: zp-fly 5.2s ease-in-out infinite alternate; }
+  .zp-moreart__trail { animation: zp-dash 1.6s linear infinite; }
+
+  /* who sees what: the orbits turn slowly, the chips ride them out of phase, the shield casts a breathing shadow */
+  .zp-whoart__orbit ellipse { transform-box: fill-box; transform-origin: center; animation: zp-orbit 60s linear infinite; }
+  .zp-whoart__orbit ellipse + ellipse { animation-duration: 40s; animation-direction: reverse; }
+  .zp-whoart__chip { animation: zp-bob 5s ease-in-out infinite alternate; }
+  .zp-whoart__chip--b { animation-delay: -1.7s; }
+  .zp-whoart__chip--c { animation-delay: -3.3s; }
+  .zp-whoart::after { content: ""; position: absolute; left: 32%; right: 32%; bottom: 4%; height: 10%; border-radius: 50%; background: radial-gradient(closest-side, rgba(6,58,37,0.32), transparent); filter: blur(2px); animation: zp-shadow 6s ease-in-out infinite alternate; }
+
+  /* scroll-in: each layer of a scene rises in on its own beat (a small parallax), only where scroll timelines exist */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .zp-scene__main, .zp-scene__panel, .zp-scene__coins, .zp-moreart { animation: zp-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+      .zp-scene__coins { --rise: 56px; }
+      .zp-scene__panel { --rise: 22px; }
+    }
+  }
+
 }
 @keyframes zp-blink { from { opacity: 1; } to { opacity: 0.3; } }
 @keyframes zp-float { from { translate: 0 -6px; } to { translate: 0 8px; } }
+@keyframes zp-bob { from { translate: 0 -4px; rotate: -1.5deg; } to { translate: 0 5px; rotate: 1.5deg; } }
+@keyframes zp-ts-scan { 0% { opacity: 0; transform: translateY(0); } 12% { opacity: 0.8; } 55% { opacity: 0.8; transform: translateY(38px); } 65%, 100% { opacity: 0; transform: translateY(38px); } }
+@keyframes zp-ripple { 0% { opacity: 0.7; transform: scale(1); } 45%, 100% { opacity: 0; transform: scale(1.45); } }
+@keyframes zp-draw { 0%, 8% { stroke-dashoffset: 1; opacity: 0; } 9% { opacity: 1; } 30%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes zp-twinkle { from { opacity: 0.35; scale: 0.72; rotate: -8deg; } to { opacity: 1; scale: 1; rotate: 8deg; } }
+@keyframes zp-breathe { from { opacity: 0.55; transform: scale(0.88); } to { opacity: 1; transform: scale(1.08); } }
+@keyframes zp-prog { 0% { transform: translateX(-14px); } 80%, 100% { transform: translateX(10px); } }
+@keyframes zp-shackle { 0%, 12% { transform: translateY(5px) rotate(14deg); } 32%, 78% { transform: none; } 92%, 100% { transform: translateY(5px) rotate(14deg); } }
+@keyframes zp-glint { 0% { transform: translateX(0); } 50%, 100% { transform: translateX(230px); } }
+@keyframes zp-feed { 0% { opacity: 0; transform: translateY(-14px); } 10%, 100% { opacity: 1; transform: none; } }
+@keyframes zp-alert { 0%, 8% { opacity: 0; transform: translateY(10px) scale(0.86); } 20%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+@keyframes zp-renew { 0%, 10% { stroke-dashoffset: 0.82; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0.82; } }
+@keyframes zp-lid { 0%, 15% { transform: none; } 35%, 75% { transform: translateY(-5px) rotate(-6deg); } 95%, 100% { transform: none; } }
+@keyframes zp-peek { 0%, 15% { transform: translateY(14px); opacity: 0; } 38%, 75% { transform: none; opacity: 1; } 95%, 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes zp-fly { from { transform: translate(-3px, 3px) rotate(-2deg); } to { transform: translate(4px, -5px) rotate(3deg); } }
+@keyframes zp-dash { to { stroke-dashoffset: -18; } }
+@keyframes zp-orbit { to { transform: rotate(360deg); } }
+@keyframes zp-shadow { from { opacity: 0.6; transform: scaleX(0.88); } to { opacity: 1; transform: scaleX(1.06); } }
+@keyframes zp-rise { from { opacity: 0; translate: 0 var(--rise, 36px); } }

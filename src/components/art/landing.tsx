@@ -24,11 +24,19 @@ function CheckBadge({ className }: P) {
           <stop offset="0" stopColor="#5FD39A" />
           <stop offset="1" stopColor="#12693C" />
         </linearGradient>
+        <radialGradient id={`${id}o`} cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.22" />
+        </radialGradient>
       </defs>
-      <circle cx="33.5" cy="35" r="26" fill="#052E1E" />
+      <circle className="zp-badge__ring" cx="32" cy="32" r="26" fill="none" stroke="#62CC97" strokeWidth="3" />
+      {[3, 2.4, 1.8, 1.2, 0.6].map((k) => <circle key={k} cx={32 + k / 2} cy={32 + k} r="26" fill="#052E1E" />)}
+      <circle cx="35" cy="35" r="26" fill="none" stroke="#2E9A69" strokeWidth="1.2" opacity="0.5" />
       <circle cx="32" cy="32" r="26" fill={`url(#${id})`} />
+      <circle cx="32" cy="32" r="26" fill={`url(#${id}o)`} />
       <circle cx="32" cy="32" r="25" fill="none" stroke="#B9F3D3" strokeWidth="1.5" opacity="0.6" />
-      <path d="M20.5 33l8 8 15-17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20.5 33l8 8 15-17" transform="translate(0.8 1.6)" fill="none" stroke="#063A25" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.35" />
+      <path className="zp-badge__tick" d="M20.5 33l8 8 15-17" pathLength="1" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M14 22c3-6 8-10 15-11.5" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.55" />
     </svg>
   );
@@ -39,6 +47,7 @@ export function TicketsArt({ className }: P) {
   return (
     <Scene name="tickets" className={className}>
       <i className="zp-scene__glow" />
+      <i className="zp-scene__floor" />
       <TicketStack className="zp-scene__main" />
       <CheckBadge className="zp-scene__badge" />
       <svg viewBox="0 0 40 40" className="zp-scene__spark" focusable="false">
@@ -68,7 +77,7 @@ function LessonPage({ className }: P) {
         <filter id={`${id}b`} x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="8" /></filter>
       </defs>
       <rect x="14" y="22" width="196" height="160" rx="20" fill="#4A3500" opacity="0.45" filter={`url(#${id}b)`} />
-      <rect x="10" y="12" width="196" height="160" rx="20" fill="#C9C2AE" />
+      {[4, 3, 2, 1].map((k) => <rect key={k} x={8 + k / 2} y={8 + k} width="196" height="160" rx="20" fill={k === 4 ? "#A9A18B" : "#C9C2AE"} />)}
       <rect x="8" y="8" width="196" height="160" rx="20" fill={`url(#${id}p)`} />
       {/* window chrome */}
       <circle cx="26" cy="25" r="3.5" fill="#E5484D" />
@@ -79,13 +88,16 @@ function LessonPage({ className }: P) {
       <rect x="72" y="25.5" width="8" height="5" rx="1.5" fill="#17150F" opacity="0.5" />
       {/* video */}
       <rect x="20" y="42" width="116" height="72" rx="12" fill={`url(#${id}v)`} />
-      <circle cx="78" cy="78" r="34" fill={`url(#${id}g)`} />
+      <circle className="zp-lp__halo" cx="78" cy="78" r="34" fill={`url(#${id}g)`} />
+      <circle cx="78.6" cy="79.4" r="17" fill="#9C6A00" />
       <circle cx="78" cy="78" r="17" fill="#F4B728" />
       <circle cx="78" cy="78" r="16" fill="none" stroke="#FFF3C4" strokeWidth="1.5" opacity="0.8" />
       <path d="M73 69.5v17l14-8.5z" fill="#17150F" stroke="#17150F" strokeWidth="2" strokeLinejoin="round" />
       <rect x="28" y="103" width="100" height="4" rx="2" fill="#F8F5EC" opacity="0.25" />
-      <rect x="28" y="103" width="42" height="4" rx="2" fill="#F4B728" />
-      <circle cx="70" cy="105" r="4" fill="#FFE08A" />
+      <g className="zp-lp__prog">
+        <rect x="28" y="103" width="42" height="4" rx="2" fill="#F4B728" />
+        <circle cx="70" cy="105" r="4" fill="#FFE08A" />
+      </g>
       {/* lesson list */}
       <g>
         <rect x="146" y="42" width="46" height="20" rx="7" fill="#17150F" />
@@ -110,6 +122,7 @@ export function CourseArt({ className }: P) {
   return (
     <Scene name="course" className={className}>
       <i className="zp-scene__glow" />
+      <i className="zp-scene__floor" />
       <LessonPage className="zp-scene__main" />
       <Padlock tone="ink" className="zp-scene__lock" />
       <svg viewBox="0 0 40 40" className="zp-scene__spark" focusable="false">
@@ -139,6 +152,12 @@ function FundPanel({ className }: P) {
           <stop offset="1" stopColor="#F4B728" />
         </linearGradient>
         <filter id={`${id}b`} x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="9" /></filter>
+        <clipPath id={`${id}c`}><rect x="26" y="56" width="169" height="12" rx="6" /></clipPath>
+        <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
       </defs>
       <rect x="12" y="20" width="280" height="186" rx="24" fill="#021A10" opacity="0.6" filter={`url(#${id}b)`} />
       <rect x="6" y="6" width="288" height="196" rx="24" fill={`url(#${id}p)`} />
@@ -150,12 +169,15 @@ function FundPanel({ className }: P) {
       <rect x="26" y="56" width="248" height="12" rx="6" fill="#021A10" opacity="0.45" />
       <rect x="26" y="56" width="169" height="12" rx="6" fill={`url(#${id}g)`} className="zp-scene__bar" />
       <rect x="30" y="58.5" width="150" height="3" rx="1.5" fill="#fff" opacity="0.45" />
+      <g clipPath={`url(#${id}c)`}>
+        <rect className="zp-fp__shine" x="-30" y="56" width="30" height="12" fill={`url(#${id}s)`} />
+      </g>
       <path d="M218 53v18" stroke="#F3F8EF" strokeOpacity="0.5" strokeWidth="1.5" strokeDasharray="2 3" />
       {/* feed */}
       {FEED.map((r, i) => {
         const y = 84 + i * 38;
         return (
-          <g key={r.no} opacity={1 - i * 0.14}>
+          <g key={r.no} opacity={1 - i * 0.14} className={i === 0 ? "zp-fp__new" : undefined}>
             <rect x="18" y={y} width="264" height="32" rx="12" fill="#F3F8EF" opacity={i === 0 ? 0.14 : 0.07} />
             <circle cx="38" cy={y + 16} r="10" fill={r.tone === "gold" ? "#F4B728" : "#F8F5EC"} />
             <circle cx="38" cy={y + 16} r="9" fill="none" stroke={r.tone === "gold" ? "#FFE9A6" : "#fff"} strokeWidth="1.2" />
@@ -181,7 +203,6 @@ export function FundArt({ className }: P) {
       <FundPanel className="zp-scene__panel" />
       <CoinStack className="zp-scene__coins" />
       <Coin className="zp-scene__drop" />
-      <Coin tone="paper" className="zp-scene__drop zp-scene__drop--2" />
     </Scene>
   );
 }
@@ -228,7 +249,7 @@ export function MoreArt({ kind, className }: P & { kind: MoreKind }) {
           <rect x="82" y="60" width="34" height="6" rx="3" fill="#17150F" />
           <rect x="82" y="71" width="24" height="5" rx="2.5" fill="#17150F" opacity="0.3" />
         </g>
-        <path d="M112 30l5-9M121 37l9-4M104 27l-1-9" stroke="#F4B728" strokeWidth="3" strokeLinecap="round" />
+        <path className="zp-moreart__burst" d="M112 30l5-9M121 37l9-4M104 27l-1-9" stroke="#F4B728" strokeWidth="3" strokeLinecap="round" />
       </svg>
     );
   if (kind === "membership")
@@ -266,7 +287,7 @@ export function MoreArt({ kind, className }: P & { kind: MoreKind }) {
           <circle cx="98.5" cy="59.5" r="25" fill="#000" />
           <circle cx="97" cy="57" r="25" fill="#211E18" />
           <circle cx="97" cy="57" r="18" fill="none" stroke="#F8F5EC" strokeOpacity="0.16" strokeWidth="5" />
-          <path d="M97 39a18 18 0 11-17.4 13.4" fill="none" stroke="#F4B728" strokeWidth="5" strokeLinecap="round" />
+          <path className="zp-moreart__arc" d="M97 39a18 18 0 11-17.4 13.4" pathLength="1" fill="none" stroke="#F4B728" strokeWidth="5" strokeLinecap="round" />
           <path d="M74.5 47.5l5 5.5 5.5-5" fill="none" stroke="#F4B728" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
           <text x="97" y="63" textAnchor="middle" fill="#F8F5EC" style={{ font: "800 16px/1 var(--zp-display)", letterSpacing: "-0.04em" }}>30</text>
         </g>
@@ -304,7 +325,7 @@ export function MoreArt({ kind, className }: P & { kind: MoreKind }) {
         <rect x="55" y="50" width="14" height="40" fill={`url(#${id}g)`} />
         <path d="M55 50h14v9H55z" fill="#7A5000" opacity="0.35" />
         {/* lid, lifted */}
-        <g transform="rotate(-7 60 42)">
+        <g className="zp-moreart__lid"><g transform="rotate(-7 60 42)">
           <rect x="17" y="35" width="90" height="18" rx="7" fill="#052E1E" />
           <rect x="16" y="32" width="90" height="18" rx="7" fill={`url(#${id}l)`} />
           <rect x="16.75" y="32.75" width="88.5" height="16.5" rx="6.25" fill="none" stroke="#B9F3D3" strokeOpacity="0.6" strokeWidth="1.2" />
@@ -314,8 +335,8 @@ export function MoreArt({ kind, className }: P & { kind: MoreKind }) {
           <path d="M61 32c9-18 27-20 27-10S74 34 61 32z" fill={`url(#${id}g)`} stroke="#B87C00" strokeWidth="1.2" />
           <path d="M44 22c4 4 10 7 15 8M78 22c-4 4-10 7-15 8" fill="none" stroke="#B87C00" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
           <rect x="55.5" y="26" width="11" height="10" rx="4" fill="#FFE89A" stroke="#B87C00" strokeWidth="1.2" />
-        </g>
-        <path d="M112 62c.800 5 3 8 9 9-6 1-8.2 4-9 9-.800-5-3-8-9-9 6-1 8.2-4 9-9z" fill="#F4B728" />
+        </g></g>
+        <path className="zp-moreart__twinkle" d="M112 62c.8 5 3 8 9 9-6 1-8.2 4-9 9-.8-5-3-8-9-9 6-1 8.2-4 9-9z" fill="#F4B728" />
         <circle cx="14" cy="60" r="3" fill="#F4B728" />
       </svg>
     );
@@ -332,7 +353,7 @@ export function MoreArt({ kind, className }: P & { kind: MoreKind }) {
           <stop offset="1" stopColor="#12609B" />
         </linearGradient>
       </defs>
-      <path d="M6 86c14 2 26-2 34-12" fill="none" stroke="#2F93D9" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 8" />
+      <path className="zp-moreart__trail" d="M6 86c14 2 26-2 34-12" fill="none" stroke="#2F93D9" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 8" />
       <ellipse cx="78" cy="88" rx="34" ry="4" fill="#0B3A5E" opacity="0.25" filter={`url(#${id}b)`} />
       <g className="zp-moreart__pop">
         <path d="M124 8L22 44l32 13z" fill={`url(#${id}a)`} />
@@ -357,7 +378,7 @@ const WHO_PATHS: Record<WhoKind, ReactNode> = {
   buyer: (
     <>
       <circle cx="12" cy="8" r="3.6" />
-      <path d="M4.5 20c.600-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5" />
+      <path d="M4.5 20c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5" />
     </>
   ),
   organizer: (
