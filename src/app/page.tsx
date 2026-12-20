@@ -29,6 +29,11 @@ export default async function Home() {
         <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
           <div className="zp-hero__in">
             <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
+              <ul className="zp-pills justify-center lg:justify-start">
+                {POINTS.map((p) => (
+                  <li key={p}><Tick />{h(`points.${p}`)}</li>
+                ))}
+              </ul>
               <HeroHeadline
                 id="hero-h"
                 words={h.raw("words") as string[]}
@@ -43,11 +48,6 @@ export default async function Home() {
                 <ButtonLink href="#how" size="lg">{h("how")}</ButtonLink>
                 <Link href="/o/demo-meetup" className="px-2 py-2 text-[15px] font-semibold hover:opacity-70">{h("demo")} →</Link>
               </div>
-              <ul className="zp-pills mt-1 justify-center lg:justify-start">
-                {POINTS.map((p) => (
-                  <li key={p}><Tick />{h(`points.${p}`)}</li>
-                ))}
-              </ul>
             </div>
             <Ticket3D
               label={t("passArt", { title: t("sample.title") })}
