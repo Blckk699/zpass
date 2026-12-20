@@ -12,7 +12,7 @@ export default async function NewCoursePage() {
   const org = await getOrganizer();
   if (!org) {
     return (
-      <main>
+      <main className="zp-panel zp-center">
         <EmptyState
           title={t("new.title")}
           body={t("new.loggedOut")}

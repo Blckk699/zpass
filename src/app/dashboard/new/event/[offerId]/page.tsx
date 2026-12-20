@@ -23,7 +23,7 @@ export default async function EventLinksPage({ params }: PageProps<"/dashboard/n
   const checkPath = `/check/${ev.id}#t=${ev.checkerToken}`;
 
   return (
-    <main className="max-w-[40rem]">
+    <main className="zp-center">
       <ButtonLink href="/dashboard" variant="text" size="sm">{t("new.back")}</ButtonLink>
       <header className="mt-4 flex flex-col gap-3">
         <Status kind="paid">{t("links.created")}</Status>
