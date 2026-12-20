@@ -70,7 +70,7 @@ export function CreateOrganizer() {
       </Field>
       {error && !fieldError && <Note tone="alert">{t(error)}</Note>}
       <div>
-        <Button type="submit" loading={busy} disabled={!name.trim()} className="max-sm:w-full">{t("createButton")}</Button>
+        <Button type="submit" variant="primary" size="lg" loading={busy} disabled={!name.trim()} className="max-sm:w-full">{t("createButton")}</Button>
       </div>
     </form>
   );

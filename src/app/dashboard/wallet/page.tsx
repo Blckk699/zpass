@@ -2,7 +2,6 @@
 // Design v2 ("Org-Wallet", "Org-Wallet-States"): a short sequence (key → sync → address) as three plain segments,
 // label-and-underline fields, the "what this key shows" note at the side, results as coloured headings via Status.
 // The UFVK is never rendered back after it is saved.
-import Link from "next/link";
 import { eq, sql } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getDb, schema } from "@/db";
@@ -11,6 +10,7 @@ import { Zecd } from "@/lib/zecd";
 import { organizerView } from "@/app/api/organizer/organizer";
 import { Button, ButtonLink, Facts, Note, Status } from "@/components/ui";
 import { WalletForm, BindingForm } from "./WalletForms";
+import { PageHead } from "@/app/dashboard/_components/PageHead";
 
 export const dynamic = "force-dynamic";
 
@@ -54,11 +54,7 @@ export default async function WalletPage() {
   return (
     <main className="zp-cols">
       <div className="flex flex-col gap-10 lg:col-span-7">
-        <div className="flex flex-col gap-3">
-          <Link href="/dashboard" className="text-label text-text-muted">← {t("back")}</Link>
-          <h1 className="text-display-md lg:text-display-lg">{view.hasWallet ? t("walletTitleDone") : t("walletTitle")}</h1>
-          <p className="text-body-lg text-text-muted">{t("walletIntro")}</p>
-        </div>
+        <PageHead back={t("back")} title={view.hasWallet ? t("walletTitleDone") : t("walletTitle")} lead={t("walletIntro")} />
 
         <ol className="zp-steps zp-steps--plain">
           {steps.map(([label, cls]) => (

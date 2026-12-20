@@ -1,5 +1,4 @@
 // /dashboard/telegram — Telegram bot settings (#39 paid channel access, #40 payment requests).
-import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { getDb, schema } from "@/db";
@@ -9,6 +8,7 @@ import { Button, ButtonLink, Note, Status } from "@/components/ui";
 import { Padlock } from "@/components/art";
 import { ChatCodeButton, LinkAccountButton } from "./CodeButtons";
 import { unlinkChatAction, unlinkUserAction } from "./actions";
+import { BackLink } from "@/app/dashboard/_components/PageHead";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,7 @@ export default async function TelegramPage() {
 
   return (
     <main className="flex flex-col gap-8">
-      <Link href="/dashboard" className="text-label text-text-muted underline underline-offset-3">← {t("back")}</Link>
+      <BackLink>{t("back")}</BackLink>
 
       <section className="zp-block zp-block--ink gap-4 overflow-hidden lg:min-h-[260px]">
         <p className="text-label">{t("eyebrow")}{bot ? ` · @${bot}` : ""}</p>

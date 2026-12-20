@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MAX_FILE_BYTES } from "@/app/course/_lib/content";
 import { NewCourseForm } from "./NewCourseForm";
+import { PageHead } from "@/app/dashboard/_components/PageHead";
 
 export default async function NewCoursePage() {
   const t = await getTranslations("course");
@@ -28,11 +29,7 @@ export default async function NewCoursePage() {
         maxFileMb={MAX_FILE_BYTES / 1024 / 1024}
         kztPerZec={rate}
         header={
-          <header className="flex flex-col gap-3">
-            <ButtonLink href="/dashboard" variant="text" className="self-start text-text-muted">{t("new.toDashboard")}</ButtonLink>
-            <h1 className="text-display-md">{t("new.title")}</h1>
-            <p className="text-body-lg text-text-muted">{t("new.subtitle")}</p>
-          </header>
+          <PageHead back={t("new.toDashboard")} title={t("new.title")} lead={t("new.subtitle")} />
         }
       />
     </main>

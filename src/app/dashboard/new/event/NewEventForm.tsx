@@ -90,8 +90,8 @@ export function NewEventForm() {
         <Field label={t("new.fields.price")} hint={t("new.hints.price")} error={errorText("price")}>
           {(p) => (
             <span className="relative block">
-              <Input {...p} name="price" required inputMode="numeric" pattern="[0-9 ]*" defaultValue={v.price} placeholder="5000" className="pr-8" />
-              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 flex items-center text-text-muted">₸</span>
+              <Input {...p} name="price" required inputMode="numeric" pattern="[0-9 ]*" defaultValue={v.price} placeholder="5000" className="pr-10" />
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-text-muted">₸</span>
             </span>
           )}
         </Field>
@@ -122,7 +122,7 @@ export function NewEventForm() {
 
       <aside aria-labelledby="zp-preview" className="flex flex-col gap-4 lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9">
         <h2 id="zp-preview" className="text-label text-text-muted">{t("new.preview")}</h2>
-        <div className="flex flex-col gap-3 rounded-lg bg-surface p-6">
+        <div className="flex flex-col gap-3 rounded-2xl bg-surface p-6 shadow-lift">
           <Kind>{t("new.previewType")}</Kind>
           <p className={`text-title-lg break-words ${preview.title.trim() ? "" : "text-text-muted"}`}>
             {preview.title.trim() || t("new.placeholders.title")}
