@@ -3,7 +3,7 @@
 // points, a short FAQ, and one call each for buyers and organizers.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CourseArt, EyeChip, FundArt, MoreArt, TicketsArt, WhoIcon, WhoShield } from "@/components/art/landing";
+import { CourseArt, EyeChip, FundArt, MoreArt, TicketsArt, WhoIcon } from "@/components/art/landing";
 import { Hero } from "@/components/hero/Hero";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -203,12 +203,17 @@ export default async function Home() {
 
       <section className="zp-container" aria-labelledby="who">
         <div className="zp-block zp-whoblock gap-10">
-          <div className="zp-cols !gap-y-6">
-            <div className="flex flex-col gap-3 lg:col-span-8">
+          <div className="flex items-start gap-4">
+            <span className="mt-1 grid size-12 shrink-0 place-items-center rounded-2xl bg-[#0E5B3C] text-[#F4B728] max-sm:hidden" aria-hidden>
+              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+                <path d="M9 12l2.2 2.2L15.5 10" />
+              </svg>
+            </span>
+            <div className="flex flex-col gap-3">
               <h2 id="who" className="text-display-md lg:text-display-lg scroll-mt-6">{t("whoTitle")}</h2>
               <p className="text-body-lg zp-measure text-text-muted">{t("whoLead")}</p>
             </div>
-            <WhoShield className="max-lg:hidden lg:col-span-3 lg:col-start-10" />
           </div>
           <table className="zp-who">
             <thead>
