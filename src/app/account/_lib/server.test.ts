@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { sql } from "drizzle-orm";
 import { openDb, schema, type DB } from "../../../db";
-import { ACCOUNT_MIGRATION_SQL, accountSessions, accounts } from "./tables";
+import { accountSessions, accounts } from "./tables";
 import {
   AccountError,
   SESSION_TTL_MS,
@@ -38,7 +37,6 @@ function code(fn: () => unknown): string | undefined {
 
 beforeEach(() => {
   db = openDb(":memory:");
-  for (const stmt of ACCOUNT_MIGRATION_SQL.split("--> statement-breakpoint")) db.run(sql.raw(stmt));
 });
 
 describe("create and login", () => {
