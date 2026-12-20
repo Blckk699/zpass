@@ -29,7 +29,7 @@ export default async function Home() {
         <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
           <div className="zp-hero__in">
             <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
-              <ul className="zp-pills justify-center lg:justify-start">
+              <ul className="zp-pills mb-4 justify-center lg:mb-6 lg:justify-start">
                 {POINTS.map((p) => (
                   <li key={p}><Tick />{h(`points.${p}`)}</li>
                 ))}

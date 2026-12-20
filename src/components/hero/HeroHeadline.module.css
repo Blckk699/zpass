@@ -1,6 +1,9 @@
 .h1 {
   display: flex;
   flex-direction: column;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em !important;
+  line-height: 1.02 !important;
 }
 
 .line,
@@ -42,7 +45,7 @@
 /* Two lines on desktop: the typed word with "no name", then the core on one line. */
 @media (min-width: 64rem) {
   .h1 {
-    font-size: clamp(2.25rem, 2.95vw, 3.5rem) !important;
+    font-size: clamp(2.25rem, 3.1vw, 3.75rem) !important;
   }
   .line,
   .tail {
