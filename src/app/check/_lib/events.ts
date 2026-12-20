@@ -4,7 +4,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { and, count, eq, gt } from "drizzle-orm";
 import { getDb, schema, type DB } from "../../../db";
 import { newId, newSecret, slugify } from "../../../lib/ids";
-import { paidCount } from "../../../lib/orders";
+import { paidCount, reservedCount } from "../../../lib/orders";
 import { DAY_MS, memberCount, membershipCounts, parseValidityDays } from "../../../lib/membership";
 
 export const LIMITS = {
@@ -141,12 +141,13 @@ export function getOwnedEvent(organizerId: string, offerId: string, opts: { db?:
 /** Seats left for sale: capacity − paid orders (never negative). null = unlimited. */
 export function seatsLeft(
   offer: { id: string; capacity: number | null; validityDays?: number | null },
-  opts: { db?: DB } = {},
+  opts: { db?: DB; now?: number } = {},
 ): number | null {
   if (offer.capacity == null) return null;
   const db = opts.db ?? getDb();
   const days = offer.validityDays !== undefined ? offer.validityDays : db.select({ d: schema.offers.validityDays }).from(schema.offers).where(eq(schema.offers.id, offer.id)).get()?.d;
-  return Math.max(0, offer.capacity - (days ? memberCount(offer.id, db) : paidCount(db, offer.id)));
+  // #65: reserved seats (paid + live quotes) count, so the page says "sold out" exactly when buying would fail.
+  return Math.max(0, offer.capacity - reservedCount(db, { id: offer.id, validityDays: days ?? null }, opts.now ?? Date.now()));
 }
 
 function sameSecret(a: string, b: string): boolean {

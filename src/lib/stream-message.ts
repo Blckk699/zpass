@@ -19,7 +19,9 @@ export type DonorMessageResult = { ok: true; message: string | null } | { ok: fa
 export function sanitizeDonorMessage(raw: unknown): DonorMessageResult {
   if (raw === undefined || raw === null) return { ok: true, message: null };
   if (typeof raw !== "string") return { ok: false, error: "bad_message" };
-  const text = raw.normalize("NFC").replace(INVISIBLE, "").replace(/\s+/g, " ").trim();
+  // #65: NFC first (й, ё, ә stay single letters), then drop any combining mark still left over: stacked "zalgo"
+  // marks would otherwise spill over the overlay card.
+  const text = raw.normalize("NFC").replace(INVISIBLE, "").replace(/\p{M}+/gu, "").replace(/\s+/g, " ").trim();
   if (!text) return { ok: true, message: null };
   if ([...text].length > DONOR_MESSAGE_MAX_CHARS || utf8ToBytes(text).length > MEMO_MESSAGE_MAX_BYTES) {
     return { ok: false, error: "too_long" };
@@ -41,8 +43,33 @@ const PROFANITY = [
   /\bn[i1]gg\p{L}*/giu,
 ];
 
-export function maskProfanity(text: string): string {
+function applyMasks(text: string): string {
   let out = text;
   for (const re of PROFANITY) out = out.replace(re, (w) => w[0] + "*".repeat(Math.max(2, [...w].length - 1)));
   return out;
+}
+
+// #65: common evasions. Latin and digit look-alikes inside a Cyrillic word ("xyй", "6лядь") and letters spaced out
+// with separators ("х у й", "б.л.я") are folded before matching. When only the folded form matches, the folded,
+// masked text goes on air (spacing is lost, which is fine for a masked line).
+const LOOKALIKE: Record<string, string> = {
+  a: "а", b: "в", c: "с", e: "е", h: "н", k: "к", m: "м", o: "о", p: "р", t: "т", x: "х", y: "у", "0": "о", "3": "з", "6": "б",
+};
+const SPACED = /(?:\p{L}[\s.\-_*·•|]+){2,}\p{L}/gu;
+
+function fold(text: string): string {
+  return text
+    .replace(SPACED, (m) => m.replace(/[\s.\-_*·•|]+/g, ""))
+    .replace(/[\p{L}\d]+/gu, (w) =>
+      /\p{Script=Cyrillic}/u.test(w) && /[a-z0-9]/i.test(w) ? w.toLowerCase().replace(/[a-z0-9]/g, (c) => LOOKALIKE[c] ?? c) : w,
+    );
+}
+
+export function maskProfanity(text: string): string {
+  const direct = applyMasks(text);
+  if (direct !== text) return direct;
+  const folded = fold(text);
+  if (folded === text) return text;
+  const masked = applyMasks(folded);
+  return masked !== folded ? masked : text;
 }

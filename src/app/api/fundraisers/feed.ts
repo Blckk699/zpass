@@ -1,6 +1,8 @@
 // Public fundraiser feed (ticket #8, spec §6.9). Server-only.
-// Shows only what a donor needs to verify their own donation: amount, the day (UTC+5) and the pass fingerprint.
-// Never exposes addresses, txids, block heights, exact times or pubkeys.
+// Shows only what a donor needs to verify their own donation: amount, the day (UTC+5) and the start of the pass
+// fingerprint. Never exposes addresses, txids, block heights, exact times or pubkeys.
+// #65: only donations in a block count (a mempool payment that never confirms cannot inflate the total), and the
+// fingerprint is cut to its first 8 hex digits: enough for a donor to find their own line, not a stable public id.
 import { and, eq } from "drizzle-orm";
 import type { DB } from "../../../db";
 import { offers, orders } from "../../../db/schema";
@@ -26,6 +28,8 @@ export interface FundraiserFeed {
 }
 
 const UTC5_MS = 5 * 60 * 60 * 1000;
+/** #65: hex digits of the pass fingerprint shown publicly. */
+export const FEED_FINGERPRINT_CHARS = 8;
 
 /** Unix ms → `YYYY-MM-DD` in UTC+5 (Kazakhstan has no DST). */
 export function dayUtc5(ms: number): string {
@@ -48,6 +52,7 @@ export async function buildFeed(
   const paid = db
     .select({
       pubkey: orders.pubkey,
+      blockHeight: orders.blockHeight,
       receivedZat: orders.receivedZat,
       blockTime: orders.blockTime,
       paidAt: orders.paidAt,
@@ -59,11 +64,11 @@ export async function buildFeed(
     .all();
 
   const donations: FeedRow[] = paid
-    .filter((o) => o.receivedZat > 0)
+    .filter((o) => o.receivedZat > 0 && o.blockHeight != null)
     .map((o) => ({
       amountZat: o.receivedZat,
       day: dayUtc5(o.blockTime ?? o.paidAt ?? o.firstSeenAt ?? o.createdAt),
-      fingerprint: fingerprint(o.pubkey),
+      fingerprint: fingerprint(o.pubkey).slice(0, FEED_FINGERPRINT_CHARS),
     }))
     // Newest day first; inside a day order by fingerprint, so the list does not reveal the exact payment order.
     .sort((a, b) => (a.day === b.day ? a.fingerprint.localeCompare(b.fingerprint) : a.day < b.day ? 1 : -1));

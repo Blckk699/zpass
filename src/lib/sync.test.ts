@@ -113,23 +113,49 @@ describe("syncOrganizer", () => {
     expect(s.order(o.orderId)).toMatchObject({ status: "paid", receivedZat: o.quoteZat, txid: "tx1" });
   });
 
-  it("checks late payments against a fresh quote", async () => {
+  it("re-quotes a late payment once and keeps that price for its window (#65)", async () => {
     const s = setup();
     const o = await s.create(EVENT);
-    const late = T0 / 1000 + 30 * 60; // after the 20-min expiry
+    const late = T0 / 1000 + 35 * 60; // after the 20-min expiry and the 10-min grace
     s.set([rx(o.address, o.quoteZat, 1, { time: late })]);
-    s.at(T0 + 31 * MIN);
+    s.at(T0 + 36 * MIN);
     s.setRate(100000); // ZEC got cheaper: the old amount no longer covers 5000 ₸
     await syncOrganizer(ORG, s.deps);
-    expect(s.order(o.orderId).status).toBe("underpaid");
+    const requoted = s.order(o.orderId);
+    expect(requoted.status).toBe("underpaid");
+    expect(requoted.quoteRateKzt).toBe(100000);
+    expect(requoted.quoteExpiresAt).toBe(T0 + 56 * MIN);
 
-    s.setRate(200000); // ZEC got dearer: the old amount covers it
+    s.setRate(200000); // a rate spike inside the window changes nothing: the price is locked
+    await syncOrganizer(ORG, s.deps);
+    expect(s.order(o.orderId)).toMatchObject({ status: "underpaid", quoteRateKzt: 100000 });
+
+    s.at(T0 + 67 * MIN); // window + grace over: one more re-quote, at the new rate, which the amount covers
     await syncOrganizer(ORG, s.deps);
     expect(s.order(o.orderId).status).toBe("paid");
 
     s.setRate(1); // paid never goes back
     await syncOrganizer(ORG, s.deps);
     expect(s.order(o.orderId).status).toBe("paid");
+  });
+
+  it("a dust payment inside the window does not lock the old price (#65)", async () => {
+    const s = setup();
+    const o = await s.create(EVENT);
+    s.set([rx(o.address, 1, 1, { time: T0 / 1000 + 60, txid: "dust" }), rx(o.address, o.quoteZat - 1, 1, { time: T0 / 1000 + 40 * 60, txid: "rest" })]);
+    s.at(T0 + 41 * MIN);
+    s.setRate(100000); // ZEC fell: the old quote is no longer enough
+    await syncOrganizer(ORG, s.deps);
+    expect(s.order(o.orderId)).toMatchObject({ status: "underpaid", quoteRateKzt: 100000 });
+  });
+
+  it("never re-quotes after the hard deadline (#65)", async () => {
+    const s = setup();
+    const o = await s.create(EVENT);
+    s.set([rx(o.address, Math.floor(o.quoteZat / 2), 1, { time: T0 / 1000 + 25 * 60 * 60 })]);
+    s.at(T0 + 25 * 60 * MIN);
+    await syncOrganizer(ORG, s.deps);
+    expect(s.order(o.orderId)).toMatchObject({ status: "underpaid", quoteExpiresAt: o.expiresAt });
   });
 
   it("fundraisers are paid with any amount; change outputs and other addresses are ignored", async () => {
