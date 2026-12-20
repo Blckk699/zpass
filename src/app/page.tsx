@@ -195,7 +195,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="zp-container" aria-label={t("tryDemo")}>
+      <section className="zp-container -mt-6 -mb-6 lg:-mt-12 lg:-mb-8" aria-label={t("tryDemo")}>
         <div className="zp-split">
           <div className="zp-block zp-block--accent gap-6 lg:min-h-[280px]">
             <div className="flex flex-col gap-3">
