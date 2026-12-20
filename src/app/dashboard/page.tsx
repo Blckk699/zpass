@@ -263,6 +263,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <nav aria-label={t("toolsTitle")} className="flex flex-wrap gap-x-6">
         <Link href="/dashboard/spends" className="zp-btn zp-btn--text">{t("spends")}</Link>
         <Link href="/dashboard/wallet" className="zp-btn zp-btn--text">{t("wallet")}</Link>
+        <Link href="/dashboard/telegram" className="zp-btn zp-btn--text">Telegram</Link>
       </nav>
     </main>
   );

@@ -11,9 +11,9 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npx next build
-# Worker and seed are TypeScript: bundle them to plain ESM so the runtime needs neither tsx nor dev deps.
+# Worker, bot and seed are TypeScript: bundle them to plain ESM so the runtime needs neither tsx nor dev deps.
 # better-sqlite3 stays external (native addon, resolved from the pruned node_modules).
-RUN npx esbuild scripts/worker.ts scripts/seed-demo.ts --bundle --platform=node --target=node24 \
+RUN npx esbuild scripts/worker.ts scripts/bot.ts scripts/seed-demo.ts --bundle --platform=node --target=node24 \
       --format=esm --external:better-sqlite3 --outdir=dist \
       --out-extension:.js=.mjs \
       "--banner:js=import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);"
