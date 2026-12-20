@@ -3,6 +3,7 @@ package kz.systm.zpass.nativeapp.ui.screens
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +22,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.QrCodeScanner
-import androidx.compose.material.icons.rounded.Share
+
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,7 +77,7 @@ fun PassScreen(orderId: String, onBack: () -> Unit, onScan: () -> Unit, onPay: (
     Box(Modifier.fillMaxSize()) {
         MeshBackground()
         if (pass != null) Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(top = 90.dp)
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).windowInsetsPadding(WindowInsets.statusBars).padding(top = 74.dp)
                 .windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -99,11 +100,11 @@ fun PassScreen(orderId: String, onBack: () -> Unit, onScan: () -> Unit, onPay: (
                         copy(ctx, "ZPass backup", PassCrypto.backupLink(Api.base, pass.orderId, pass.offerId, pass.secretHex))
                         scope.launch { snack.showSnackbar("Ссылка-бэкап скопирована") }
                     }, Modifier.weight(1f), primary = false, height = 50.dp)
-                    ZButton("Сохранить", {
+                    ZButton("Поделиться", {
                         val i = Intent(Intent.ACTION_SEND).setType("text/plain")
                             .putExtra(Intent.EXTRA_TEXT, PassCrypto.backupLink(Api.base, pass.orderId, pass.offerId, pass.secretHex))
                         ctx.startActivity(Intent.createChooser(i, "Сохранить бэкап пропуска"))
-                    }, Modifier.weight(1f), primary = false, icon = Icons.Rounded.Share, height = 50.dp)
+                    }, Modifier.weight(1f), primary = false, height = 50.dp)
                 }
             }
             Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(26.dp), z.dark).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

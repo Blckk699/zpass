@@ -21,6 +21,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -125,7 +126,7 @@ fun PayScreen(orderId: String, onBack: () -> Unit, onOpenPass: (String) -> Unit,
             Text("Заказ не найден на этом устройстве", Modifier.align(Alignment.Center), color = LocalZColors.current.muted)
         } else {
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 96.dp)
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).windowInsetsPadding(WindowInsets.statusBars).padding(top = 74.dp)
                     .windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {

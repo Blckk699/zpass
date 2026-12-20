@@ -42,11 +42,11 @@ fun MeshBackground(modifier: Modifier = Modifier, tint: Color? = null) {
     val z = LocalZColors.current
     val time = rememberTime()
     val c1 = tint ?: Brand.Yellow
-    val c2 = if (z.dark) Color(0xFFB8741A) else Color(0xFFFFD98A)
-    val c3 = if (z.dark) Color(0xFF3A2F10) else Color(0xFFF6E3B4)
-    val a1 = if (z.dark) 0.42f else 0.55f
+    val c2 = if (z.dark) Color(0xFF8A5A12) else Color(0xFFFFD98A)
+    val c3 = if (z.dark) Color(0xFF1F1A0E) else Color(0xFFF6E3B4)
+    val a1 = if (z.dark) 0.30f else 0.55f
     if (Build.VERSION.SDK_INT >= 33) {
-        AgslMesh(modifier, z.bg, c1.copy(alpha = a1), c2.copy(alpha = if (z.dark) .35f else .6f), c3.copy(alpha = .8f), time)
+        AgslMesh(modifier, z.bg, c1.copy(alpha = a1), c2.copy(alpha = if (z.dark) .22f else .6f), c3.copy(alpha = .8f), time)
     } else {
         Canvas(modifier.fillMaxSize()) {
             val t = time()

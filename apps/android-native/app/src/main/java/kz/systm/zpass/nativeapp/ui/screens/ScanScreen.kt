@@ -92,7 +92,7 @@ fun ScanScreen(onBack: () -> Unit, onLink: (Link) -> Unit) {
             ZButton("Разрешить камеру", { launcher.launch(Manifest.permission.CAMERA) }, Modifier.padding(top = 20.dp))
         }
         ScanOverlay()
-        TopBar("Вход по QR", onBack, tint = Color.White)
+        TopBar("Вход по QR", onBack, tint = Color.White, scrim = Color.Black)
         Column(
             Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(24.dp).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),

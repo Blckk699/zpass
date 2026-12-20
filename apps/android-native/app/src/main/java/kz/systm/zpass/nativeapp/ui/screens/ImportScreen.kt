@@ -2,6 +2,9 @@ package kz.systm.zpass.nativeapp.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,10 +60,12 @@ fun ImportScreen(initial: String, onBack: () -> Unit, onImported: (String) -> Un
             if (order != null && order.fingerprint.isNotBlank() && order.fingerprint != PassCrypto.fingerprint(pub)) {
                 error = "Ключ в ссылке не подходит к этому заказу."; busy = false; return@launch
             }
-            val title = Api.passTitle(b.orderId) ?: "Пропуск"
-            PassStore.get(ctx).save(
-                StoredPass(
-                    orderId = b.orderId, offerId = b.offerId, offerTitle = title, whenText = null, venue = null,
+            val store = PassStore.get(ctx)
+            val existing = store.get(b.orderId)
+            val meta = if (existing == null) Api.passMeta(b.orderId) else null
+            store.save(
+                existing?.copy(secretHex = b.secretHex, pubkeyHex = pub, status = order?.status ?: existing.status) ?: StoredPass(
+                    orderId = b.orderId, offerId = b.offerId, offerTitle = meta?.first ?: "Пропуск", whenText = meta?.second, venue = null,
                     secretHex = b.secretHex, pubkeyHex = pub, createdAt = System.currentTimeMillis(), status = order?.status ?: "awaiting",
                 ),
             )
@@ -73,7 +78,7 @@ fun ImportScreen(initial: String, onBack: () -> Unit, onImported: (String) -> Un
 
     Box(Modifier.fillMaxSize()) {
         MeshBackground()
-        Column(Modifier.fillMaxSize().padding(horizontal = 22.dp).padding(top = 110.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 22.dp).windowInsetsPadding(WindowInsets.statusBars).padding(top = 74.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Импорт пропуска", style = MaterialTheme.typography.displaySmall, color = z.ink)
             Text("Вставь ссылку-бэкап. Ключ из неё сохранится только в защищённом хранилище этого телефона.", style = MaterialTheme.typography.bodyLarge, color = z.muted)
             Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(26.dp), z.dark).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -111,7 +112,7 @@ fun PassCard(
     Box(
         modifier
             .fillMaxWidth()
-            .aspectRatio(if (big) 0.72f else 1.62f)
+            .aspectRatio(if (big) 0.8f else 1.62f)
             .then(
                 if (interactive && !reduce) Modifier.pointerInput(Unit) {
                     detectDragGestures(
@@ -130,6 +131,7 @@ fun PassCard(
             }
             .shadow(if (big) 28.dp else 18.dp, shape, ambientColor = Brand.Yellow.copy(alpha = .5f), spotColor = Color.Black.copy(alpha = .55f))
             .clip(shape)
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = .16f), Color.White.copy(alpha = .03f))), shape)
             .background(Brush.linearGradient(listOf(Color(0xFF23201A), Brand.Ink, Color(0xFF0C0B08)), start = Offset.Zero, end = Offset(900f, 1400f)))
             .drawWithContent {
                 // Guilloche: a rosette of thin rotated ellipses, very faint, in yellow.

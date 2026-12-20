@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kz.systm.zpass.nativeapp.BuildConfig
 import kz.systm.zpass.nativeapp.crypto.PassCrypto
 import kz.systm.zpass.nativeapp.data.Api
 import kz.systm.zpass.nativeapp.data.ApiException
@@ -118,6 +119,14 @@ fun CheckinScreen(challengeId: String, onDone: () -> Unit) {
     }
 
     LaunchedEffect(challengeId) {
+        // Debug builds only: preview the result screens without a live checker (zpass://c/preview-ok, preview-deny).
+        if (BuildConfig.DEBUG && challengeId.startsWith("preview-")) {
+            val p = store.passes.value.firstOrNull() ?: return@LaunchedEffect
+            delay(700)
+            state = if (challengeId == "preview-ok") CheckState.Admitted(p) else CheckState.Denied("already_used", p)
+            if (state is CheckState.Admitted) Haptics.success(ctx) else Haptics.error(ctx)
+            return@LaunchedEffect
+        }
         try {
             val ch = Api.challenge(challengeId)
             if (ch.status != "open") { state = CheckState.Info("Код устарел", "Попроси контролёра обновить QR и отсканируй снова."); return@LaunchedEffect }
@@ -175,7 +184,7 @@ private fun Plain(title: String?, body: String?, onBack: () -> Unit, content: @C
     Box(Modifier.fillMaxSize()) {
         MeshBackground()
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(top = 110.dp)
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).windowInsetsPadding(WindowInsets.statusBars).padding(top = 74.dp)
                 .windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

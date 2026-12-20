@@ -218,7 +218,7 @@ private fun AddSheet(onLink: (Link) -> Unit) {
         )
         ZButton("Открыть", ::submit, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ZButton("Демо-событие", { onLink(Link.Event(DEMO_SLUG)) }, Modifier.weight(1f), primary = false, icon = Icons.Rounded.AutoAwesome, height = 50.dp)
+            ZButton("Демо", { onLink(Link.Event(DEMO_SLUG)) }, Modifier.weight(1f), primary = false, icon = Icons.Rounded.AutoAwesome, height = 50.dp)
             ZButton("Из бэкапа", { onLink(Link.Backup(text)) }, Modifier.weight(1f), primary = false, icon = Icons.Rounded.Download, height = 50.dp)
         }
     }
