@@ -952,6 +952,9 @@
   .zp-more__card > * { position: relative; }
   .zp-more__card h4 { font-size: 22px; line-height: 27px; }
   .zp-more__card .zp-btn { background: color-mix(in oklab, var(--tint) 16%, var(--surface-strong)); }
+  .zp-more__card .zp-btn { transition: background-color 0.2s ease, color 0.2s ease; }
+  .zp-more__card .zp-btn .zp-ico { transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (hover: hover) { .zp-more__card .zp-btn:hover { background: #17150F; color: #F8F5EC; } .zp-more__card .zp-btn:hover .zp-ico { transform: translateX(3px); } }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     /* no hover lift on the small cards (owner) */
   }
