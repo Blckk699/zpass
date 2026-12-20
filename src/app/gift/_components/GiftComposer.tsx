@@ -1,6 +1,7 @@
 "use client";
 // /gift/<orderId>/send (#42): the giver writes an optional greeting, copies or shares the claim link, then removes
 // the pass from this browser. The greeting goes into the link's fragment only: ZPass never receives or stores it.
+import { GiftVignette } from "@/components/art/pages";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -149,6 +150,7 @@ export function GiftComposer({ orderId, meta }: { orderId: string; meta: PassMet
 
         <div className="zp-panel gap-10">
           <div className="flex flex-col gap-3">
+            <GiftVignette className="mb-2" title={title} label="/gift/····" />
             <h1 className="text-display-md text-balance lg:text-display-lg">{t("title")}</h1>
             <p className="zp-measure text-body-lg text-text-muted">{t("lead")}</p>
           </div>

@@ -2,7 +2,7 @@
   "new": {
     "title": "New event",
     "back": "Dashboard",
-    "lead": "Tickets with a seat limit and one entry per pass.",
+    "lead": "Tickets with a seat limit. One pass, one entry.",
     "cancel": "Cancel",
     "fields": {
       "title": "Title",

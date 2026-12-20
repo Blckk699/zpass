@@ -1,0 +1,52 @@
+{
+  "label": "A ZPass pass that works as an event ticket, a stream donation, course access, a membership, a fundraiser contribution and a split bill. Paid in shielded ZEC, no name on it.",
+  "yours": "Your pass",
+  "name": "Name",
+  "ticket": {
+    "kind": "Event ticket",
+    "title": "Zcash Meetup Almaty",
+    "meta": "20 Dec, 19:00 · SmArt.Point",
+    "status": "Paid",
+    "done": "Checked in"
+  },
+  "donation": {
+    "kind": "Stream donation",
+    "title": "Live: shipping ZPass",
+    "meta": "Shown on stream, sender unknown",
+    "status": "Sent",
+    "done": "Alert on stream",
+    "amount": "+0.05 ZEC",
+    "message": "gg, keep building!",
+    "live": "LIVE"
+  },
+  "course": {
+    "kind": "Course",
+    "title": "Zcash from zero",
+    "meta": "Lesson 3 of 8 · Shielded pools",
+    "status": "Locked",
+    "done": "Unlocked"
+  },
+  "membership": {
+    "kind": "Membership",
+    "title": "Builders Club",
+    "meta": "Valid until 20 Jan",
+    "metaAfter": "Valid until 20 Feb",
+    "status": "Ends soon",
+    "done": "Renewed, +30 days"
+  },
+  "fundraiser": {
+    "kind": "Fundraiser contribution",
+    "title": "Community server",
+    "raised": "2.9 of 5 ZEC",
+    "raisedAfter": "3.4 of 5 ZEC",
+    "amount": "+0.5 ZEC",
+    "status": "Contribution sent",
+    "done": "Spent: hosting, 1.2 ZEC"
+  },
+  "split": {
+    "kind": "Split with friends",
+    "title": "Dinner · 4 people",
+    "status": "3 of 4 paid",
+    "done": "Bill settled, 4 of 4"
+  }
+}

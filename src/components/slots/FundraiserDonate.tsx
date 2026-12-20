@@ -18,6 +18,7 @@ import { shortDay } from "@/app/course/_lib/dates";
 import type { FundraiserFeed } from "@/app/api/fundraisers/feed";
 
 const PRESETS = [1000, 5000, 10000];
+const DEFAULT_KZT = "5000"; // pre-selected, so the Donate button is live as soon as the page loads
 const MIN_KZT = 100; // MIN_DONATION_KZT in src/lib/orders.ts (server-only module)
 const POLL_MS = 15_000;
 const UTC5_MS = 5 * 60 * 60 * 1000;
@@ -159,7 +160,7 @@ export function FundraiserDonate({
 function DonateForm({ offerId, offerTitle, rate }: { offerId: string; offerTitle?: string; rate: number | null }) {
   const t = useTranslations("fundraiser");
   const locale = useLocale();
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(DEFAULT_KZT);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
   const n = Number(amount);

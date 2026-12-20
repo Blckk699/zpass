@@ -4,7 +4,7 @@
   "passesShort": "Passes",
   "organizers": "For organizers",
   "language": "Language",
-  "footerNote": "Testnet only",
+  "footerNote": "Zcash testnet only",
   "heroTitle": "A ticket with no name on it",
   "heroBody": "Pay in shielded ZEC and get an anonymous pass: a key in your browser. No email, no account.",
   "tryDemo": "Open the demo",
@@ -19,40 +19,38 @@
   "howTitle": "How it works",
   "steps": {
     "pay": {
-      "title": "Pay in shielded ZEC",
-      "body": "Scan the QR with a Zcash wallet. The money goes straight to the organizer."
+      "title": "Pay in ZEC",
+      "body": "Scan the QR with a Zcash wallet. The money goes straight to the seller; we never hold it."
     },
     "pass": {
-      "title": "Get a pass",
-      "body": "A key is created in your browser. Only you have it. No sign-up."
+      "title": "Get your pass",
+      "body": "Your browser creates the pass key and keeps it with you. No email or account needed."
     },
     "prove": {
-      "title": "Prove it with a signature",
-      "body": "At the door or before a lesson the browser signs a one-time challenge."
+      "title": "Prove access",
+      "body": "At the door, in a course or in Telegram, your browser signs the request with that key. No name involved."
     }
   },
   "sellTitle": "What you can sell",
   "demos": {
     "meetup": {
       "title": "Event tickets",
-      "body": "Limited seats, one entry per pass.",
-      "cta": "Try the ticket demo"
+      "body": "Set a seat limit. At the door the guest scans a code and the checker's screen turns green. One pass, one entry.",
+      "cta": "Buy a demo ticket"
     },
     "course": {
-      "title": "Courses",
-      "body": "A page, a file or a private link opens with the pass.",
-      "cta": "Try the course demo"
+      "title": "Courses and files",
+      "body": "A page, a file or a private link. The buyer opens it with their pass. No login or password.",
+      "cta": "Open the demo course"
     },
     "fundraiser": {
-      "title": "Fundraisers",
-      "body": "Any amount. Donors find their own payment; spending is public.",
-      "cta": "Try the fundraiser demo"
+      "title": "Fundraisers with a report",
+      "body": "Donors give any amount and find their payment in the public feed. Every spend shows up in a public report with your note.",
+      "cta": "Back the demo fundraiser"
     }
   },
   "demoLink": "Demo",
   "whoTitle": "Who sees what",
-  "limitsTitle": "Limits",
-  "limitsBody": "Testnet only. The backup link works like a paper ticket: whoever holds it gets in. The service stores the organizer’s viewing key; self-hosting removes that trust.",
   "who": {
     "role": "Who",
     "sees": "Sees",
@@ -64,14 +62,14 @@
         "notSees": "Other buyers"
       },
       "organizer": {
-        "role": "Organizer",
-        "sees": "Amounts received and pass numbers",
-        "notSees": "Who paid: no name, email or sender address"
+        "role": "Seller",
+        "sees": "Amounts and pass numbers",
+        "notSees": "Who paid: name, email, wallet address"
       },
       "service": {
-        "role": "ZPass service",
-        "sees": "The organizer’s incoming and outgoing payments, through a viewing key",
-        "notSees": "Who the buyer is; the pass private key"
+        "role": "ZPass server",
+        "sees": "The seller's payments, through the viewing key",
+        "notSees": "Who the buyer is, or the pass's private key"
       },
       "checker": {
         "role": "Door checker",
@@ -95,28 +93,138 @@
     "browser": "The pass lives in your browser",
     "direct": "Money goes straight to the organizer"
   },
-  "sellLead": "Three kinds of offer, one anonymous pass.",
-  "whoLead": "Each side learns only what it needs to do its part. The full list is here.",
+  "sellLead": "Tickets, courses, fundraisers, donations, memberships, gifts and paid Telegram channels. The buyer pays in shielded ZEC and gets a pass in their browser.",
+  "whoLead": "Each side learns exactly what it needs to do its job.",
   "trust": {
     "key": {
       "title": "The key stays with you",
-      "body": "The pass key is created in your browser. The service never sees it."
+      "body": "The pass key is created in your browser. The server never sees or stores it."
     },
     "watch": {
-      "title": "ZPass cannot spend",
-      "body": "It watches incoming payments with a viewing key. Moving money takes the organizer’s own wallet."
+      "title": "ZPass can't spend",
+      "body": "The service holds only a viewing key: it sees incoming payments but can't move a single coin. Only the seller's wallet moves money."
     },
     "open": {
       "title": "Open source",
-      "body": "The code is on GitHub under the MIT license. Run your own server and the operator drops out."
+      "body": "The code is on GitHub under the MIT license. Run your own server and you don't have to trust the operator."
     }
   },
   "cta": {
-    "buyerTitle": "See it from the buyer’s side",
-    "buyerBody": "Buy a demo ticket with testnet ZEC and watch the pass appear in your browser.",
-    "orgTitle": "Sell your own",
-    "orgBody": "Connect a watch-only wallet, create an offer and share the link.",
-    "orgButton": "Start selling"
+    "buyerTitle": "Try it as a buyer",
+    "buyerBody": "Buy a demo ticket with test TAZ and watch the pass appear in your browser. No sign-up.",
+    "orgTitle": "Accept shielded ZEC",
+    "orgBody": "Connect your wallet with a viewing key, create an event, course or fundraiser and share the link. The money comes straight to you.",
+    "orgButton": "Start selling",
+    "buyerButton": "Buy a demo ticket"
   },
-  "passArt": "A sample pass: {title}"
+  "passArt": "A sample pass: {title}",
+  "organizersShort": "Sell",
+  "moreTitle": "Four more ways to use it",
+  "more": {
+    "stream": {
+      "title": "Stream donations",
+      "body": "The viewer's message travels encrypted in the payment memo. The alert pops up in OBS within seconds.",
+      "cta": "Donation demo"
+    },
+    "membership": {
+      "title": "Memberships",
+      "body": "The pass lasts as long as you set, with unlimited entries. Renewing adds days to the same pass.",
+      "cta": "Club demo"
+    },
+    "gift": {
+      "title": "Gift a pass",
+      "body": "Pay for a ticket or course and send a card with a link. The recipient moves the pass into their own browser.",
+      "cta": "Gift a demo ticket"
+    },
+    "telegram": {
+      "title": "Telegram bot",
+      "body": "Lets pass holders into a paid channel and sends payment requests in chat, split between friends if you like.",
+      "cta": "Open @zpasskz_bot"
+    }
+  },
+  "trustStrip": {
+    "open": "Open source on GitHub",
+    "testnet": "Zcash testnet",
+    "viewing": "Viewing key only: ZPass cannot spend"
+  },
+  "trustStripLabel": "Why you can trust it",
+  "footerNavLabel": "Footer",
+  "forTitle": "Who it's for",
+  "forLead": "Anyone who takes money from an audience and doesn't want to collect its data.",
+  "for": {
+    "events": {
+      "title": "Event organizers",
+      "body": "Meetups, parties, conferences. Sell seats and check people in from a phone."
+    },
+    "streamers": {
+      "title": "Streamers",
+      "body": "Donations with a message and an OBS alert. Viewers never show a name or a card."
+    },
+    "authors": {
+      "title": "Course authors",
+      "body": "Guides, videos, private links. The pass opens them, no account needed."
+    },
+    "communities": {
+      "title": "Communities and channels",
+      "body": "Paid entry to a Telegram channel or group, club memberships and fundraisers with a public report."
+    }
+  },
+  "vsTitle": "The usual way vs ZPass",
+  "vsLead": "What changes for the buyer and the seller.",
+  "vs": {
+    "what": "What",
+    "usual": "Usually",
+    "zpass": "With ZPass",
+    "rows": {
+      "need": {
+        "label": "What the buyer needs",
+        "usual": "Email, an account and a bank card",
+        "zpass": "A Zcash wallet"
+      },
+      "knows": {
+        "label": "Who knows what you bought",
+        "usual": "The platform, the bank and the seller, by name",
+        "zpass": "Only you. The seller sees a pass number"
+      },
+      "money": {
+        "label": "Where the money goes",
+        "usual": "To the platform first, paid out later",
+        "zpass": "Straight to the seller's wallet"
+      },
+      "fee": {
+        "label": "Fees",
+        "usual": "Platform cut plus card processing",
+        "zpass": "Only the Zcash network fee"
+      },
+      "data": {
+        "label": "Where buyer data lives",
+        "usual": "In the platform's database",
+        "zpass": "A key in the buyer's browser. No list of names"
+      }
+    }
+  },
+  "faqTitle": "Questions",
+  "faq": {
+    "legal": {
+      "q": "Is this legal? Does ZPass hold my money?",
+      "a": "ZPass doesn't take money, exchange currency or hold wallet keys. The payment goes from the buyer's wallet straight to the seller's. Sellers handle taxes and local rules themselves."
+    },
+    "lost": {
+      "q": "What if I lose my pass?",
+      "a": "After paying you get a backup link. It restores the pass on any device. We keep no copy, so treat the link like a paper ticket: whoever has it gets in."
+    },
+    "anon": {
+      "q": "Is it really anonymous?",
+      "a": "The payment is shielded: the chain doesn't show sender, recipient or amount. The seller sees the amount and a pass number, not your name or address. A Telegram channel owner does see the account that joins, and a streamer reads your message."
+    },
+    "telegram": {
+      "q": "Does it work in Telegram?",
+      "a": "Yes. The @zpasskz_bot bot lets pass holders into a paid channel or group, one account per pass. It also sends payment requests in chat and can split them between friends."
+    },
+    "testnet": {
+      "q": "Is this testnet?",
+      "a": "Yes. ZPass runs on Zcash testnet only: you pay with test TAZ and no real money moves. Prices in tenge are indicative."
+    }
+  },
+  "stepLabel": "Step"
 }

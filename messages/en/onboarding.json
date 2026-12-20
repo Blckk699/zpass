@@ -1,10 +1,10 @@
 {
   "loginTitle": "Organizer sign-in",
-  "loginIntro": "Sign in with your Zcash profile. We get your profile address. No password, no email.",
+  "loginIntro": "Sign in with your Zcash profile. We only take the address from it. No password, no email.",
   "alreadySignedIn": "You are signed in as {name}.",
   "toDashboard": "Open the dashboard",
   "zcashmeButton": "Sign in with Zcash",
-  "zcashmeUnavailable": "Not available on this server yet: zcash.me registers each app by hand. Use the private sign-in link below.",
+  "zcashmeUnavailable": "Not available on this server yet: zcash.me registers each app by hand. Open your private sign-in link, or create an organizer above.",
   "createTitle": "No zcash.me profile?",
   "createBody": "Create an organizer with a private sign-in link instead. You connect the wallet by hand in the next step.",
   "nameLabel": "Name shown to buyers",
@@ -34,7 +34,7 @@
   "walletRegistered": "Connected (watch-only)",
   "birthdayValue": "From block {height}",
   "syncStatus": "Sync",
-  "syncPending": "Waiting for the first sync. You can create an offer while this finishes.",
+  "syncPending": "Waiting for the first sync. You can create an offer right now.",
   "syncError": "The last sync failed. ZPass retries on its own.",
   "syncOk": "Last synced at {time}",
   "tip": "Chain height {height}",
@@ -47,7 +47,7 @@
   "ufvkHidden": "Your viewing key is stored on the server and is never shown or returned by any API.",
   "logout": "Sign out on this device",
   "zcashmeOpens": "Opens auth.zcash.me",
-  "buyerNote": "Buying a ticket? You do not need to sign in.",
+  "buyerNote": "Buying a pass? You do not need to sign in.",
   "nameHint": "Up to 60 characters.",
   "linkTitle": "Your private sign-in link",
   "linkBody": "It is shown once. Open it on any device to manage your offers.",
@@ -62,7 +62,7 @@
   "keySees": "Incoming and outgoing payments of this wallet, with memos.",
   "keyCannotSpend": "It cannot spend. A viewing key only reads.",
   "keyHidden": "It is never returned by the API or shown again.",
-  "keyAdvice": "Use a wallet made for this event. Self-hosting ZPass removes the need to trust the operator.",
+  "keyAdvice": "Use a separate wallet for sales. Self-hosting ZPass removes the need to trust the operator.",
   "syncing": "Syncing the wallet…",
   "syncErrorTitle": "Sync failed",
   "synced": "Wallet synced",
@@ -72,8 +72,8 @@
   "error": {
     "oidc_disabled": "Sign in with Zcash is not configured on this server.",
     "oidc_unavailable": "zcash.me is not reachable right now. Try again or create an organizer without an account.",
-    "oidc_expired": "The sign-in took too long. Please try again.",
-    "oidc_failed": "Sign-in with zcash.me failed. Please try again.",
+    "oidc_expired": "The sign-in took too long. Try again.",
+    "oidc_failed": "Sign-in with zcash.me failed. Try again.",
     "bad_name": "Enter a name up to 60 characters.",
     "limit_reached": "This demo server has reached its organizer limit.",
     "rate_limited": "Too many attempts. Wait a few minutes.",
@@ -89,6 +89,9 @@
     "zecd_rejected": "The wallet service rejected this key.",
     "zecd_unavailable": "The wallet service is not reachable. Try again in a minute.",
     "unauthorized": "Your session expired. Open your login link again.",
-    "generic": "Something went wrong. Please try again."
-  }
+    "generic": "Something went wrong. Try again."
+  },
+  "createLeadTitle": "Create an organizer",
+  "createLeadBody": "Pick a name and get a private sign-in link. You connect a watch-only wallet in the next step.",
+  "signInTitle": "Already an organizer?"
 }

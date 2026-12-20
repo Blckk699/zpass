@@ -1,18 +1,25 @@
-// Footer (v3): the mark, then one hairline row: Testnet only · For organizers · Who sees what · GitHub.
+// Footer (v3): the mark with "Testnet only" beside it, then the links. On phones: brand row, then one row of links.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/ui/Logo";
 
 export async function Footer() {
   const t = await getTranslations("shell");
+  const tl = await getTranslations("legal.footer");
   return (
     <footer className="zp-foot zp-container">
       <div className="zp-foot__in">
-        <Logo href={null} className="mr-auto" />
-        <span>{t("footerNote")}</span>
-        <Link href="/dashboard" className="inline-flex min-h-11 items-center">{t("organizers")}</Link>
-        <Link href="/#who" className="inline-flex min-h-11 items-center">{t("whoTitle")}</Link>
-        <a href="https://github.com/Blckk699/zpass" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center">GitHub</a>
+        <div className="zp-foot__brand">
+          <Logo href={null} />
+          <span>{t("footerNote")}</span>
+        </div>
+        <nav className="zp-foot__nav" aria-label={t("footerNavLabel")}>
+          <Link href="/dashboard">{t("organizers")}</Link>
+          <Link href="/#who">{t("whoTitle")}</Link>
+          <Link href="/privacy">{tl("privacy")}</Link>
+          <Link href="/terms">{tl("terms")}</Link>
+          <a href="https://github.com/Blckk699/zpass" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
       </div>
     </footer>
   );

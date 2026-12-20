@@ -11,6 +11,10 @@ export type OfferPublic = {
   goalKzt: number | null;
   capacity: number | null;
   startsAt: number | null;
+  /** Where an event happens (optional). */
+  venue: string | null;
+  /** Memberships (#41): days a paid pass stays valid; null for one-off offers. */
+  validityDays: number | null;
   minConf: number;
   organizerId: string;
 };

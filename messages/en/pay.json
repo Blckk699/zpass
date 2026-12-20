@@ -36,7 +36,7 @@
   "underpaidBody": "Send the difference to the same address. The pass appears when the total covers the price.",
   "copy": "Copy",
   "openWalletRest": "Open in wallet: {zec} ZEC",
-  "underpaidNote": "The testnet demo has no refunds. The organizer sees this order as underpaid.",
+  "underpaidNote": "The testnet demo has no refunds. The seller sees this order as underpaid.",
   "newPrice": "Get a new price",
   "newPriceError": "Could not start a new order. Try again.",
   "payOld": "Pay the old amount anyway",

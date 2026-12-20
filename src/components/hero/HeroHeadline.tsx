@@ -4,7 +4,10 @@
 // The word order matches the hero art scenes (src/components/hero/scenes.ts); `onIndexChange` reports which
 // word is being typed so the art can follow.
 import { useEffect, useRef, useState } from "react";
+import { Onest } from "next/font/google";
 import s from "./HeroHeadline.module.css";
+
+const heroFont = Onest({ subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["700", "800"], display: "swap" });
 
 const HOLD_MS = 2200;
 const DELETE_MS = 40;
@@ -89,7 +92,7 @@ export function HeroHeadline({
 }) {
   const { text } = useTypewriter(words, onIndexChange);
   return (
-    <h1 id={id} aria-label={label} className={s.h1}>
+    <h1 id={id} aria-label={label} className={s.h1} style={{ fontFamily: heroFont.style.fontFamily }}>
       <span aria-hidden className={s.line}>
         {before ? `${before} ` : null}
         <span className={s.typed}>

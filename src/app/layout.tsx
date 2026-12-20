@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Golos_Text, JetBrains_Mono, Unbounded } from "next/font/google";
+import { Golos_Text, JetBrains_Mono, Onest } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Header } from "@/components/shell/Header";
@@ -14,13 +14,23 @@ const golos = Golos_Text({
   variable: "--font-golos",
   display: "swap",
 });
-// Design v3 display face: headlines and the wordmark. Its cyrillic-ext subset carries the Kazakh letters too.
-const unbounded = Unbounded({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], weight: ["700"], variable: "--font-unbounded", display: "swap" });
+// Display face (v4): Onest 800 for headlines and the wordmark. Unlike Unbounded it has the Kazakh letters
+// (ә ғ қ ң ө ұ ү һ), so Kazakh headlines no longer fall back to a system serif.
+const onest = Onest({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], weight: ["700", "800"], variable: "--font-onest", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains", display: "swap" });
 
+const DESCRIPTION = "Tickets, stream donations, courses and memberships paid in shielded ZEC. The money goes straight to the seller, and the pass is a key in your browser.";
+const SITE = process.env.ZPASS_PUBLIC_URL || "https://zpass.systm.kz";
+
+// Icons and the share image come from the file conventions next to this file (icon.svg, apple-icon.tsx,
+// opengraph-image.tsx).
 export const metadata: Metadata = {
-  title: { default: "ZPass", template: "%s · ZPass" },
-  description: "Pay in shielded ZEC and get an anonymous pass: a key in your browser. No email, no account.",
+  metadataBase: new URL(SITE),
+  title: { default: "ZPass · pay with no name, no sign-up", template: "%s · ZPass" },
+  description: DESCRIPTION,
+  applicationName: "ZPass",
+  openGraph: { type: "website", siteName: "ZPass", title: "ZPass · pay with no name, no sign-up", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "ZPass · pay with no name, no sign-up", description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
@@ -33,7 +43,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${golos.variable} ${unbounded.variable} ${jetbrains.variable} h-full`}>
+    <html lang={locale} className={`${golos.variable} ${onest.variable} ${jetbrains.variable} h-full`}>
       <body className="zp flex min-h-full flex-col">
         <NextIntlClientProvider>
           <Header />
