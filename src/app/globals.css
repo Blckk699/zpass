@@ -747,7 +747,7 @@
   .zp-scene--fund { right: 0; left: 0; bottom: 0; width: auto; height: 170px; --glow: rgba(98,204,151,0.35); }
   .zp-scene--fund .zp-scene__glow { inset: auto -4% -30% auto; width: 60%; height: 140%; }
   .zp-scene--fund .zp-scene__panel { width: 214px; left: 14px; bottom: -50px; transform: rotate(-4deg); }
-  .zp-scene--fund .zp-scene__coins { width: 190px; right: -16px; bottom: -14px; }
+  .zp-scene--fund .zp-scene__coins { width: 150px; right: -10px; bottom: -18px; }
   /* one loose coin, out of focus behind the stack (depth of field), on the same tilt as the stack */
   .zp-scene--fund .zp-scene__drop { width: 40px; right: 118px; top: 10px; transform: rotate(-6deg); filter: blur(1.2px) drop-shadow(0 10px 8px rgba(2,26,16,0.4)); opacity: 0.92; animation: zp-float 6s ease-in-out infinite alternate; }
   @media (max-width: 63.99rem) { .zp-case--wide { padding-bottom: 176px; } }
@@ -879,8 +879,8 @@
   .zp-moreart__trail { animation: zp-dash 1.6s linear infinite; }
 
   /* who sees what: the orbits turn slowly, the chips ride them out of phase, the shield casts a breathing shadow */
-  .zp-whoart__orbit ellipse { transform-box: fill-box; transform-origin: center; animation: zp-orbit 60s linear infinite; }
-  .zp-whoart__orbit ellipse + ellipse { animation-duration: 40s; animation-direction: reverse; }
+  .zp-whoart__orbit ellipse { animation: zp-orbit 3s linear infinite; }
+  .zp-whoart__orbit ellipse + ellipse { animation-duration: 4s; animation-direction: reverse; }
   .zp-whoart__chip { animation: zp-bob 5s ease-in-out infinite alternate; }
   .zp-whoart__chip--b { animation-delay: -1.7s; }
   .zp-whoart__chip--c { animation-delay: -3.3s; }
@@ -914,6 +914,6 @@
 @keyframes zp-peek { 0%, 15% { transform: translateY(14px); opacity: 0; } 38%, 75% { transform: none; opacity: 1; } 95%, 100% { transform: translateY(14px); opacity: 0; } }
 @keyframes zp-fly { from { transform: translate(-3px, 3px) rotate(-2deg); } to { transform: translate(4px, -5px) rotate(3deg); } }
 @keyframes zp-dash { to { stroke-dashoffset: -18; } }
-@keyframes zp-orbit { to { transform: rotate(360deg); } }
+@keyframes zp-orbit { to { stroke-dashoffset: -20; } }
 @keyframes zp-shadow { from { opacity: 0.6; transform: scaleX(0.88); } to { opacity: 1; transform: scaleX(1.06); } }
 @keyframes zp-rise { from { opacity: 0; translate: 0 var(--rise, 36px); } }

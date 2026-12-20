@@ -153,6 +153,7 @@ export function Shield({ tone = "green", className, label }: ArtProps & { tone?:
           <stop offset="1" stopColor={t.in2} />
         </linearGradient>
         <clipPath id={`${id}c`}><path d={SHIELD_IN} /></clipPath>
+        <filter id={`${id}g`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
       </defs>
       {EXTRUDE.map((k) => <path key={k} d={SHIELD} transform={`translate(${k * 0.6} ${k})`} fill={t.side} />)}
       <path d={SHIELD} transform="translate(6 10)" fill="none" stroke={t.bounce} strokeWidth="1.5" opacity="0.45" />
@@ -167,7 +168,8 @@ export function Shield({ tone = "green", className, label }: ArtProps & { tone?:
       <path d="M41 62l14 14 25-28" transform="translate(1.5 3)" fill="none" stroke={t.markLo} strokeWidth="9.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
       <path d="M41 62l14 14 25-28" fill="none" stroke={t.mark} strokeWidth="9.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M41.5 60.5l13.5 13.5 24-27" fill="none" stroke={t.markHi} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
-      <path d="M22 28.5l32-11.2" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" opacity="0.5" />
+      <ellipse cx="40" cy="30" rx="20" ry="7" transform="rotate(-20 40 30)" fill="#FFFFFF" opacity="0.32" filter={`url(#${id}g)`} />
+      <path d="M22 28.5l32-11.2" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
       <path d="M20 36v14" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.28" />
     </Svg>
   );
