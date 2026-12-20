@@ -1,7 +1,8 @@
 // Landing (design v3). A gold hero with the tilted pass, three steps, the three offer types as coloured blocks,
 // who-sees-what with trust points, the limits, and one call each for buyers and organizers.
 import { getTranslations } from "next-intl/server";
-import { CoinStack, Padlock, Shield, Ticket3D, TicketStack } from "@/components/art";
+import { CoinStack, Padlock, Shield, TicketStack } from "@/components/art";
+import { HeroArt } from "@/components/hero/HeroArt";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
@@ -38,15 +39,7 @@ export default async function Home() {
                 ))}
               </ul>
             </div>
-            <Ticket3D
-              label={t("passArt", { title: t("sample.title") })}
-              kind={t("sample.type")}
-              title={t("sample.title")}
-              meta={t("sample.meta")}
-              yours={t("sample.yours")}
-              paid={t("sample.paid")}
-              number={["3766", "1418", "5395", "cd8c"]}
-            />
+            <HeroArt />
           </div>
         </section>
       </div>
