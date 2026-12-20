@@ -677,6 +677,7 @@
   .zp-foot__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); }
   .zp-foot__nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
   .zp-foot a:hover { color: var(--text); }
+  .zp-foot__made { flex-basis: 100%; margin-top: var(--space-2); text-align: center; font-size: 12px; line-height: 16px; color: var(--text-muted); }
   @media (max-width: 39.99rem) { .zp-foot__in { flex-direction: column; align-items: flex-start; gap: var(--space-1); } .zp-foot__brand { width: 100%; justify-content: space-between; } .zp-foot__nav { gap: 0 20px; } }
 
   /* v4: trust strip under the hero, the row of four more uses, the offer page "what you get" block, the stream mock */

@@ -32,10 +32,18 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   if (!org) {
     return (
       <main className="zp-split">
-        <section className="zp-panel justify-center" aria-labelledby="out-h">
+        <section className="zp-block gap-6 lg:min-h-[440px]" aria-labelledby="out-h">
           <h1 id="out-h" className="text-display-md lg:text-display-lg">{t("loggedOutTitle")}</h1>
           <p className="text-body-lg text-text-muted">{t("loggedOutBody")}</p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <ol className="flex flex-col gap-3 text-body-lg">
+            {(["a", "b", "c"] as const).map((k, i) => (
+              <li key={k} className="flex items-start gap-3">
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[#17150F] text-[12px] font-semibold text-[#F4B728]" aria-hidden>{i + 1}</span>
+                {t(`outSteps.${k}`)}
+              </li>
+            ))}
+          </ol>
+          <div className="mt-auto flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
             <ButtonLink href="/login#create" variant="primary" size="lg" className="max-sm:w-full">{t("createCta")}</ButtonLink>
             <ButtonLink href="/login" size="lg" className="max-sm:w-full">{t("signInCta")}</ButtonLink>
           </div>

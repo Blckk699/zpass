@@ -226,5 +226,6 @@
       "a": "Yes. ZPass runs on Zcash testnet only: you pay with test TAZ and no real money moves. Prices in tenge are indicative."
     }
   },
-  "stepLabel": "Step"
+  "stepLabel": "Step",
+  "footerMade": "Built by syst.m at the Zcash Build Weekend hackathon · Kazakhstan, December 2026 · open source under MIT"
 }

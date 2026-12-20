@@ -68,5 +68,10 @@
   "loggedOutLinkLabel": "Your sign-in link looks like this",
   "createCta": "Create an organizer",
   "signInCta": "Sign in",
-  "loggedOutHave": "Already have one? Open the private sign-in link you saved. It looks like this:"
+  "loggedOutHave": "Already have one? Open the private sign-in link you saved. It looks like this:",
+  "outSteps": {
+    "a": "Create an organizer: a name and your wallet's viewing key",
+    "b": "Save your private sign-in link",
+    "c": "Create an event, course or fundraiser and share the link"
+  }
 }
