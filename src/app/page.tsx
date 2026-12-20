@@ -246,7 +246,7 @@ export default async function Home() {
 
       <section className="zp-container flex flex-col gap-8" aria-labelledby="faq">
         <h2 id="faq" className="text-display-md lg:text-display-lg scroll-mt-6">{t("faqTitle")}</h2>
-        <div className="flex flex-col border-t border-line">
+        <div className="flex flex-col">
           {FAQ.map((k) => (
             <details key={k} className="group border-b border-line">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-title-md [&::-webkit-details-marker]:hidden">

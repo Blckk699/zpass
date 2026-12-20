@@ -953,7 +953,7 @@
   .zp-more__card h4 { font-size: 22px; line-height: 27px; }
   .zp-more__card .zp-btn { background: color-mix(in oklab, var(--tint) 16%, var(--surface-strong)); }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .zp-more__card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 40%, transparent), 0 22px 32px -22px color-mix(in oklab, var(--tint) 55%, #17150F); }
+    /* no hover lift on the small cards (owner) */
   }
 
   /* who sees what: role avatars, eye chips, and a hatched "doesn't see" column that reads as redacted */
