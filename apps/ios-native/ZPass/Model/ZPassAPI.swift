@@ -164,7 +164,9 @@ nonisolated enum OfferPage {
             facts[clean(m[0])] = clean(m[1])
         }
         let seats = all(#"text-muted">((?:Осталось|Мест|Продано|Все места)[^<]*)<"#, in: html).first?.first.map(clean)
-        let soldOut = html.contains("Мест нет") || html.contains("Все места оплачены") || (seats?.contains("Осталось 0 ") ?? false)
+        // Sold out = the seat counter says 0 left. (Strings like «Мест нет» also live in the page's i18n payload.)
+        let left = seats.flatMap { first(#"(\d+)"#, in: $0) }.flatMap(Int.init)
+        let soldOut = left == 0
         return Offer(
             id: id, slug: slug, title: title,
             kind: first(#"zp-tag">([^<]+)<"#, in: html).map(clean) ?? "Событие",
@@ -172,7 +174,7 @@ nonisolated enum OfferPage {
             when: facts["Когда"] ?? facts["Действует"],
             venue: facts["Где"],
             about: first(#"zp-prose"><p[^>]*>(.*?)</p>"#, in: html).map(clean),
-            priceKzt: first(#"zp-price__kzt">([^<]+)<"#, in: html).map(clean),
+            priceKzt: first(#"zp-price__kzt">([^<]+)<"#, in: html).map { clean($0).replacingOccurrences(of: "\u{202F}", with: "\u{00A0}") },
             priceZec: first(#"zp-price__zec"><i>≈</i>\s*(?:<!-- -->)?([0-9.]+)"#, in: html),
             seats: seats,
             soldOut: soldOut

@@ -11,7 +11,6 @@ struct PaymentView: View {
     @State private var qrShown = false
     @State private var celebrate = 0
     @State private var copiedTick = 0
-    @State private var rippleOrigin: CGPoint = .init(x: 200, y: 300)
 
     var body: some View {
         ZStack {
@@ -34,8 +33,6 @@ struct PaymentView: View {
             }
             ConfettiView(burst: celebrate).ignoresSafeArea()
         }
-        .ripple(at: rippleOrigin, trigger: celebrate)
-        .onGeometryChange(for: CGPoint.self) { CGPoint(x: $0.size.width / 2, y: $0.size.height * 0.32) } action: { rippleOrigin = $0 }
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: celebrate)
         .sensoryFeedback(.impact(weight: .light), trigger: copiedTick)
@@ -53,6 +50,8 @@ struct PaymentView: View {
             let fresh = await model.refresh(orderId)
             if fresh?.status == .paid {
                 if before != .paid {
+                    // Let the card land first, so its ripple has something to ripple.
+                    try? await Task.sleep(for: .milliseconds(250))
                     withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) { celebrate += 1 }
                 }
                 return
@@ -175,6 +174,7 @@ struct PaymentView: View {
     private func paid(_ pass: Pass) -> some View {
         VStack(spacing: 20) {
             PassCardView(pass: pass)
+                .ripple(at: .center, trigger: celebrate)
                 .transition(.asymmetric(insertion: .scale(scale: 0.6).combined(with: .opacity).combined(with: .offset(y: 60)),
                                         removal: .opacity))
             Button {

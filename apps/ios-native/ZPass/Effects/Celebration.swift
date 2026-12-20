@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Ripple from `origin` every time `trigger` changes.
 struct RippleEffect<T: Equatable>: ViewModifier {
-    var origin: CGPoint
+    var origin: UnitPoint
     var trigger: T
     var duration: TimeInterval = 2.2
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -13,9 +13,10 @@ struct RippleEffect<T: Equatable>: ViewModifier {
             content
         } else {
             content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { [origin, duration] view, elapsed in
-                view.visualEffect { effect, _ in
-                    effect.layerEffect(
-                        ShaderLibrary.ripple(.float2(origin), .float(elapsed), .float(14), .float(16), .float(4), .float(1100)),
+                view.visualEffect { effect, proxy in
+                    let o = CGPoint(x: proxy.size.width * origin.x, y: proxy.size.height * origin.y)
+                    return effect.layerEffect(
+                        ShaderLibrary.ripple(.float2(o), .float(elapsed), .float(14), .float(16), .float(4), .float(1100)),
                         maxSampleOffset: CGSize(width: 14, height: 14),
                         isEnabled: elapsed > 0 && elapsed < duration)
                 }
@@ -28,7 +29,7 @@ struct RippleEffect<T: Equatable>: ViewModifier {
 }
 
 extension View {
-    func ripple<T: Equatable>(at origin: CGPoint, trigger: T) -> some View {
+    func ripple<T: Equatable>(at origin: UnitPoint = .center, trigger: T) -> some View {
         modifier(RippleEffect(origin: origin, trigger: trigger))
     }
 }

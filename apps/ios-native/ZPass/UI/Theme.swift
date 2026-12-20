@@ -29,7 +29,7 @@ extension Color {
 }
 
 extension Font {
-    static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .default).width(.condensed) }
+    static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .default) }
     static func headline(_ size: CGFloat) -> Font { .system(size: size, weight: .bold, design: .default) }
     static func mono(_ size: CGFloat, weight: Font.Weight = .medium) -> Font { .system(size: size, weight: weight, design: .monospaced) }
 }
@@ -83,18 +83,19 @@ struct BrandBackground: View {
     }
 
     private var colors: [Color] {
-        let k = intensity
+        // Opaque stops only: translucent mesh colours turn grey over the window.
+        let k = min(1, intensity - 1)  // 0 normally, up to 1 for celebratory screens
         if scheme == .dark {
             return [
                 .zNight, Color(hex: 0x2A2210), .zNight,
-                Color(hex: 0x1C1A14), Color.zYellow.opacity(0.22 * k), Color(hex: 0x14120D),
+                Color(hex: 0x1C1A14), k > 0 ? Color(hex: 0x4A3A0E) : Color(hex: 0x3A2E0C), Color(hex: 0x14120D),
                 .zNight, Color(hex: 0x231C0C), .zNight,
             ]
         }
         return [
-            .zCream, Color.zYellow.opacity(0.28 * k), .zPaper,
-            .zPaper, Color(hex: 0xFBEBC2), .zCream,
-            Color(hex: 0xF7E3A8).opacity(0.8 * k), .zCream, Color.zYellow.opacity(0.18 * k),
+            .zCream, k > 0 ? Color(hex: 0xF9D872) : Color(hex: 0xFBE6A6), .zPaper,
+            .zPaper, Color(hex: 0xFCEFC8), .zCream,
+            Color(hex: 0xF8E4AE), .zCream, Color(hex: 0xFBEBC0),
         ]
     }
 }
