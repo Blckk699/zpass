@@ -28,20 +28,22 @@ export default async function Home() {
       <div className="mx-auto w-full max-w-[1440px] px-2 md:px-4">
         <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
           <div className="zp-hero__in">
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
               <HeroHeadline
                 id="hero-h"
                 words={h.raw("words") as string[]}
+                before={h("before")}
+                after={h("after")}
                 tail={h("tail")}
                 label={h("a11y")}
               />
               <p className="zp-hero__lead">{h("lead")}</p>
-              <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-2 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
                 <ButtonLink href="/login" variant="primary" size="lg">{h("create")}</ButtonLink>
                 <ButtonLink href="#how" size="lg">{h("how")}</ButtonLink>
+                <Link href="/o/demo-meetup" className="px-2 py-2 text-[15px] font-semibold hover:opacity-70">{h("demo")} →</Link>
               </div>
-              <Link href="/o/demo-meetup" className="w-fit text-[15px] font-semibold underline underline-offset-4 decoration-1 hover:decoration-2">{h("demo")} →</Link>
-              <ul className="zp-pills mt-1">
+              <ul className="zp-pills mt-1 justify-center lg:justify-start">
                 {POINTS.map((p) => (
                   <li key={p}><Tick />{h(`points.${p}`)}</li>
                 ))}

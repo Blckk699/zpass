@@ -1,59 +1,102 @@
 "use client";
-// Landing hero headline: line 1 rotates through what you can sell (tickets, donations, courses, memberships),
-// line 2 keeps the core ("with no name, no sign-up"). Screen readers get one stable sentence.
-// The word order matches the hero art scenes (src/components/hero/scenes.ts), so both can share `active`.
-import { useEffect, useState } from "react";
+// Landing hero headline. Line 1: "Pay for" plus a typewriter word (tickets, donations, courses, memberships);
+// line 2: the core "with no name, no sign-up". Screen readers get one stable sentence.
+// The word order matches the hero art scenes (src/components/hero/scenes.ts); `onIndexChange` reports which
+// word is being typed so the art can follow.
+import { useEffect, useRef, useState } from "react";
 import s from "./HeroHeadline.module.css";
 
-export const HERO_INTERVAL_MS = 3200;
+const HOLD_MS = 2200;
+const DELETE_MS = 40;
+const TYPE_MS = 75;
 
-/** Cycles 0..count-1 every HERO_INTERVAL_MS; stops under reduced motion and while the tab is hidden. */
-export function useHeroCycle(count: number): number {
-  const [i, setI] = useState(0);
+/** Types words[i], holds, deletes it, types the next one. Static under reduced motion; pauses in hidden tabs. */
+export function useTypewriter(words: string[], onIndexChange?: (i: number) => void) {
+  const [state, setState] = useState({ i: 0, text: words[0] ?? "" });
+  const cb = useRef(onIndexChange);
   useEffect(() => {
-    if (count < 2) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) return;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const start = () => {
-      if (timer || document.hidden) return;
-      timer = setInterval(() => setI((n) => (n + 1) % count), HERO_INTERVAL_MS);
+    cb.current = onIndexChange;
+  }, [onIndexChange]);
+
+  useEffect(() => {
+    if (words.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let i = 0;
+    let text = words[0];
+    let phase: "hold" | "delete" | "type" = "hold";
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let alive = true;
+
+    const step = () => {
+      if (!alive) return;
+      if (document.hidden) {
+        timer = setTimeout(step, 500);
+        return;
+      }
+      if (phase === "hold") {
+        phase = "delete";
+        timer = setTimeout(step, DELETE_MS);
+        return;
+      }
+      if (phase === "delete") {
+        if (text.length > 0) {
+          text = text.slice(0, -1);
+          setState({ i, text });
+          timer = setTimeout(step, DELETE_MS);
+          return;
+        }
+        i = (i + 1) % words.length;
+        cb.current?.(i);
+        phase = "type";
+      }
+      const target = words[i];
+      if (text.length < target.length) {
+        text = target.slice(0, text.length + 1);
+        setState({ i, text });
+        timer = setTimeout(step, TYPE_MS);
+        return;
+      }
+      phase = "hold";
+      timer = setTimeout(step, HOLD_MS);
     };
-    const stop = () => {
-      if (timer) clearInterval(timer);
-      timer = undefined;
-    };
-    const onVis = () => (document.hidden ? stop() : start());
-    start();
-    document.addEventListener("visibilitychange", onVis);
+
+    timer = setTimeout(step, HOLD_MS);
     return () => {
-      stop();
-      document.removeEventListener("visibilitychange", onVis);
+      alive = false;
+      if (timer) clearTimeout(timer);
     };
-  }, [count]);
-  return i;
+  }, [words]);
+
+  return state;
 }
 
 export function HeroHeadline({
   id,
   words,
+  before,
+  after,
   tail,
   label,
-  active,
+  onIndexChange,
 }: {
   id?: string;
   words: string[];
+  before?: string;
+  after?: string;
   tail: string;
   label: string;
-  /** Controlled index (when the art drives the timer); otherwise the headline cycles on its own. */
-  active?: number;
+  onIndexChange?: (i: number) => void;
 }) {
-  const own = useHeroCycle(active === undefined ? words.length : 0);
-  const i = (active ?? own) % words.length;
+  const { text } = useTypewriter(words, onIndexChange);
   return (
     <h1 id={id} aria-label={label} className={s.h1}>
       <span aria-hidden className={s.line}>
-        <span key={i} className={s.word}>{words[i]}</span>
+        {before ? `${before} ` : null}
+        <span className={s.typed}>
+          <span className={s.word}>{text || "\u200b"}</span>
+          <span className={s.caret} />
+        </span>
+        {after ? ` ${after}` : null}
       </span>
       <span aria-hidden className={s.tail}>{tail}</span>
     </h1>
