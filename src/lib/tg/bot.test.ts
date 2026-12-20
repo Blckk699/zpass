@@ -331,7 +331,7 @@ describe("#66 hardening", () => {
 describe("#66 split shares", () => {
   it("never gives one share to two payers, and needs the claim token to ask for a share again", async () => {
     db.insert(schema.tgOrganizerUsers).values({ tgUserId: String(ORGUSER), organizerId: "org", linkedAt: T0 }).run();
-    const { id } = createRequest(db, { organizerId: "org", tgUserId: String(ORGUSER), parsed: { ok: true, currency: "zec", amountZat: 3_000_000, parts: 2, note: "" } }, T0);
+    const { id } = createRequest(db, { organizerId: "org", tgUserId: String(ORGUSER), parsed: { ok: true, currency: "zec", amountZat: 3_000_000n, parts: 2, note: "" } }, T0);
     let n = 0;
     const zecd = { newAddress: async () => `utest1race${++n}` };
     const d = { zecd, rate: async () => 150_000, now: T0 };
