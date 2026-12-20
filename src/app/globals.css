@@ -516,7 +516,7 @@
   [class*="text-display-"], .zp-logo, .zp-display { font-family: var(--zp-display); }
   .zp-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; line-height: 24px; letter-spacing: -0.035em; }
   .zp-logo--lg { font-size: 42px; line-height: 48px; }
-  .zp-logo__mark { width: 28px; height: 28px; flex: none; }
+  .zp-logo__mark { width: 32px; height: 32px; flex: none; }
   .zp-logo--lg .zp-logo__mark { width: 52px; height: 52px; }
   .zp-net { padding: 2px 8px; border-radius: 999px; background: var(--surface); }
 
