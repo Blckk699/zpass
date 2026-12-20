@@ -1,5 +1,5 @@
 // The hero art scenes, in the order the hero headline rotates through them. `active` indexes this list.
-export const HERO_SCENES = ["ticket", "donation", "course", "membership"] as const;
+export const HERO_SCENES = ["ticket", "donation", "course", "membership", "fundraiser", "split"] as const;
 export type HeroScene = (typeof HERO_SCENES)[number];
 
 /** How long one scene stays up when HeroArt runs its own timer. The headline owns the timer otherwise. */
