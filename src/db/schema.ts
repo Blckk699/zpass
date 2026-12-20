@@ -125,3 +125,112 @@ export const syncState = sqliteTable("sync_state", {
   lastSyncAt: integer("last_sync_at").notNull(),
   lastError: text("last_error"),
 });
+
+// ---- Telegram bot (#39 paid channel access, #40 payment requests). Telegram ids are stored as text. ----
+
+/** Bot process state (key/value): `username` from getMe, `heartbeat` (ms). The web app reads it to build t.me links. */
+export const tgState = sqliteTable("tg_state", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});
+
+export type TgCodeKind = "user" | "chat";
+
+/** One-time codes shown on /dashboard/telegram: `user` links the organizer's Telegram account, `chat` links an offer to a chat. */
+export const tgLinkCodes = sqliteTable("tg_link_codes", {
+  code: text("code").primaryKey(),
+  kind: text("kind").$type<TgCodeKind>().notNull(),
+  organizerId: text("organizer_id")
+    .notNull()
+    .references(() => organizers.id),
+  offerId: text("offer_id").references(() => offers.id),
+  expiresAt: integer("expires_at").notNull(),
+  usedAt: integer("used_at"),
+  createdAt: integer("created_at").notNull(),
+});
+
+/** Telegram account → organizer (who may create payment requests in the bot). */
+export const tgOrganizerUsers = sqliteTable("tg_organizer_users", {
+  tgUserId: text("tg_user_id").primaryKey(),
+  organizerId: text("organizer_id")
+    .notNull()
+    .references(() => organizers.id),
+  linkedAt: integer("linked_at").notNull(),
+});
+
+/** Offer → Telegram channel/group the bot admits paid passes to. */
+export const tgChats = sqliteTable("tg_chats", {
+  offerId: text("offer_id")
+    .primaryKey()
+    .references(() => offers.id),
+  chatId: text("chat_id").notNull(),
+  chatTitle: text("chat_title"),
+  linkedAt: integer("linked_at").notNull(),
+});
+
+export type TgJoinStatus = "open" | "ok" | "rejected" | "expired";
+
+/** A join challenge: the buyer signs `ZPASS1|telegram|<id>|<offerId>` on /tg/join/<id>; the bot then sends an invite. */
+export const tgJoins = sqliteTable("tg_joins", {
+  id: text("id").primaryKey(), // 32 random bytes, hex
+  offerId: text("offer_id")
+    .notNull()
+    .references(() => offers.id),
+  tgUserId: text("tg_user_id").notNull(),
+  status: text("status").$type<TgJoinStatus>().notNull().default("open"),
+  rejectReason: text("reject_reason"),
+  orderId: text("order_id"),
+  inviteSentAt: integer("invite_sent_at"),
+  expiresAt: integer("expires_at").notNull(),
+  createdAt: integer("created_at").notNull(),
+});
+
+/** One pass = one Telegram account. Keyed by the pass fingerprint, never by names. */
+export const tgPassBindings = sqliteTable("tg_pass_bindings", {
+  passFingerprint: text("pass_fingerprint").primaryKey(),
+  offerId: text("offer_id")
+    .notNull()
+    .references(() => offers.id),
+  tgUserId: text("tg_user_id").notNull(),
+  boundAt: integer("bound_at").notNull(),
+});
+
+export type TgCurrency = "kzt" | "zec";
+
+/** A payment request made in the bot. Funds go to fresh addresses of the requester's own watch-only wallet. */
+export const tgRequests = sqliteTable("tg_requests", {
+  id: text("id").primaryKey(),
+  organizerId: text("organizer_id")
+    .notNull()
+    .references(() => organizers.id),
+  tgUserId: text("tg_user_id").notNull(),
+  currency: text("currency").$type<TgCurrency>().notNull(),
+  amountKzt: integer("amount_kzt"), // kzt requests: total in tenge
+  amountZat: integer("amount_zat"), // zec requests: total in zatoshis
+  note: text("note").notNull().default(""),
+  parts: integer("parts").notNull().default(1), // group split: number of shares
+  createdAt: integer("created_at").notNull(),
+});
+
+export type TgSlotStatus = "open" | "awaiting" | "seen" | "paid";
+
+/** One share of a request. Address and quote are allocated when a payer claims it. */
+export const tgRequestSlots = sqliteTable(
+  "tg_request_slots",
+  {
+    requestId: text("request_id")
+      .notNull()
+      .references(() => tgRequests.id),
+    idx: integer("idx").notNull(),
+    address: text("address").unique(),
+    quoteZat: integer("quote_zat"),
+    rateKzt: real("rate_kzt"),
+    status: text("status").$type<TgSlotStatus>().notNull().default("open"),
+    receivedZat: integer("received_zat").notNull().default(0),
+    claimedAt: integer("claimed_at"),
+    paidAt: integer("paid_at"),
+    notifiedAt: integer("notified_at"),
+  },
+  (t) => [primaryKey({ columns: [t.requestId, t.idx] })],
+);
