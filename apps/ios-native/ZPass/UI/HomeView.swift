@@ -8,6 +8,7 @@ extension EnvironmentValues {
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.zoomNamespace) private var zoom
+    @Environment(TiltMotion.self) private var motion
     @State private var appeared = false
 
     var body: some View {
@@ -45,6 +46,8 @@ struct HomeView: View {
             }
         }
         .task { await model.refreshPending() }
+        .onAppear { motion.start() }
+        .onDisappear { motion.stop() }
         .onAppear { withAnimation(.spring(response: 0.6, dampingFraction: 0.85).delay(0.05)) { appeared = true } }
     }
 

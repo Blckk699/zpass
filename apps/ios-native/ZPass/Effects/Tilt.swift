@@ -35,6 +35,7 @@ final class TiltMotion {
         guard users == 0 else { return }
         manager.stopDeviceMotionUpdates()
         reference = nil
+        hasSensor = false   // back to the slow sway until a screen asks for the gyro again
     }
 
     /// Re-centre on the current pose (e.g. when a card opens).
