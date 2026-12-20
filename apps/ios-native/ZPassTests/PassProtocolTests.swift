@@ -90,4 +90,22 @@ struct PassProtocolTests {
         #expect(meta.title == "Zcash Almaty Meetup")
         #expect(meta.when == "27 декабря, 19:00")
     }
+
+    /// The page also carries the whole i18n payload, which contains «Мест нет» / «Все места оплачены» even when
+    /// seats are left. Sold out is decided by the seat counter only.
+    @Test(arguments: [
+        ("Осталось 42 из 50", false),
+        ("Осталось 1 из 50", false),
+        ("Осталось 0 из 50", true),
+    ])
+    func `sold out follows the seat counter, not i18n strings`(counter: String, soldOut: Bool) throws {
+        let html = """
+        <title>Zcash Almaty Meetup · ZPass</title>\
+        <p class="text-body text-text-muted">\(counter)</p>\
+        {\\"offerId\\":\\"87ad\\"} {\\"soldOut\\":\\"Мест нет\\",\\"soldOutHint\\":\\"Все места оплачены.\\"}
+        """
+        let o = try #require(OfferPage.parse(html: html, slug: "demo-meetup"))
+        #expect(o.seats == counter)
+        #expect(o.soldOut == soldOut)
+    }
 }
