@@ -1,0 +1,546 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1FCF16478DC4C7FB7943E677 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 7C45A106FD0AA20EB86B5616 /* Shaders.metal */; };
+		302DD5800235C1DA75C7F424 /* PassProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59DB544C89252B6F6569C0C6 /* PassProtocolTests.swift */; };
+		3096440121CF371D01084D14 /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D45697173B4F2D2C4E971EF6 /* Sheets.swift */; };
+		3EA2BFE0BA53B1F02F993DC8 /* PassDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DE3600814A6B6466F652DB0 /* PassDetailView.swift */; };
+		4679A6B22ABF6392805C32ED /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E693A3E5C8FC3D47786CE4E /* Theme.swift */; };
+		605F9A20485D0019518B422A /* ZPassAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A94082A644B99DB9415791CF /* ZPassAPI.swift */; };
+		849E39368B35CB686B558506 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19BBD4D0F7A9326F790D40C /* AppModel.swift */; };
+		86D173FD112D6CBC882A125D /* Celebration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7C0466EC3A75ACDD1B3603 /* Celebration.swift */; };
+		B21B121D1B1102F0652D1216 /* CheckinFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5F570FF8394F1B6BED4EEC /* CheckinFlowView.swift */; };
+		B4DFFA10143D7B7C292A95B5 /* PaymentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1DC4CEF9B12B028980CB1A9 /* PaymentView.swift */; };
+		C90F0C507DF349B2F3B919F8 /* PassProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE467C92BE58468E9265852F /* PassProtocol.swift */; };
+		D0F2164F5049F42540675813 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02E66581CDD4EC118315DF75 /* HomeView.swift */; };
+		D2ACEFECFA37B6A6FEA7104C /* Tilt.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAACC103447A776E8CF227FF /* Tilt.swift */; };
+		D8A11B28F3BC370952E01A00 /* PassCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A5379DACA912F4733F5449 /* PassCardView.swift */; };
+		E4681EC7BCBA28564186CBCB /* ZPassApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6A698C0256B6C9611AD0A52 /* ZPassApp.swift */; };
+		EFA8B329F056BC6CA82525DB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EF96288C1B7D15B5D8762B69 /* Assets.xcassets */; };
+		F0B5D46AAE337D411C24A6E4 /* PassStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 120F65D0055A1C03F955E8E1 /* PassStore.swift */; };
+		F233FDE66A931412692EB924 /* OfferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5059AF612325BE91C76B58D5 /* OfferView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EFB4562CEBFC104480664DE7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 54E5A98ED339592811051D10 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7A37A8B1235292DB0F2F8A1;
+			remoteInfo = ZPass;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		02E66581CDD4EC118315DF75 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		0E693A3E5C8FC3D47786CE4E /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		120F65D0055A1C03F955E8E1 /* PassStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassStore.swift; sourceTree = "<group>"; };
+		1DE3600814A6B6466F652DB0 /* PassDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassDetailView.swift; sourceTree = "<group>"; };
+		1F403CD2110E1B211D478F1E /* ZPassTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ZPassTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5059AF612325BE91C76B58D5 /* OfferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfferView.swift; sourceTree = "<group>"; };
+		59DB544C89252B6F6569C0C6 /* PassProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassProtocolTests.swift; sourceTree = "<group>"; };
+		719A5FECB5353108D31D704C /* ZPass.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ZPass.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7C45A106FD0AA20EB86B5616 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
+		A19BBD4D0F7A9326F790D40C /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A624232DF894E8C1DFD009E2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A94082A644B99DB9415791CF /* ZPassAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZPassAPI.swift; sourceTree = "<group>"; };
+		AF5F570FF8394F1B6BED4EEC /* CheckinFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckinFlowView.swift; sourceTree = "<group>"; };
+		BE467C92BE58468E9265852F /* PassProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassProtocol.swift; sourceTree = "<group>"; };
+		CD7C0466EC3A75ACDD1B3603 /* Celebration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Celebration.swift; sourceTree = "<group>"; };
+		D45697173B4F2D2C4E971EF6 /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
+		D6A698C0256B6C9611AD0A52 /* ZPassApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZPassApp.swift; sourceTree = "<group>"; };
+		DAACC103447A776E8CF227FF /* Tilt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tilt.swift; sourceTree = "<group>"; };
+		EF96288C1B7D15B5D8762B69 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F1DC4CEF9B12B028980CB1A9 /* PaymentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentView.swift; sourceTree = "<group>"; };
+		F2A5379DACA912F4733F5449 /* PassCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassCardView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		32C43B1CA1C0A48036F9DA9F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				719A5FECB5353108D31D704C /* ZPass.app */,
+				1F403CD2110E1B211D478F1E /* ZPassTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		34A149B816829633156DAE24 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A19BBD4D0F7A9326F790D40C /* AppModel.swift */,
+				D6A698C0256B6C9611AD0A52 /* ZPassApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		5DCE91CF180F158777AF1135 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				BE467C92BE58468E9265852F /* PassProtocol.swift */,
+				120F65D0055A1C03F955E8E1 /* PassStore.swift */,
+				A94082A644B99DB9415791CF /* ZPassAPI.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		5FAB48A9ADDEEDE1D35B2E61 /* Effects */ = {
+			isa = PBXGroup;
+			children = (
+				CD7C0466EC3A75ACDD1B3603 /* Celebration.swift */,
+				7C45A106FD0AA20EB86B5616 /* Shaders.metal */,
+				DAACC103447A776E8CF227FF /* Tilt.swift */,
+			);
+			path = Effects;
+			sourceTree = "<group>";
+		};
+		77E57588589B902F41B187A7 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				AF5F570FF8394F1B6BED4EEC /* CheckinFlowView.swift */,
+				02E66581CDD4EC118315DF75 /* HomeView.swift */,
+				5059AF612325BE91C76B58D5 /* OfferView.swift */,
+				F2A5379DACA912F4733F5449 /* PassCardView.swift */,
+				1DE3600814A6B6466F652DB0 /* PassDetailView.swift */,
+				F1DC4CEF9B12B028980CB1A9 /* PaymentView.swift */,
+				D45697173B4F2D2C4E971EF6 /* Sheets.swift */,
+				0E693A3E5C8FC3D47786CE4E /* Theme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		7F8D88AB64645D51A0E08A4E = {
+			isa = PBXGroup;
+			children = (
+				FF4431F93CCEF58754F3E9A0 /* ZPass */,
+				DD185CABFCC69AC3FE298FF1 /* ZPassTests */,
+				32C43B1CA1C0A48036F9DA9F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C94FAA5233C66673786492F4 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				EF96288C1B7D15B5D8762B69 /* Assets.xcassets */,
+				A624232DF894E8C1DFD009E2 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		DD185CABFCC69AC3FE298FF1 /* ZPassTests */ = {
+			isa = PBXGroup;
+			children = (
+				59DB544C89252B6F6569C0C6 /* PassProtocolTests.swift */,
+			);
+			path = ZPassTests;
+			sourceTree = "<group>";
+		};
+		FF4431F93CCEF58754F3E9A0 /* ZPass */ = {
+			isa = PBXGroup;
+			children = (
+				34A149B816829633156DAE24 /* App */,
+				5FAB48A9ADDEEDE1D35B2E61 /* Effects */,
+				5DCE91CF180F158777AF1135 /* Model */,
+				C94FAA5233C66673786492F4 /* Resources */,
+				77E57588589B902F41B187A7 /* UI */,
+			);
+			path = ZPass;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6EF88608CA49056E1F5A5838 /* ZPassTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9588FD67C7C632FEE512EB77 /* Build configuration list for PBXNativeTarget "ZPassTests" */;
+			buildPhases = (
+				69580E941BDF67F4666F5D34 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C189B2F0E14D17B5F7584030 /* PBXTargetDependency */,
+			);
+			name = ZPassTests;
+			packageProductDependencies = (
+			);
+			productName = ZPassTests;
+			productReference = 1F403CD2110E1B211D478F1E /* ZPassTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D7A37A8B1235292DB0F2F8A1 /* ZPass */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E17B921A124B02AA29B273D5 /* Build configuration list for PBXNativeTarget "ZPass" */;
+			buildPhases = (
+				8631B0C98CBB5EDA572322C7 /* Sources */,
+				8C4EA3A06D7025FDACE91B00 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZPass;
+			packageProductDependencies = (
+			);
+			productName = ZPass;
+			productReference = 719A5FECB5353108D31D704C /* ZPass.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		54E5A98ED339592811051D10 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					6EF88608CA49056E1F5A5838 = {
+						DevelopmentTeam = 3DBLS39BPL;
+						ProvisioningStyle = Automatic;
+					};
+					D7A37A8B1235292DB0F2F8A1 = {
+						DevelopmentTeam = 3DBLS39BPL;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 8F4D6245D87F44F223E16BD1 /* Build configuration list for PBXProject "ZPass" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7F8D88AB64645D51A0E08A4E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 32C43B1CA1C0A48036F9DA9F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D7A37A8B1235292DB0F2F8A1 /* ZPass */,
+				6EF88608CA49056E1F5A5838 /* ZPassTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8C4EA3A06D7025FDACE91B00 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EFA8B329F056BC6CA82525DB /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		69580E941BDF67F4666F5D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				302DD5800235C1DA75C7F424 /* PassProtocolTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8631B0C98CBB5EDA572322C7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				849E39368B35CB686B558506 /* AppModel.swift in Sources */,
+				86D173FD112D6CBC882A125D /* Celebration.swift in Sources */,
+				B21B121D1B1102F0652D1216 /* CheckinFlowView.swift in Sources */,
+				D0F2164F5049F42540675813 /* HomeView.swift in Sources */,
+				F233FDE66A931412692EB924 /* OfferView.swift in Sources */,
+				D8A11B28F3BC370952E01A00 /* PassCardView.swift in Sources */,
+				3EA2BFE0BA53B1F02F993DC8 /* PassDetailView.swift in Sources */,
+				C90F0C507DF349B2F3B919F8 /* PassProtocol.swift in Sources */,
+				F0B5D46AAE337D411C24A6E4 /* PassStore.swift in Sources */,
+				B4DFFA10143D7B7C292A95B5 /* PaymentView.swift in Sources */,
+				1FCF16478DC4C7FB7943E677 /* Shaders.metal in Sources */,
+				3096440121CF371D01084D14 /* Sheets.swift in Sources */,
+				4679A6B22ABF6392805C32ED /* Theme.swift in Sources */,
+				D2ACEFECFA37B6A6FEA7104C /* Tilt.swift in Sources */,
+				605F9A20485D0019518B422A /* ZPassAPI.swift in Sources */,
+				E4681EC7BCBA28564186CBCB /* ZPassApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C189B2F0E14D17B5F7584030 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7A37A8B1235292DB0F2F8A1 /* ZPass */;
+			targetProxy = EFB4562CEBFC104480664DE7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		13E623AD5C44E3F07BC02DA5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = kz.systm.zpass.native.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZPass.app/ZPass";
+			};
+			name = Release;
+		};
+		46F302C598E71D9989C3159D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 3DBLS39BPL;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		8839A41B321FF59A7D3CD5BA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 3DBLS39BPL;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		9E343CC52389A824FC7AA845 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(ZPASS_METAL_EXCLUDE)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZPass/Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ZPass;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Камера нужна, чтобы отсканировать код на входе.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = kz.systm.zpass.native;
+				PRODUCT_NAME = ZPass;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(ZPASS_METAL_FLAG)";
+				TARGETED_DEVICE_FAMILY = 1;
+				ZPASS_METAL_EXCLUDE = "";
+				ZPASS_METAL_FLAG = ZPASS_METAL;
+			};
+			name = Debug;
+		};
+		A7D12AF2F86149416C8BF3B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(ZPASS_METAL_EXCLUDE)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZPass/Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ZPass;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Камера нужна, чтобы отсканировать код на входе.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = kz.systm.zpass.native;
+				PRODUCT_NAME = ZPass;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) $(ZPASS_METAL_FLAG)";
+				TARGETED_DEVICE_FAMILY = 1;
+				ZPASS_METAL_EXCLUDE = "";
+				ZPASS_METAL_FLAG = ZPASS_METAL;
+			};
+			name = Release;
+		};
+		F606C42241269C6F113E7DA6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = kz.systm.zpass.native.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZPass.app/ZPass";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8F4D6245D87F44F223E16BD1 /* Build configuration list for PBXProject "ZPass" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				46F302C598E71D9989C3159D /* Debug */,
+				8839A41B321FF59A7D3CD5BA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9588FD67C7C632FEE512EB77 /* Build configuration list for PBXNativeTarget "ZPassTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F606C42241269C6F113E7DA6 /* Debug */,
+				13E623AD5C44E3F07BC02DA5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E17B921A124B02AA29B273D5 /* Build configuration list for PBXNativeTarget "ZPass" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9E343CC52389A824FC7AA845 /* Debug */,
+				A7D12AF2F86149416C8BF3B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 54E5A98ED339592811051D10 /* Project object */;
+}
