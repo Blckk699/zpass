@@ -7,6 +7,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { getDb, schema, type DB } from "../db";
 import { verifyChallenge } from "./crypto";
 import { newSecret } from "./ids";
+import { entryDecision, lastEntryAt, passValidity } from "./membership";
 import { fingerprint, type ChallengePurpose } from "./protocol";
 
 export const CHECKIN_TTL_MS = 60_000;
@@ -21,6 +22,8 @@ export const REJECT_REASONS = [
   "wrong_event",
   "expired",
   "unknown_order",
+  "membership_expired", // #41: time-limited pass past its valid-until
+  "cooldown", // #41: same membership pass admitted moments ago
 ] as const;
 export type RejectReason = (typeof REJECT_REASONS)[number];
 
@@ -76,6 +79,8 @@ export interface ChallengeView {
   rejectReason?: RejectReason;
   /** Fingerprint of the admitted pass, only when status is `ok`. */
   fingerprint?: string;
+  /** Memberships (#41): valid-until of the admitted pass, only when status is `ok`. */
+  validUntil?: number;
   expiresAt: number;
 }
 
@@ -104,11 +109,13 @@ export function getChallengeView(id: string, opts: { db?: DB; now?: number } = {
   if (view.status === "expired") view.rejectReason = "expired";
   if (view.status === "ok" && ch.resultOrderId) {
     const order = db
-      .select({ pubkey: schema.orders.pubkey })
+      .select({ pubkey: schema.orders.pubkey, days: schema.offers.validityDays })
       .from(schema.orders)
+      .innerJoin(schema.offers, eq(schema.offers.id, schema.orders.offerId))
       .where(eq(schema.orders.id, ch.resultOrderId))
       .get();
     if (order) view.fingerprint = fingerprint(order.pubkey);
+    if (order?.days) view.validUntil = passValidity(ch.offerId, order.pubkey, order.days, db).validUntil ?? undefined;
   }
   return view;
 }
@@ -163,12 +170,25 @@ export async function respond(
     const order = tx.select().from(schema.orders).where(eq(schema.orders.id, input.orderId)).get();
     if (!order) return reject("unknown_order");
     if (order.offerId !== ch.offerId) return reject("wrong_event");
-    if (order.status !== "paid") return reject("not_paid");
+    const validityDays =
+      tx.select({ d: schema.offers.validityDays }).from(schema.offers).where(eq(schema.offers.id, ch.offerId)).get()?.d ?? null;
+    // Memberships (#41): the presented order may be an unpaid renewal; validity comes from every paid order of the key.
+    if (!validityDays && order.status !== "paid") return reject("not_paid");
     if (order.pubkey !== input.pubkey || !sigOk) return reject("bad_signature");
 
     let accessToken: string | undefined;
     let accessExpiresAt: number | undefined;
-    if (ch.purpose === "checkin") {
+    let passValidUntil: number | null = null;
+    if (validityDays) {
+      const v = passValidity(ch.offerId, order.pubkey, validityDays, tx);
+      const d = entryDecision(v, ch.purpose === "checkin" ? lastEntryAt(ch.offerId, order.pubkey, tx) : null, now);
+      if (!d.ok) return reject(d.reason);
+      passValidUntil = v.validUntil;
+    }
+    if (ch.purpose === "checkin" && validityDays) {
+      // Multi-entry: one row per admitted challenge (the challenge itself can only be answered once).
+      tx.insert(schema.membershipEntries).values({ challengeId: ch.id, offerId: ch.offerId, pubkey: order.pubkey, checkedAt: now }).run();
+    } else if (ch.purpose === "checkin") {
       const res = tx
         .insert(schema.checkins)
         .values({ orderId: order.id, checkedAt: now })
@@ -177,7 +197,7 @@ export async function respond(
       if (res.changes === 0) return reject("already_used");
     } else {
       accessToken = newSecret();
-      accessExpiresAt = now + ACCESS_SESSION_TTL_MS;
+      accessExpiresAt = Math.min(now + ACCESS_SESSION_TTL_MS, passValidUntil ?? Infinity);
       tx.insert(schema.accessSessions).values({ token: accessToken, orderId: order.id, expiresAt: accessExpiresAt }).run();
     }
     tx.update(schema.challenges)

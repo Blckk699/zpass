@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { getDb, schema } from "@/db";
 import { getOrganizer } from "@/lib/session";
 import { fingerprint, zatToZec } from "@/lib/protocol";
+import { membershipCounts } from "@/lib/membership";
 import { ButtonLink, Kind, Note, PassNumber, Status, Surface, Table, type StatusKind } from "@/components/ui";
 
 const ORDER_STATUS: Record<string, { kind: StatusKind; key: "awaiting" | "confirming" | "paid" | "underpaid" }> = {
@@ -23,6 +24,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
   const t = await getTranslations("dashboard");
   const ts = await getTranslations("common.status");
+  const tm = await getTranslations("membership");
   const org = await getOrganizer();
 
   if (!org) {
@@ -104,6 +106,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   ].filter(Boolean) as string[];
 
   const creates = ["event", "course", "fundraiser"] as const;
+  // Memberships (#41): active / expired passes under the sales figure.
+  const members = new Map(
+    offers.filter((o) => o.validityDays).map((o) => [o.id, tm("dashboard.counts", membershipCounts(o.id, o.validityDays!, Date.now(), db))]),
+  );
 
   return (
     <main className="flex flex-col gap-12">
@@ -177,7 +183,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                     <tr key={o.id}>
                       <td className="font-medium">{o.title}</td>
                       <td><Kind>{t(`types.${o.type}`)}</Kind></td>
-                      <td className="num font-sans tabular-nums">{sales(t, o.type, paid.get(o.id) ?? 0, o.capacity)}</td>
+                      <td className="num font-sans tabular-nums">{sales(t, o.type, paid.get(o.id) ?? 0, o.capacity)}
+                        {members.has(o.id) && <span className="block text-body-sm text-text-muted">{members.get(o.id)}</span>}
+                      </td>
                       <td className="act"><OfferActions t={t} id={o.id} slug={o.slug} type={o.type} /></td>
                     </tr>
                   ))}
@@ -190,6 +198,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                   <span className="font-medium">{o.title}</span>
                   <span className="text-body-sm text-text-muted">
                     {t(`types.${o.type}`)} · {sales(t, o.type, paid.get(o.id) ?? 0, o.capacity)}
+                    {members.has(o.id) && <> · {members.get(o.id)}</>}
                   </span>
                   <span className="flex flex-wrap gap-x-5"><OfferActions t={t} id={o.id} slug={o.slug} type={o.type} /></span>
                 </li>

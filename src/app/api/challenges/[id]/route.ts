@@ -10,6 +10,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/challenges/[id]
       status: v.status,
       rejectReason: v.rejectReason,
       fingerprint: v.fingerprint,
+      validUntil: v.validUntil,
       purpose: v.purpose,
       offerId: v.offerId,
       expiresAt: v.expiresAt,

@@ -38,6 +38,7 @@ export const offers = sqliteTable("offers", {
   contentUrl: text("content_url"),
   checkerToken: text("checker_token"), // events only: secret for /check/<offerId>#t=…
   minConf: integer("min_conf").notNull().default(1),
+  validityDays: integer("validity_days"), // memberships (#41): a paid pass is valid this many days; null = one-off
   createdAt: integer("created_at").notNull(),
 });
 
@@ -105,6 +106,18 @@ export const checkins = sqliteTable("checkins", {
   orderId: text("order_id")
     .primaryKey()
     .references(() => orders.id),
+  checkedAt: integer("checked_at").notNull(),
+});
+
+/** Membership entries (#41): multi-entry check-ins of time-limited passes, keyed by pass pubkey (renewals share it). */
+export const membershipEntries = sqliteTable("membership_entries", {
+  challengeId: text("challenge_id")
+    .primaryKey()
+    .references(() => challenges.id),
+  offerId: text("offer_id")
+    .notNull()
+    .references(() => offers.id),
+  pubkey: text("pubkey").notNull(),
   checkedAt: integer("checked_at").notNull(),
 });
 

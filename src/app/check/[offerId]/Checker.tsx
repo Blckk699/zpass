@@ -9,20 +9,30 @@ import { PassNumber } from "@/components/ui/PassNumber";
 import { Spinner } from "@/components/ui/Spinner";
 import { Status } from "@/components/ui/Status";
 import { Rows } from "@/components/ui/Table";
+import { formatValidUntil } from "@/components/membership/format";
 
 const POLL_MS = 1000;
 const ROTATE_MS = 45_000;
 const RESULT_MS = 3000;
 const STATS_MS = 15_000;
 
-type Stats = { title: string; startsAt: number | null; capacity: number | null; sold: number; admitted: number };
+type Stats = {
+  title: string;
+  startsAt: number | null;
+  capacity: number | null;
+  sold: number;
+  admitted: number;
+  /** Memberships (#41): multi-entry door. */
+  membership?: { validityDays: number; active: number; expired: number };
+};
 type Phase = "init" | "noToken" | "forbidden" | "notFound" | "running";
-type Verdict = { kind: "ok"; fp: string } | { kind: "rejected"; reason: string };
+type Verdict = { kind: "ok"; fp: string; validUntil?: number } | { kind: "rejected"; reason: string };
 type Result = Verdict & { key: number; at: number };
 type Current = { id: string; born: number; svg: string };
 type Conn = "ok" | "offline" | "rateLimited";
 
 const REASONS = ["not_paid", "already_used", "bad_signature", "wrong_event", "expired", "unknown_order"];
+const MEMBERSHIP_REASONS = ["membership_expired", "cooldown"];
 const RECENT = 3;
 
 function reasonKey(reason: string): string {
@@ -37,6 +47,7 @@ function readToken(): string | null {
 
 export function Checker({ offerId }: { offerId: string }) {
   const t = useTranslations("event");
+  const tm = useTranslations("membership.checker");
   const locale = useLocale();
   const [phase, setPhase] = useState<Phase>("init");
   const [stats, setStats] = useState<Stats | null>(null);
@@ -170,11 +181,11 @@ export function Checker({ offerId }: { offerId: string }) {
             }
             const res = await fetch(`/api/challenges/${id}`, { cache: "no-store" });
             if (!res.ok) return;
-            const v = (await res.json()) as { status: string; rejectReason?: string; fingerprint?: string };
+            const v = (await res.json()) as { status: string; rejectReason?: string; fingerprint?: string; validUntil?: number };
             if (v.status === "open") return;
             watched.current.delete(id);
             const wasCurrent = currentRef.current?.id === id;
-            if (v.status === "ok") showResult({ kind: "ok", fp: v.fingerprint ?? "" });
+            if (v.status === "ok") showResult({ kind: "ok", fp: v.fingerprint ?? "", validUntil: v.validUntil });
             else if (v.status === "rejected") showResult({ kind: "rejected", reason: v.rejectReason ?? "" });
             // A used code is gone: show a fresh one right away (it waits behind the result screen).
             if (wasCurrent) void newChallenge();
@@ -243,7 +254,9 @@ export function Checker({ offerId }: { offerId: string }) {
     : null;
   const clock = new Intl.DateTimeFormat(dateTag, { hour: "2-digit", minute: "2-digit", hour12: false });
   const counter = stats
-    ? stats.capacity != null
+    ? stats.membership
+      ? tm("counter", { n: stats.admitted })
+      : stats.capacity != null
       ? t("checker.counter", { n: stats.admitted, capacity: stats.capacity })
       : t("checker.counterNoCap", { n: stats.admitted })
     : null;
@@ -253,7 +266,10 @@ export function Checker({ offerId }: { offerId: string }) {
       <style>{`@keyframes zp-flip { from { opacity: 0 } to { opacity: 1 } }`}</style>
       <header className="flex items-baseline justify-between gap-6 px-6 pt-[max(1.5rem,env(safe-area-inset-top))] md:px-12 md:pt-8">
         <div className="min-w-0">
-          <p className="text-label text-text-muted">{t("checker.door")}</p>
+          <p className="text-label text-text-muted">
+            {t("checker.door")}
+            {stats?.membership && <> · {tm("mode")} · {tm("members", { active: stats.membership.active, expired: stats.membership.expired })}</>}
+          </p>
           <h1 className="mt-1 truncate text-title-sm md:text-title-md">
             {stats?.title ?? "…"}
             {when && <span className="font-normal text-text-muted"> · {when}</span>}
@@ -310,7 +326,9 @@ export function Checker({ offerId }: { offerId: string }) {
                     {r.kind === "ok" ? (
                       <Status kind="paid">{t("checker.rowIn")}</Status>
                     ) : (
-                      <Status kind="danger">{t(`checker.short.${reasonKey(r.reason)}`)}</Status>
+                      <Status kind="danger">
+                        {MEMBERSHIP_REASONS.includes(r.reason) ? tm(`short.${r.reason}`) : t(`checker.short.${reasonKey(r.reason)}`)}
+                      </Status>
                     )}
                   </li>
                 ))}
@@ -341,7 +359,12 @@ export function Checker({ offerId }: { offerId: string }) {
               {result.kind === "ok" ? t("checker.ok") : t("checker.rejected")}
             </p>
             {result.kind === "rejected" && (
-              <p className="text-title-lg md:text-display-md">{t(`checker.reason.${reasonKey(result.reason)}`)}</p>
+              <p className="text-title-lg md:text-display-md">
+                {MEMBERSHIP_REASONS.includes(result.reason) ? tm(`reason.${result.reason}`) : t(`checker.reason.${reasonKey(result.reason)}`)}
+              </p>
+            )}
+            {result.kind === "ok" && result.validUntil != null && (
+              <p className="text-title-md md:text-title-lg">{tm("validUntil", { date: formatValidUntil(result.validUntil, locale) })}</p>
             )}
             {result.kind === "ok" && result.fp && <PassNumber value={result.fp} size="signal" className="max-md:text-[24px] max-md:leading-[32px]" />}
             <Countdown

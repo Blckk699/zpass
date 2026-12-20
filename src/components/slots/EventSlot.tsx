@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { seatsLeft } from "@/app/check/_lib/events";
+import { MembershipNote } from "@/components/membership/MembershipNote";
 import { BuyButton } from "./BuyButton";
 import type { OfferPublic } from "./types";
 
@@ -24,6 +25,7 @@ export async function EventSlot({ offer }: { offer: OfferPublic }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <MembershipNote offerId={offer.id} />
       {left != null && offer.capacity != null && (
         <p className={`text-body ${left <= 5 ? "text-warning" : "text-text-muted"}`}>
           {t("slot.seatsLeft", { left, capacity: offer.capacity })}
