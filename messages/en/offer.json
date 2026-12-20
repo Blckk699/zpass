@@ -34,7 +34,7 @@
   "approx": "≈ {amount}",
   "how3": {
     "event": {
-      "title": "Show it at the door",
+      "title": "Scan the code at the door",
       "body": "Scan the door code. Your browser signs it and the checker's screen turns green."
     },
     "membership": {
