@@ -9,7 +9,7 @@ import { getOrganizer } from "@/lib/session";
 import { fingerprint, zatToZec } from "@/lib/protocol";
 import { membershipCounts } from "@/lib/membership";
 import { OrganizerPitch } from "@/components/shell/OrganizerPitch";
-import { ButtonLink, Kind, Note, PassNumber, Status, Surface, Table, type StatusKind } from "@/components/ui";
+import { ButtonLink, Kind, Note, PassNumber, Status, Table, type StatusKind } from "@/components/ui";
 
 const ORDER_STATUS: Record<string, { kind: StatusKind; key: "awaiting" | "confirming" | "paid" | "underpaid" }> = {
   awaiting: { kind: "awaiting", key: "awaiting" },
@@ -35,10 +35,14 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <section className="zp-panel justify-center" aria-labelledby="out-h">
           <h1 id="out-h" className="text-display-md lg:text-display-lg">{t("loggedOutTitle")}</h1>
           <p className="text-body-lg text-text-muted">{t("loggedOutBody")}</p>
-          <Surface variant="well" aria-label={t("loggedOutLinkLabel")}>/dashboard?k=&lt;token&gt;</Surface>
-          <div>
-            <ButtonLink href="/login" variant="primary" size="lg" className="max-sm:w-full">{t("loginCta")}</ButtonLink>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <ButtonLink href="/login#create" variant="primary" size="lg" className="max-sm:w-full">{t("createCta")}</ButtonLink>
+            <ButtonLink href="/login" size="lg" className="max-sm:w-full">{t("signInCta")}</ButtonLink>
           </div>
+          {/* Not a field: the shape of the private link as a caption, so nobody tries to type into it. */}
+          <p className="text-body-sm text-text-muted">
+            {t("loggedOutHave")} <code className="font-mono text-code whitespace-nowrap">/dashboard?k=…</code>
+          </p>
         </section>
         <OrganizerPitch />
       </main>

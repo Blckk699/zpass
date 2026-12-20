@@ -1,5 +1,6 @@
-// Landing (design v3). A gold hero with the tilted pass, three steps, the three offer types as coloured blocks,
-// who-sees-what with trust points, the limits, and one call each for buyers and organizers.
+// Landing (design v3). A gold hero with the tilted pass, a trust strip, three steps, the three offer types as
+// coloured blocks plus a row of four more uses, who-sees-what with trust points, the limits, and one call each for
+// buyers and organizers.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CoinStack, Padlock, Shield, TicketStack } from "@/components/art";
@@ -11,6 +12,13 @@ const STEPS = ["pay", "pass", "prove"] as const;
 const POINTS = ["shielded", "noAccount", "direct"] as const;
 const TRUST = ["key", "watch", "open"] as const;
 const WHO = ["buyer", "organizer", "service", "checker", "public", "chain"] as const;
+const GITHUB = "https://github.com/Blckk699/zpass";
+const MORE = [
+  { key: "stream", href: "/s/demo-stream" },
+  { key: "membership", href: "/o/demo-club" },
+  { key: "gift", href: "/o/demo-meetup" },
+  { key: "telegram", href: "https://t.me/zpasskz_bot" },
+] as const;
 
 function Tick() {
   return (
@@ -52,6 +60,14 @@ export default async function Home() {
             </div>
           </Hero>
         </section>
+        <ul className="zp-trust zp-container" aria-label={t("trustStripLabel")}>
+          <li>
+            <Tick />
+            <a href={GITHUB} target="_blank" rel="noreferrer">{t("trustStrip.open")}</a>
+          </li>
+          <li><Tick />{t("trustStrip.testnet")}</li>
+          <li><Tick />{t("trustStrip.viewing")}</li>
+        </ul>
       </div>
 
       <section className="zp-container flex flex-col gap-10" aria-labelledby="how">
@@ -97,6 +113,21 @@ export default async function Home() {
             <ButtonLink href="/o/demo-fundraiser" variant="primary" className="zp-case__cta">{t("demos.fundraiser.cta")}</ButtonLink>
             <CoinStack className="zp-case__art" />
           </article>
+        </div>
+        <div className="mt-4 flex flex-col gap-4 lg:mt-6 lg:gap-6">
+          <h3 className="text-title-lg">{t("moreTitle")}</h3>
+          <ul className="zp-more">
+            {MORE.map(({ key, href }) => (
+              <li key={key} className="zp-block zp-more__card">
+                <h4>{t(`more.${key}.title`)}</h4>
+                <p>{t(`more.${key}.body`)}</p>
+                <ButtonLink href={href} external={href.startsWith("https:")} size="sm" className="mt-auto self-start">
+                  {t(`more.${key}.cta`)}
+                  <Icon name={href.startsWith("https:") ? "external" : "arrow"} />
+                </ButtonLink>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

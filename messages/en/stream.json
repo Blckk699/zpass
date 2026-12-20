@@ -41,5 +41,14 @@
     "errTitle": "Enter a name (up to 120 characters).",
     "errDescription": "Description is too long (up to 5000 characters).",
     "loggedOut": "Log in to the dashboard to manage stream donations."
-  }
+  },
+  "how3": {
+    "title": "It pops up on stream",
+    "body": "The streamer's OBS overlay shows the amount and your message within seconds."
+  },
+  "previewTitle": "How it looks on stream",
+  "previewNote": "A sample alert. The real one shows up in the streamer's OBS seconds after the payment, with no name attached.",
+  "previewLive": "Live",
+  "previewMessage": "Thanks for the stream!",
+  "previewLabel": "A mock stream frame with a sample donation alert"
 }

@@ -4,7 +4,7 @@
   "alreadySignedIn": "You are signed in as {name}.",
   "toDashboard": "Open the dashboard",
   "zcashmeButton": "Sign in with Zcash",
-  "zcashmeUnavailable": "Not available on this server yet: zcash.me registers each app by hand. Use the private sign-in link below.",
+  "zcashmeUnavailable": "Not available on this server yet: zcash.me registers each app by hand. Open your private sign-in link, or create an organizer above.",
   "createTitle": "No zcash.me profile?",
   "createBody": "Create an organizer with a private sign-in link instead. You connect the wallet by hand in the next step.",
   "nameLabel": "Name shown to buyers",
@@ -90,5 +90,8 @@
     "zecd_unavailable": "The wallet service is not reachable. Try again in a minute.",
     "unauthorized": "Your session expired. Open your login link again.",
     "generic": "Something went wrong. Please try again."
-  }
+  },
+  "createLeadTitle": "Create an organizer",
+  "createLeadBody": "Pick a name and get a private sign-in link. You connect a watch-only wallet in the next step.",
+  "signInTitle": "Already an organizer?"
 }

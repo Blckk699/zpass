@@ -31,6 +31,7 @@ export const offers = sqliteTable("offers", {
   goalKzt: integer("goal_kzt"), // fundraisers only, optional
   capacity: integer("capacity"), // events only
   startsAt: integer("starts_at"), // events only
+  venue: text("venue"), // events only, optional: where it happens ("SmArt.Point, Almaty")
   contentKind: text("content_kind").$type<ContentKind>(), // courses only
   contentMd: text("content_md"),
   contentFilePath: text("content_file_path"),

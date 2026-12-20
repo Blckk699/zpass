@@ -10,6 +10,8 @@ import type { OfferPublic } from "./types";
 // Not a sticky BuyBar: the slot sits inside the shell's aside, which would bound a sticky bar to itself.
 export async function EventSlot({ offer }: { offer: OfferPublic }) {
   const t = await getTranslations("event");
+  const to = await getTranslations("offer");
+  const membership = offer.validityDays != null && offer.validityDays > 0;
   const left = seatsLeft(offer);
   const soldOut = left === 0;
 
@@ -26,13 +28,14 @@ export async function EventSlot({ offer }: { offer: OfferPublic }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <MembershipNote offerId={offer.id} />
-      {left != null && offer.capacity != null && (
+      {/* A membership has no seats to count down: the stock line is for one-off tickets only. */}
+      {!membership && left != null && offer.capacity != null && (
         <p className={`text-body ${left <= 5 ? "text-warning" : "text-text-muted"}`}>
           {t("slot.seatsLeft", { left, capacity: offer.capacity })}
         </p>
       )}
-      <BuyButton offerId={offer.id} label={t("slot.buy")} />
+      <BuyButton offerId={offer.id} label={membership ? to("joinMembership", { days: offer.validityDays ?? 0 }) : t("slot.buy")} />
+      <MembershipNote offerId={offer.id} />
       <GiftBuyButton offerId={offer.id} offerTitle={offer.title} />
     </div>
   );

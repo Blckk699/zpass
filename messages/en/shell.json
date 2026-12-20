@@ -95,7 +95,7 @@
     "browser": "The pass lives in your browser",
     "direct": "Money goes straight to the organizer"
   },
-  "sellLead": "Three kinds of offer, one anonymous pass.",
+  "sellLead": "Tickets, courses and fundraisers, plus stream tips, memberships, gifts and Telegram access. One anonymous pass for all of them.",
   "whoLead": "Each side learns only what it needs to do its part. The full list is here.",
   "trust": {
     "key": {
@@ -118,5 +118,36 @@
     "orgBody": "Connect a watch-only wallet, create an offer and share the link.",
     "orgButton": "Start selling"
   },
-  "passArt": "A sample pass: {title}"
+  "passArt": "A sample pass: {title}",
+  "organizersShort": "Sell",
+  "moreTitle": "More on the same pass",
+  "more": {
+    "stream": {
+      "title": "Stream donations",
+      "body": "A tip with a message pops up in OBS seconds after the payment.",
+      "cta": "Stream demo"
+    },
+    "membership": {
+      "title": "Memberships",
+      "body": "A pass valid for 30 days, any number of visits. Renewed with the same key.",
+      "cta": "Club demo"
+    },
+    "gift": {
+      "title": "Gift a pass",
+      "body": "Pay for a ticket or a course and send a gift card with a claim link.",
+      "cta": "Gift a demo ticket"
+    },
+    "telegram": {
+      "title": "Telegram",
+      "body": "Paid channel access and split payment requests through @zpasskz_bot.",
+      "cta": "Open the bot"
+    }
+  },
+  "trustStrip": {
+    "open": "Open source on GitHub",
+    "testnet": "Zcash testnet",
+    "viewing": "Viewing key only: ZPass cannot spend"
+  },
+  "trustStripLabel": "Why you can trust it",
+  "footerNavLabel": "Footer"
 }

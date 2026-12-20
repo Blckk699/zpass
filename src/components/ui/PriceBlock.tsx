@@ -1,4 +1,5 @@
-// README "PriceBlock": tenge big (Golos, never mono), ≈ ZEC under it in mono. BuyBar = the sticky phone bar (price + one button).
+// PriceBlock (v4): the ZEC amount leads (mono), the tenge price sits under it (Golos, never mono). Buyers pay in ZEC,
+// so that is the figure they need; tenge is what the organizer set. Without a rate the tenge price stands alone. BuyBar = the sticky phone bar (price + one button).
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
@@ -10,7 +11,7 @@ export function PriceBlock({
 }: {
   /** Already formatted tenge, e.g. formatKzt(5000, locale) → "5 000 ₸". */
   kzt: ReactNode;
-  /** ZEC equivalent without "≈" and unit, e.g. "0.01584862". */
+  /** ZEC equivalent without "≈" and unit, e.g. "0.0158". The exact amount is quoted on the payment screen. */
   zec?: string | null;
   /** bar = 24/30 (buy bar); lg = 44/48 (desktop right column). */
   size?: "bar" | "lg";
@@ -18,8 +19,14 @@ export function PriceBlock({
 }) {
   return (
     <div className={cx("zp-price", size === "lg" && "zp-price--lg", className)}>
-      <span className="zp-price__kzt">{kzt}</span>
-      {zec && <span className="zp-price__zec">≈ {zec} ZEC</span>}
+      {zec ? (
+        <>
+          <span className="zp-price__zec"><i>≈</i> {zec} <small>ZEC</small></span>
+          <span className="zp-price__kzt">{kzt}</span>
+        </>
+      ) : (
+        <span className="zp-price__zec zp-price__zec--kzt">{kzt}</span>
+      )}
     </div>
   );
 }

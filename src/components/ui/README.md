@@ -1,5 +1,17 @@
 # ZPass UI primitives (design v2 base, v3 on top)
 
+## v4 polish (on top of v3)
+
+- **Logo**: "Ticket Z", two ticket stubs joined by a diagonal, with notch bites and gold perforation ticks. `LogoMark`
+  in `@/components/art` takes the text colour; the path constants `MARK_Z`, `MARK_PERF`, `MARK_NOTCHES` feed
+  `src/app/icon.svg`, `apple-icon.tsx`, `opengraph-image.tsx` and `public/logo.svg`.
+- **Type**: the display face is **Onest 800** (headlines, wordmark, step numbers), replacing Unbounded, which has no
+  Kazakh letters and fell back to a system serif in `kk`. Body stays Golos Text. Display sizes are 64/42/28 px.
+- **Price**: `PriceBlock` leads with the ZEC amount (mono) and puts tenge under it.
+- New classes: `zp-trust` (tick row under the hero), `zp-more` + `zp-more__card` (four small use cards), `zp-get`
+  (offer page "what you get" block, used with `zp-block--* zp-case`), `zp-flow--stack` (steps as a vertical list),
+  `zp-mock` (mock stream frame with a sample alert), `zp-foot__brand` / `zp-foot__nav`.
+
 ## Design v3 (what changed over v2)
 
 v2 below is still the base for anatomy, tokens and component props. v3 moves away from its restraint:
@@ -15,7 +27,7 @@ v2 below is still the base for anatomy, tokens and component props. v3 moves awa
   for a side column); `zp-center` centres a 40rem column; `zp-split` is two equal columns from `lg`. A page never
   leaves a narrow column pinned left with an empty half: centre it or put something useful in the second column
   (see `OrganizerPitch` on /dashboard and /login).
-- **Type**: Unbounded 700 for display sizes and the wordmark (`text-display-*`, `zp-display`), Golos Text for
+- **Type** (superseded by v4 above): Unbounded 700 for display sizes and the wordmark (`text-display-*`, `zp-display`), Golos Text for
   everything else, JetBrains Mono for ZEC, pass numbers, addresses. Display sizes are 60/38/26 px.
 - **Fields** are boxed (1 px `line-strong`, radius 12, gold focus ring). `AmountInput` keeps its underline.
 - **The pass** (`zp-pass`) is an ink ticket with a perforation above the number; the last group is gold.

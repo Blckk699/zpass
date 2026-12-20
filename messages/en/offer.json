@@ -2,7 +2,8 @@
   "type": {
     "event": "Event",
     "course": "Course",
-    "fundraiser": "Fundraiser"
+    "fundraiser": "Fundraiser",
+    "membership": "Membership"
   },
   "organizer": "Organizer",
   "verified": "Address verified",
@@ -26,5 +27,46 @@
   "spendingEmpty": "No spends yet.",
   "notFoundTitle": "Offer not found",
   "notFoundBody": "This link does not lead to an active offer. Check it with the organizer.",
-  "backHome": "To the home page"
+  "backHome": "To the home page",
+  "valid": "Valid",
+  "validValue": "{days, plural, one {# day} other {# days}} from payment",
+  "joinMembership": "Join · {days, plural, one {# day} other {# days}}",
+  "approx": "≈ {amount}",
+  "how3": {
+    "event": {
+      "title": "Show it at the door",
+      "body": "Scan the door code. Your browser signs it and the checker's screen turns green."
+    },
+    "membership": {
+      "title": "Come in, then renew",
+      "body": "The same pass works at the door every time until it expires. Renew it from the pass page."
+    },
+    "course": {
+      "title": "Open the lesson",
+      "body": "The browser signs a one-time challenge and the course opens. No login to remember."
+    },
+    "fundraiser": {
+      "title": "Find your donation",
+      "body": "The public feed shows your pass number next to the amount. Only you know it is yours."
+    }
+  },
+  "get": {
+    "kicker": "What you get",
+    "event": {
+      "title": "A ticket with no name on it",
+      "body": "One entry. The organizer sees a pass number, never who you are."
+    },
+    "membership": {
+      "title": "A pass for {days, plural, one {# day} other {# days}}",
+      "body": "Any number of visits while it is valid. Renewals add time to the same pass."
+    },
+    "course": {
+      "title": "A key to the course",
+      "body": "The course opens in this browser. A backup link moves the pass to another device."
+    },
+    "fundraiser": {
+      "title": "A receipt only you can read",
+      "body": "Your donation appears in the public feed under a pass number. Spending is published too."
+    }
+  }
 }
