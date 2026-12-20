@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { guardWrite, isHttps } from "@/lib/http-guard";
 import { createOrgSession, endOrgSession, loginLinkPath, organizerForLinkToken, orgSessionToken, setOrgCookie } from "@/lib/session";
 import { limited } from "@/app/api/organizer/http";
+import { readJsonBody } from "@/lib/body";
 
 const NO_STORE = { "cache-control": "no-store" } as const;
 
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   if (bad) return bad;
   const rl = limited(req);
   if (rl) return rl;
-  const body = (await req.json().catch(() => null)) as { token?: unknown } | null;
+  const body = (await readJsonBody(req).catch(() => null)) as { token?: unknown } | null;
   const org = organizerForLinkToken(body?.token);
   if (!org) return Response.json({ error: "bad_link" }, { status: 401, headers: NO_STORE });
   endOrgSession(await orgSessionToken()); // switching accounts on this device: close the previous session

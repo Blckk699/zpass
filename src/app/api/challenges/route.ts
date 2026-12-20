@@ -2,13 +2,14 @@
 import { guardWrite } from "@/lib/http-guard";
 import { createChallenge, isPurpose } from "@/lib/challenges";
 import { limited } from "./rate-limit";
+import { readJsonBody } from "@/lib/body";
 
 export async function POST(req: Request) {
   const blocked = guardWrite(req);
   if (blocked) return blocked;
   const tooMany = limited("create", req);
   if (tooMany) return tooMany;
-  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const body = (await readJsonBody(req).catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body.offerId !== "string" || !isPurpose(body.purpose))
     return Response.json({ error: "bad_request" }, { status: 400 });
   const checkerToken = typeof body.checkerToken === "string" ? body.checkerToken : undefined;

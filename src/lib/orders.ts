@@ -15,6 +15,8 @@ const PUBKEY_HEX = /^[0-9a-f]{64}$/;
 /** Fundraiser donations: sane bounds in whole tenge. */
 export const MIN_DONATION_KZT = 100;
 export const MAX_DONATION_KZT = 10_000_000;
+/** #63: open (unpaid, live quote) orders one pass key may hold per offer. A repeat of the same order reuses it. */
+export const MAX_OPEN_ORDERS_PER_KEY = 3;
 
 export type OrderErrorCode =
   | "bad_request"
@@ -23,6 +25,7 @@ export type OrderErrorCode =
   | "bad_message"
   | "unknown_offer"
   | "sold_out"
+  | "too_many_orders"
   | "rate_unavailable"
   | "wallet_unavailable";
 
@@ -159,6 +162,39 @@ export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {})
     donorMessage = m.message;
   }
 
+  // #63: one open order per offer + key + amount. A reload or a double click gets the same order (no new address);
+  // a key may hold at most MAX_OPEN_ORDERS_PER_KEY live unpaid quotes per offer.
+  const openOrders = () =>
+    db
+      .select()
+      .from(orders)
+      .where(
+        and(
+          eq(orders.offerId, offer.id),
+          eq(orders.pubkey, pubkey),
+          eq(orders.status, "awaiting"),
+          eq(orders.receivedZat, 0),
+          gt(orders.quoteExpiresAt, now),
+        ),
+      )
+      .all();
+  const open = openOrders();
+  const same = open.find((o) => o.amountKzt === amountKzt && (o.donorMessage ?? null) === donorMessage);
+  if (same) {
+    return {
+      orderId: same.id,
+      address: same.address,
+      amountKzt: same.amountKzt,
+      rateKzt: same.quoteRateKzt,
+      quoteZat: same.quoteZat,
+      quoteZec: zatToZec(same.quoteZat),
+      uri: orderUri(same, offer.title),
+      expiresAt: same.quoteExpiresAt,
+      offerTitle: offer.title,
+    };
+  }
+  if (open.length >= MAX_OPEN_ORDERS_PER_KEY) throw new OrderError("too_many_orders", 429);
+
   // #65: capacity counts reserved seats (paid + live quotes), not only paid ones. Memberships (#41): a renewal
   // (same pubkey, already paid once) is always allowed. Checked again atomically right before the insert.
   const isFull = () =>
@@ -188,6 +224,7 @@ export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {})
   const expiresAt = now + QUOTE_TTL_MS;
   db.transaction(() => {
     if (isFull()) throw new OrderError("sold_out", 409); // someone took the last seat while we fetched the address
+    if (openOrders().length >= MAX_OPEN_ORDERS_PER_KEY) throw new OrderError("too_many_orders", 429);
     db.insert(orders)
       .values({
         id,

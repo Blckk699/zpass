@@ -1,7 +1,7 @@
 // Payment sync (spec §6.3, ticket #2): reads an organizer wallet's z_listtransactions and recomputes every order
 // of that organizer from scratch. Matching is by receiving address; the ZPASS1 memo only sets memoPubkeyMatch.
 // Outgoing `send` entries are upserted into `spends` (labels are owned by ticket #9). Server-side only.
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, ne, or } from "drizzle-orm";
 import { getDb, type DB } from "../db";
 import { offers, orders, organizers, spends, syncState } from "../db/schema";
 import { QUOTE_TTL_MS, quoteZat, settle, type OrderStatus } from "./payment";
@@ -65,7 +65,8 @@ export async function applyTransactions(
     .select({ order: orders, offer: offers })
     .from(orders)
     .innerJoin(offers, eq(orders.offerId, offers.id))
-    .where(eq(offers.organizerId, organizerId))
+    // #63: only unfinished orders. A paid order never changes, except a mempool-paid one still waiting for its block.
+    .where(and(eq(offers.organizerId, organizerId), or(ne(orders.status, "paid"), isNull(orders.blockHeight))))
     .all();
 
   let rate: number | null | undefined; // fetched at most once per pass, only if a late payment needs it

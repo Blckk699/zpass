@@ -4,6 +4,7 @@ import { guardWrite } from "@/lib/http-guard";
 import { getDb } from "@/db";
 import { respondJoin } from "@/lib/tg/access";
 import { tgLimited } from "../../../limits";
+import { readJsonBody } from "@/lib/body";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/tg/join/[id]/respond">) {
   const blocked = guardWrite(req);
@@ -11,7 +12,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/tg/join/[id]/re
   const tooMany = tgLimited("join", req);
   if (tooMany) return tooMany;
   const { id } = await ctx.params;
-  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const body = (await readJsonBody(req).catch(() => null)) as Record<string, unknown> | null;
   if (
     !body ||
     typeof body.orderId !== "string" ||

@@ -6,6 +6,7 @@ import { getKztPerZec } from "@/lib/rates";
 import { claimSlot } from "@/lib/tg/requests";
 import { Zecd } from "@/lib/zecd";
 import { tgLimited } from "../../../limits";
+import { readJsonBody } from "@/lib/body";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/tg/requests/[id]/claim">) {
   const blocked = guardWrite(req);
@@ -13,7 +14,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/tg/requests/[id
   const tooMany = tgLimited("claim", req);
   if (tooMany) return tooMany;
   const { id } = await ctx.params;
-  const body = (await req.json().catch(() => ({}))) as { prefer?: unknown; token?: unknown };
+  const body = (await readJsonBody(req).catch(() => ({}))) as { prefer?: unknown; token?: unknown };
   // #66: a share is asked for again only with the claim token this browser got for it.
   const idx = Number.isInteger(body?.prefer) && (body.prefer as number) >= 0 && (body.prefer as number) < 100 ? (body.prefer as number) : undefined;
   const prefer = idx !== undefined && typeof body?.token === "string" ? { idx, token: body.token } : undefined;

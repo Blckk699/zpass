@@ -9,13 +9,20 @@ export interface ZecdConfig {
   url: string; // e.g. http://127.0.0.1:18232
   user: string;
   password: string;
+  /** #63: per-call timeout. ZECD_TIMEOUT_MS overrides the default 15 s. */
+  timeoutMs?: number;
 }
+
+export const ZECD_TIMEOUT_MS = 15_000;
+/** Registering a wallet can scan for a while; it gets a longer window. */
+export const ZECD_CREATE_WALLET_TIMEOUT_MS = 120_000;
 
 export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ZecdConfig {
   return {
     url: env.ZECD_RPC_URL ?? "http://127.0.0.1:18232",
     user: env.ZECD_RPC_USER ?? "zpass",
     password: env.ZECD_RPC_PASSWORD ?? "",
+    timeoutMs: Number(env.ZECD_TIMEOUT_MS) > 0 ? Number(env.ZECD_TIMEOUT_MS) : ZECD_TIMEOUT_MS,
   };
 }
 
@@ -63,18 +70,28 @@ export class Zecd {
     private fetchImpl: Fetch = fetch,
   ) {}
 
-  async call<T>(method: string, params: unknown[] = [], wallet?: string): Promise<T> {
+  async call<T>(method: string, params: unknown[] = [], wallet?: string, timeoutMs?: number): Promise<T> {
     const path = wallet ? `/wallet/${encodeURIComponent(wallet)}` : "/";
-    const res = await this.fetchImpl(this.cfg.url.replace(/\/$/, "") + path, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: "Basic " + Buffer.from(`${this.cfg.user}:${this.cfg.password}`).toString("base64"),
-      },
-      body: JSON.stringify({ jsonrpc: "1.0", id: method, method, params }),
-      cache: "no-store",
-    });
-    const text = await res.text();
+    // #63: a hung zecd must not hold a request (or the worker) forever. The timeout covers headers and body.
+    const signal = AbortSignal.timeout(timeoutMs ?? this.cfg.timeoutMs ?? ZECD_TIMEOUT_MS);
+    let res: Response;
+    let text: string;
+    try {
+      res = await this.fetchImpl(this.cfg.url.replace(/\/$/, "") + path, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Basic " + Buffer.from(`${this.cfg.user}:${this.cfg.password}`).toString("base64"),
+        },
+        body: JSON.stringify({ jsonrpc: "1.0", id: method, method, params }),
+        cache: "no-store",
+        signal,
+      });
+      text = await res.text();
+    } catch (e) {
+      if (signal.aborted) throw new ZecdError(method, undefined, "timeout");
+      throw new ZecdError(method, undefined, `unreachable: ${e instanceof Error ? e.message : String(e)}`);
+    }
     let body: { result?: T; error?: { code?: number; message?: string } | null };
     try {
       body = JSON.parse(text);
@@ -87,7 +104,12 @@ export class Zecd {
 
   /** Register an organizer's watch-only wallet in the fleet (no restart needed). */
   createWallet(name: string, ufvk: string, birthday: number) {
-    return this.call<unknown>("createwallet", [name, true, false, null, false, false, false, null, { ufvk, birthday }]);
+    return this.call<unknown>(
+      "createwallet",
+      [name, true, false, null, false, false, false, null, { ufvk, birthday }],
+      undefined,
+      ZECD_CREATE_WALLET_TIMEOUT_MS,
+    );
   }
 
   listWallets() {

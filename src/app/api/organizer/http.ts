@@ -2,6 +2,7 @@
 import { createRateLimiter } from "@/lib/challenges";
 import { clientIp } from "@/app/api/challenges/rate-limit";
 import { OnboardingError } from "./organizer";
+import { readJsonBody } from "@/lib/body";
 
 export const noStore = { "cache-control": "no-store" };
 
@@ -18,7 +19,7 @@ export { isHttps } from "@/lib/http-guard";
 
 export async function readJson(req: Request): Promise<Record<string, unknown>> {
   try {
-    const b = await req.json();
+    const b = await readJsonBody(req);
     if (b && typeof b === "object") return b as Record<string, unknown>;
   } catch {}
   throw new OnboardingError("bad_request");
