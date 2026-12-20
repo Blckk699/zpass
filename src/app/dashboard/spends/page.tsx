@@ -21,7 +21,7 @@ export default async function SpendsDashboardPage() {
   const org = await getOrganizer();
   if (!org) {
     return (
-      <main className="flex max-w-[40rem] flex-col gap-4">
+      <main className="zp-panel zp-center !gap-4">
         <h1 className="text-display-md">{t("dashTitle")}</h1>
         <p className="text-text-muted">{t("loggedOut")}</p>
         <p><Link href="/dashboard">{t("back")}</Link></p>
@@ -53,7 +53,7 @@ export default async function SpendsDashboardPage() {
       {blank > 0 && <Note tone="alert">{td("blankAlert", { count: blank })}</Note>}
 
       {spends.length === 0 ? (
-        <p className="text-text-muted">{t("dashEmpty")}</p>
+        <p className="zp-panel text-body-lg text-text-muted">{t("dashEmpty")}</p>
       ) : (
         <Table className="max-lg:block">
           <thead className="max-lg:hidden">

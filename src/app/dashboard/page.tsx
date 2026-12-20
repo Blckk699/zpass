@@ -134,7 +134,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       )}
 
       <dl className="zp-figs zp-figs--tiles">
-        <div className="zp-fig">
+        <div className="zp-fig zp-block--accent">
           <dt className="zp-fig__k">{t("figPaid")}</dt>
           <dd className="zp-fig__v">{paidTotal}</dd>
           <dd className="zp-fig__s">
@@ -156,14 +156,14 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <section className="zp-sec" aria-labelledby="offers">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h2 id="offers" className="text-title-md lg:text-title-lg">{t("offersTitle")}</h2>
-          <nav aria-label={t("createTitle")} className="flex flex-wrap gap-x-5">
+          <nav aria-label={t("createTitle")} className="flex flex-wrap gap-2">
             {creates.map((c) => (
-              <Link key={c} href={`/dashboard/new/${c}`} className="zp-btn zp-btn--text">+ {t(`create.${c}`)}</Link>
+              <Link key={c} href={`/dashboard/new/${c}`} className="zp-btn zp-btn--sm">+ {t(`create.${c}`)}</Link>
             ))}
           </nav>
         </div>
         {offers.length === 0 ? (
-          <p className="text-text-muted">{t("noOffers")}</p>
+          <p className="zp-panel text-body-lg text-text-muted">{t("noOffers")}</p>
         ) : (
           <>
             <div className="hidden lg:block">
