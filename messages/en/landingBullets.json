@@ -1,0 +1,25 @@
+{
+  "title": "Why ZPass",
+  "items": {
+    "wallet": {
+      "title": "Just a wallet",
+      "body": "Buyers need no email, account or card."
+    },
+    "private": {
+      "title": "Your purchase stays yours",
+      "body": "The seller sees a pass number, not a name."
+    },
+    "direct": {
+      "title": "Money straight to the seller",
+      "body": "No platform balance, no payout wait."
+    },
+    "fee": {
+      "title": "0% to the platform",
+      "body": "Only the Zcash network fee."
+    },
+    "nodb": {
+      "title": "No list of names",
+      "body": "The pass key lives in the buyer's browser."
+    }
+  }
+}

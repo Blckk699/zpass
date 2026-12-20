@@ -6,6 +6,7 @@ import { Status } from "@/components/ui/Status";
 import { getOrganizer } from "@/lib/session";
 import { getOwnedEvent } from "@/app/check/_lib/events";
 import { CopyLink } from "../CopyLink";
+import { PageHead } from "@/app/dashboard/_components/PageHead";
 
 export async function generateMetadata() {
   const t = await getTranslations("event");
@@ -24,20 +25,16 @@ export default async function EventLinksPage({ params }: PageProps<"/dashboard/n
 
   return (
     <main className="zp-center">
-      <ButtonLink href="/dashboard" variant="text" size="sm">{t("new.back")}</ButtonLink>
-      <header className="mt-4 flex flex-col gap-3">
-        <Status kind="paid">{t("links.created")}</Status>
-        <h1 className="text-display-md lg:text-display-lg break-words">{ev.title}</h1>
-      </header>
+      <PageHead back={t("new.back")} eyebrow={<Status kind="paid">{t("links.created")}</Status>} title={ev.title} />
 
-      <section aria-labelledby="zp-offer-link" className="mt-12 flex flex-col gap-3">
+      <section aria-labelledby="zp-offer-link" className="zp-panel mt-8 !gap-3">
         <h2 id="zp-offer-link" className="text-title-md">{t("links.offer")}</h2>
         <p className="text-body text-text-muted">{t("links.offerHint")}</p>
         <CopyLink path={`/o/${ev.slug}`} primary labelledBy="zp-offer-link" />
         <ButtonLink href={`/o/${ev.slug}`} variant="text" className="self-start">{t("links.openOffer")}</ButtonLink>
       </section>
 
-      <section aria-labelledby="zp-check-link" className="mt-12 flex flex-col gap-3">
+      <section aria-labelledby="zp-check-link" className="zp-panel mt-8 !gap-3">
         <h2 id="zp-check-link" className="text-title-md">{t("links.checker")}</h2>
         <p className="text-body text-text-muted">{t("links.checkerHint")}</p>
         <CopyLink path={checkPath} secret labelledBy="zp-check-link" />

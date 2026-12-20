@@ -36,14 +36,16 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
   return (
     <main className="zp-container pt-6 pb-16 lg:pt-12">
       <article className="zp-cols" aria-labelledby={titleId}>
-        <header className="flex flex-col gap-4 lg:col-span-12">
-          <LegalVignette className="mb-1" label={t("badge")} />
-          <span className="zp-tag">{t("badge")}</span>
-          <h1 id={titleId} className="text-display-md lg:text-display-lg">
-            {t(`${doc}.title`)}
-          </h1>
-          <p className="text-body-lg max-w-[40em] text-text-muted">{t(`${doc}.lead`)}</p>
-          <p className="text-body-sm text-text-muted">{t("effective")}</p>
+        <header className="flex flex-col gap-8 lg:col-span-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4">
+            <span className="zp-tag self-start">{t("badge")}</span>
+            <h1 id={titleId} className="text-display-md lg:text-display-lg">
+              {t(`${doc}.title`)}
+            </h1>
+            <p className="text-body-lg max-w-[40em] text-text-muted">{t(`${doc}.lead`)}</p>
+            <p className="text-body-sm text-text-muted">{t("effective")}</p>
+          </div>
+          <LegalVignette className="shrink-0 max-lg:hidden" label={t("badge")} />
         </header>
 
         <nav aria-label={t("tocLabel")} className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">

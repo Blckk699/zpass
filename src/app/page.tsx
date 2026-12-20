@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 const STEPS = ["pay", "pass", "prove"] as const;
+const BULLETS = ["wallet", "private", "fee", "nodb"] as const;
 const POINTS = ["shielded", "noAccount", "direct"] as const;
 const TRUST = ["key", "watch", "open"] as const;
 const WHO = ["buyer", "organizer", "service", "checker", "public", "chain"] as const;
@@ -44,6 +45,29 @@ const STEP_ICONS: Record<(typeof STEPS)[number], React.ReactNode> = {
   ),
 };
 
+const FOR_ICONS: Record<(typeof FOR)[number], React.ReactNode> = {
+  events: (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4z" /><path d="M14 6v12" strokeDasharray="2 2" />
+    </svg>
+  ),
+  streamers: (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 21h8M12 17v4M10 9l4 2-4 2z" />
+    </svg>
+  ),
+  authors: (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 5.5A1.5 1.5 0 015.5 4H11v16H5.5A1.5 1.5 0 014 18.5zM20 5.5A1.5 1.5 0 0018.5 4H13v16h5.5a1.5 1.5 0 001.5-1.5z" />
+    </svg>
+  ),
+  communities: (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 4L3 11l6 2 2 6 3-4 4 3z" /><path d="M9 13l12-9" />
+    </svg>
+  ),
+};
+
 function Tick() {
   return (
     <span className="zp-tick" aria-hidden>
@@ -55,8 +79,10 @@ function Tick() {
 export default async function Home() {
   const t = await getTranslations("shell");
   const h = await getTranslations("landingHero");
+  const b = await getTranslations("landingBullets");
+  const f = await getTranslations("landingFor");
   return (
-    <main className="flex flex-col gap-20 pb-4 lg:gap-28">
+    <main className="flex flex-col gap-24 pb-4 lg:gap-36">
       <div className="mx-auto w-full max-w-[1440px] px-2 md:px-4">
         <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
           <Hero
@@ -82,6 +108,14 @@ export default async function Home() {
               <ButtonLink href="#how" size="lg">{h("how")}</ButtonLink>
               <Link href="/o/demo-meetup" className="px-2 py-2 text-[15px] font-semibold hover:opacity-70">{h("demo")} →</Link>
             </div>
+            <ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] font-medium lg:justify-start" aria-label={b("title")}>
+              {BULLETS.map((k) => (
+                <li key={k} className="inline-flex items-center gap-1.5">
+                  <svg viewBox="0 0 24 24" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  {b(`items.${k}.title`)}
+                </li>
+              ))}
+            </ul>
           </Hero>
         </section>
         <ul className="zp-trust zp-container" aria-label={t("trustStripLabel")}>
@@ -108,19 +142,27 @@ export default async function Home() {
         </ol>
       </section>
 
-      <section className="zp-container flex flex-col gap-8" aria-labelledby="for">
-        <div className="flex flex-col gap-3">
-          <h2 id="for" className="text-display-md lg:text-display-lg scroll-mt-6">{t("forTitle")}</h2>
-          <p className="text-body-lg zp-measure text-text-muted">{t("forLead")}</p>
+      <section className="zp-container" aria-labelledby="for">
+        <div className="zp-block zp-block--ink relative gap-10 overflow-hidden">
+          <span className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(244,183,40,0.18),transparent)]" aria-hidden />
+          <div className="relative flex flex-col gap-3">
+            <h2 id="for" className="text-display-md lg:text-display-lg scroll-mt-6">{t("forTitle")}</h2>
+            <p className="text-body-lg zp-measure text-text-muted">{t("forLead")}</p>
+          </div>
+          <ul className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {FOR.map((k) => (
+              <li key={k} className="flex flex-col gap-3 rounded-[24px] bg-white/[0.06] p-6 ring-1 ring-white/10">
+                <span className="grid size-11 place-items-center rounded-2xl bg-[#F4B728] text-[#17150F]" aria-hidden>{FOR_ICONS[k]}</span>
+                <h3 className="text-title-md">{t(`for.${k}.title`)}</h3>
+                <p className="text-text-muted">{t(`for.${k}.body`)}</p>
+                <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1.5 font-mono text-[12px]" aria-hidden>
+                  <b className="font-semibold text-[#F4B728]">{f(`${k}.a`)}</b>
+                  <span className="text-text-muted">{f(`${k}.b`)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          {FOR.map((k) => (
-            <li key={k} className="flex flex-col gap-2 border-t-2 border-line-strong pt-5">
-              <h3 className="text-title-md">{t(`for.${k}.title`)}</h3>
-              <p className="text-text-muted">{t(`for.${k}.body`)}</p>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="zp-container flex flex-col gap-8" aria-labelledby="sell">
@@ -233,6 +275,10 @@ export default async function Home() {
               ))}
             </tbody>
           </table>
+          <Link href="/privacy-model" className="inline-flex items-center gap-2 self-start font-semibold underline-offset-4 hover:underline">
+            {(await getTranslations("privacyModel"))("landingMore")}
+            <Icon name="arrow" />
+          </Link>
         </div>
         <ul className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6 lg:mt-14">
           {TRUST.map((k) => (
@@ -246,7 +292,7 @@ export default async function Home() {
 
       <section className="zp-container flex flex-col gap-8" aria-labelledby="faq">
         <h2 id="faq" className="text-display-md lg:text-display-lg scroll-mt-6">{t("faqTitle")}</h2>
-        <div className="flex flex-col border-t border-line">
+        <div className="flex flex-col">
           {FAQ.map((k) => (
             <details key={k} className="group border-b border-line">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-title-md [&::-webkit-details-marker]:hidden">

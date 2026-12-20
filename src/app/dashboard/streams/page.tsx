@@ -1,6 +1,5 @@
 // /dashboard/streams (#36): the organizer's streamer pages, their OBS overlay links (secret) and the donation
 // messages, each of which can be hidden from the overlay and the public page.
-import Link from "next/link";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { getDb, schema } from "@/db";
@@ -14,6 +13,7 @@ import { Rows } from "@/components/ui/Table";
 import { CopyLink } from "../new/event/CopyLink";
 import { NewStreamForm } from "./NewStreamForm";
 import { rotateOverlayToken, setMessageHidden } from "./actions";
+import { PageHead } from "@/app/dashboard/_components/PageHead";
 
 export async function generateMetadata() {
   const t = await getTranslations("stream");
@@ -59,11 +59,7 @@ export default async function StreamsPage() {
 
   return (
     <main className="flex flex-col gap-12">
-      <header className="flex flex-col gap-3">
-        <Link href="/dashboard" className="self-start text-label text-text-muted underline underline-offset-3">{t("dash.back")}</Link>
-        <h1 className="text-display-md">{t("dash.pageTitle")}</h1>
-        <p className="zp-measure text-body-lg text-text-muted">{t("dash.intro")}</p>
-      </header>
+      <PageHead back={t("dash.back")} title={t("dash.pageTitle")} lead={t("dash.intro")} />
 
       {streams.map((s) => {
         const rows = donations.filter((d) => d.offerId === s.id).slice(0, 30);
@@ -117,10 +113,28 @@ export default async function StreamsPage() {
         );
       })}
 
-      <section className="zp-panel zp-center" aria-labelledby="new-stream">
-        <h2 id="new-stream" className="text-title-lg">{t("dash.newTitle")}</h2>
-        <NewStreamForm />
-      </section>
+      <div className="zp-split">
+        <section className="zp-panel" aria-labelledby="new-stream">
+          <h2 id="new-stream" className="text-title-lg">{t("dash.newTitle")}</h2>
+          <NewStreamForm />
+        </section>
+        {/* The same sample alert as the public stream page, so the organizer sees what the overlay does. */}
+        <div className="flex flex-col gap-4 max-lg:hidden">
+          <div className="zp-mock" role="img" aria-label={t("previewLabel")}>
+            <span className="zp-mock__live">{t("previewLive")}</span>
+            <div className="zp-mock__code" aria-hidden>
+              {[62, 44, 78, 36, 58, 70, 30, 52].map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}
+            </div>
+            <span className="zp-mock__cam" aria-hidden />
+            <div className="zp-mock__alert" aria-hidden>
+              <p className="zp-mock__kicker">{t("overlay.kicker")}</p>
+              <p className="zp-mock__amount">+0.05 <span>ZEC</span></p>
+              <p className="zp-mock__msg">{t("previewMessage")}</p>
+            </div>
+          </div>
+          <p className="text-body-sm text-text-muted">{t("previewNote")}</p>
+        </div>
+      </div>
     </main>
   );
 }

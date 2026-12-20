@@ -9,6 +9,7 @@ import { getOrganizer } from "@/lib/session";
 import { fingerprint, zatToZec } from "@/lib/protocol";
 import { membershipCounts } from "@/lib/membership";
 import { OrganizerPitch } from "@/components/shell/OrganizerPitch";
+import { EmptyVignette } from "@/components/art/pages";
 import { ButtonLink, Kind, Note, PassNumber, Status, Table, type StatusKind } from "@/components/ui";
 
 const ORDER_STATUS: Record<string, { kind: StatusKind; key: "awaiting" | "confirming" | "paid" | "underpaid" }> = {
@@ -27,15 +28,24 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const tStream = await getTranslations("stream"); // #36: one link to /dashboard/streams
   const ts = await getTranslations("common.status");
   const tm = await getTranslations("membership");
+  const tPay = await getTranslations("paywall.dash");
   const org = await getOrganizer();
 
   if (!org) {
     return (
       <main className="zp-split">
-        <section className="zp-panel justify-center" aria-labelledby="out-h">
+        <section className="zp-block gap-6 lg:min-h-[440px]" aria-labelledby="out-h">
           <h1 id="out-h" className="text-display-md lg:text-display-lg">{t("loggedOutTitle")}</h1>
           <p className="text-body-lg text-text-muted">{t("loggedOutBody")}</p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <ol className="flex flex-col gap-3 text-body-lg">
+            {(["a", "b", "c"] as const).map((k, i) => (
+              <li key={k} className="flex items-start gap-3">
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[#17150F] text-[12px] font-semibold text-[#F4B728]" aria-hidden>{i + 1}</span>
+                {t(`outSteps.${k}`)}
+              </li>
+            ))}
+          </ol>
+          <div className="mt-auto flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
             <ButtonLink href="/login#create" variant="primary" size="lg" className="max-sm:w-full">{t("createCta")}</ButtonLink>
             <ButtonLink href="/login" size="lg" className="max-sm:w-full">{t("signInCta")}</ButtonLink>
           </div>
@@ -167,14 +177,26 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <section className="zp-sec" aria-labelledby="offers">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h2 id="offers" className="text-title-md lg:text-title-lg">{t("offersTitle")}</h2>
-          <nav aria-label={t("createTitle")} className="flex flex-wrap gap-2">
+          {offers.length > 0 && <nav aria-label={t("createTitle")} className="flex flex-wrap gap-2">
             {creates.map((c) => (
               <Link key={c} href={`/dashboard/new/${c}`} className="zp-btn zp-btn--sm">+ {t(`create.${c}`)}</Link>
             ))}
-          </nav>
+          </nav>}
         </div>
         {offers.length === 0 ? (
-          <p className="zp-panel text-body-lg text-text-muted">{t("noOffers")}</p>
+          <div className="zp-panel !flex-row flex-wrap items-center justify-between !gap-6 overflow-hidden">
+            <div className="flex min-w-0 flex-1 basis-[22rem] flex-col gap-5">
+              <p className="max-w-[40rem] text-body-lg text-text-muted">{t("noOffers")}</p>
+              <div className="flex flex-wrap gap-3">
+                {creates.map((c, i) => (
+                  <ButtonLink key={c} href={`/dashboard/new/${c}`} variant={i === 0 ? "primary" : "default"} className="max-sm:w-full">
+                    + {t(`create.${c}`)}
+                  </ButtonLink>
+                ))}
+              </div>
+            </div>
+            <EmptyVignette label={t("offersTitle")} count="0" icon="ticket" className="max-md:hidden" />
+          </div>
         ) : (
           <>
             <div className="hidden lg:block">
@@ -220,7 +242,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <section className="zp-sec scroll-mt-6" id="orders" aria-labelledby="orders-h">
         <h2 id="orders-h">{t("ordersTitle")}</h2>
         {recent.length === 0 ? (
-          <p className="text-text-muted">{t("noOrders")}</p>
+          <p className="zp-panel text-body-lg text-text-muted">{t("noOrders")}</p>
         ) : (
           <>
             <div className="hidden lg:block">
@@ -274,11 +296,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <Note>{t("ordersNote")}</Note>
       </section>
 
-      <nav aria-label={t("toolsTitle")} className="flex flex-wrap gap-x-6">
-        <Link href="/dashboard/spends" className="zp-btn zp-btn--text">{t("spends")}</Link>
-        <Link href="/dashboard/wallet" className="zp-btn zp-btn--text">{t("wallet")}</Link>
-        <Link href="/dashboard/telegram" className="zp-btn zp-btn--text">Telegram</Link>
-      </nav>
+      <section className="zp-sec" aria-labelledby="tools-h">
+        <h2 id="tools-h">{t("toolsTitle")}</h2>
+        <nav aria-labelledby="tools-h" className="flex flex-wrap gap-2">
+          <Link href="/dashboard/streams" className="zp-btn zp-btn--sm">{tStream("dash.pageTitle")}</Link>
+          <Link href="/dashboard/paywall" className="zp-btn zp-btn--sm">{tPay("title")}</Link>
+          <Link href="/dashboard/telegram" className="zp-btn zp-btn--sm">Telegram</Link>
+          <Link href="/dashboard/spends" className="zp-btn zp-btn--sm">{t("spends")}</Link>
+          <Link href="/dashboard/wallet" className="zp-btn zp-btn--sm">{t("wallet")}</Link>
+        </nav>
+      </section>
     </main>
   );
 }

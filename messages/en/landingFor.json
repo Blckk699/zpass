@@ -1,0 +1,18 @@
+{
+  "events": {
+    "a": "Meetup · 19:00",
+    "b": "42 / 60 seats"
+  },
+  "streamers": {
+    "a": "+0.05 ZEC",
+    "b": "alert on stream"
+  },
+  "authors": {
+    "a": "Lesson 3 of 8",
+    "b": "unlocked by pass"
+  },
+  "communities": {
+    "a": "@channel",
+    "b": "joined with a pass"
+  }
+}
