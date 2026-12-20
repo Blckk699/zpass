@@ -8,6 +8,7 @@ import { getDb, schema } from "@/db";
 import { getOrganizer } from "@/lib/session";
 import { fingerprint, zatToZec } from "@/lib/protocol";
 import { membershipCounts } from "@/lib/membership";
+import { OrganizerPitch } from "@/components/shell/OrganizerPitch";
 import { ButtonLink, Kind, Note, PassNumber, Status, Surface, Table, type StatusKind } from "@/components/ui";
 
 const ORDER_STATUS: Record<string, { kind: StatusKind; key: "awaiting" | "confirming" | "paid" | "underpaid" }> = {
@@ -29,13 +30,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
   if (!org) {
     return (
-      <main className="flex max-w-[40rem] flex-col gap-6">
-        <h1 className="text-display-md">{t("loggedOutTitle")}</h1>
-        <p className="text-body-lg text-text-muted">{t("loggedOutBody")}</p>
-        <Surface variant="well">/dashboard?k=&lt;token&gt;</Surface>
-        <div>
-          <ButtonLink href="/login" variant="primary" size="lg">{t("loginCta")}</ButtonLink>
-        </div>
+      <main className="zp-split">
+        <section className="zp-panel justify-center" aria-labelledby="out-h">
+          <h1 id="out-h" className="text-display-md lg:text-display-lg">{t("loggedOutTitle")}</h1>
+          <p className="text-body-lg text-text-muted">{t("loggedOutBody")}</p>
+          <Surface variant="well" aria-label={t("loggedOutLinkLabel")}>/dashboard?k=&lt;token&gt;</Surface>
+          <div>
+            <ButtonLink href="/login" variant="primary" size="lg" className="max-sm:w-full">{t("loginCta")}</ButtonLink>
+          </div>
+        </section>
+        <OrganizerPitch />
       </main>
     );
   }
@@ -135,8 +139,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </Note>
       )}
 
-      <dl className="zp-figs max-sm:gap-4">
-        <div className="zp-fig">
+      <dl className="zp-figs zp-figs--tiles">
+        <div className="zp-fig zp-block--accent">
           <dt className="zp-fig__k">{t("figPaid")}</dt>
           <dd className="zp-fig__v">{paidTotal}</dd>
           <dd className="zp-fig__s">
@@ -158,14 +162,14 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <section className="zp-sec" aria-labelledby="offers">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h2 id="offers" className="text-title-md lg:text-title-lg">{t("offersTitle")}</h2>
-          <nav aria-label={t("createTitle")} className="flex flex-wrap gap-x-5">
+          <nav aria-label={t("createTitle")} className="flex flex-wrap gap-2">
             {creates.map((c) => (
-              <Link key={c} href={`/dashboard/new/${c}`} className="zp-btn zp-btn--text">+ {t(`create.${c}`)}</Link>
+              <Link key={c} href={`/dashboard/new/${c}`} className="zp-btn zp-btn--sm">+ {t(`create.${c}`)}</Link>
             ))}
           </nav>
         </div>
         {offers.length === 0 ? (
-          <p className="text-text-muted">{t("noOffers")}</p>
+          <p className="zp-panel text-body-lg text-text-muted">{t("noOffers")}</p>
         ) : (
           <>
             <div className="hidden lg:block">

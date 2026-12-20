@@ -1,4 +1,33 @@
-# ZPass UI primitives (design v2)
+# ZPass UI primitives (design v2 base, v3 on top)
+
+## Design v3 (what changed over v2)
+
+v2 below is still the base for anatomy, tokens and component props. v3 moves away from its restraint:
+
+- **Accent**: Zcash gold (`--accent` #F4B728, ink text on it) is the action colour. `Button variant="primary"` is gold
+  with a soft lower lip; inside a gold block it turns ink by itself. `variant="ink"` is the second strong action.
+  The "yours" mark stays gold.
+- **Blocks**: `zp-block` (radius 28–36, padding 24–40) with `zp-block--accent` (gold), `zp-block--ink`,
+  `zp-block--green`. Each block re-scopes the role tokens (`--text`, `--text-muted`, `--surface`, `--line`,
+  status colours), so `text-text-muted`, `Status`, `Note`, buttons and fields inside adapt with no extra classes.
+  Text on blocks is tinted from the block hue and passes AA. Do not nest blocks.
+- **Panels and centring**: `zp-panel` is the tonal block for a form, a buy column or an empty state (`zp-panel--side`
+  for a side column); `zp-center` centres a 40rem column; `zp-split` is two equal columns from `lg`. A page never
+  leaves a narrow column pinned left with an empty half: centre it or put something useful in the second column
+  (see `OrganizerPitch` on /dashboard and /login).
+- **Type**: Unbounded 700 for display sizes and the wordmark (`text-display-*`, `zp-display`), Golos Text for
+  everything else, JetBrains Mono for ZEC, pass numbers, addresses. Display sizes are 60/38/26 px.
+- **Fields** are boxed (1 px `line-strong`, radius 12, gold focus ring). `AmountInput` keeps its underline.
+- **The pass** (`zp-pass`) is an ink ticket with a perforation above the number; the last group is gold.
+- **Objects**: `@/components/art` has `Ticket3D` (landing hero), `TicketStack`, `Coin`, `CoinStack`, `Shield`,
+  `Padlock`, `LogoMark`. Drawn in SVG/CSS, no image files. Decorative unless given `label`. Motion is one slow
+  float on the hero pass, off under `prefers-reduced-motion`.
+- Other new classes: `zp-tag` (gold type pill on the offer page), `zp-flow` / `zp-flow--sm` (three numbered steps),
+  `zp-ticks` + `zp-tick` (check list), `zp-pills`, `zp-bento` + `zp-case` (landing offer blocks),
+  `zp-figs--tiles` (dashboard figures), `zp-foot`.
+- Dark theme: the ground and ink blocks get darker tones; gold and green blocks stay as they are.
+
+## Design v2 (base)
 
 Building blocks for restyling feature screens to `docs/design/README.md`. Read its "Direction" first:
 one ground + one tonal step, **no cards, outlines, pills or shadows**, one ink primary button per screen,

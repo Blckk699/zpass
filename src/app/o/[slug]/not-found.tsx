@@ -6,10 +6,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 export default async function NotFound() {
   const t = await getTranslations("offer");
   return (
-    <main className="zp-container flex min-h-[60vh] flex-1 flex-col pt-8 pb-12">
+    <main className="zp-container flex min-h-[60vh] flex-1 flex-col justify-center pt-8 pb-12">
       <EmptyState
-        className="max-w-[440px]"
-        fill
+        className="zp-panel zp-center"
         code="404"
         title={t("notFoundTitle")}
         body={t("notFoundBody")}
