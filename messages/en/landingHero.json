@@ -3,11 +3,13 @@
     "tickets",
     "donations",
     "courses",
-    "memberships"
+    "memberships",
+    "fundraisers",
+    "dinner with friends"
   ],
   "tail": "with no name, no sign-up",
-  "a11y": "Pay for tickets, donations, courses and memberships with no name and no sign-up",
-  "lead": "Tickets, stream donations, courses and memberships paid in shielded ZEC. The payment goes straight to the seller over Zcash's shielded pool, and the pass lives as a key in the buyer's browser.",
+  "a11y": "Pay for tickets, donations, courses, memberships, fundraisers and dinner with friends with no name, no sign-up",
+  "lead": "Tickets, stream donations, courses, memberships, fundraiser contributions and a shared bill with friends, paid in shielded ZEC. The payment goes straight to the seller over Zcash's shielded pool, and the pass lives as a key in the buyer's browser.",
   "create": "Create an event",
   "how": "How it works",
   "demo": "See the demo",

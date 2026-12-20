@@ -13,6 +13,14 @@
 
 .typed {
   white-space: nowrap;
+  display: inline-block;
+  padding: 0 0.16em 0.04em;
+  margin: 0 -0.04em;
+  border-radius: 0.18em;
+  background: var(--ink, #17150f);
+  color: #f4b728;
+  box-shadow: 0 0.08em 0 rgba(0, 0, 0, 0.18);
+  transform: rotate(-1.2deg);
 }
 
 .word {
