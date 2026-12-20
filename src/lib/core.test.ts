@@ -9,7 +9,7 @@ import {
   zecToZat,
 } from "./protocol";
 import { generatePassKey, pubkeyFromSecret, signChallenge, verifyChallenge } from "./crypto";
-import { evaluatePayment, quoteZat, type PaymentInput } from "./payment";
+import { LATE_GRACE_MS, ORDER_MAX_AGE_MS, evaluatePayment, quoteZat, settle, type PaymentInput, type SettleInput } from "./payment";
 
 const PK = "a".repeat(64);
 const UA = "utest1qqqqexampleunifiedaddress";
@@ -93,9 +93,9 @@ describe("payment rule", () => {
     expect(evaluatePayment({ ...base, minConfirmations: 0 })).toBe("seen");
     expect(evaluatePayment(base)).toBe("paid");
   });
-  it("applies 1% tolerance", () => {
-    expect(evaluatePayment({ ...base, receivedZat: 990_000n })).toBe("paid");
-    expect(evaluatePayment({ ...base, receivedZat: 989_999n })).toBe("underpaid");
+  it("applies a 0.1% tolerance (#65)", () => {
+    expect(evaluatePayment({ ...base, receivedZat: 999_000n })).toBe("paid");
+    expect(evaluatePayment({ ...base, receivedZat: 998_999n })).toBe("underpaid");
   });
   it("late payment is checked against the current quote", () => {
     const late = { ...base, paidAt: 2_000 };
@@ -105,5 +105,42 @@ describe("payment rule", () => {
   });
   it("fundraiser accepts any positive amount", () => {
     expect(evaluatePayment({ ...base, offerType: "fundraiser", receivedZat: 1n })).toBe("paid");
+  });
+});
+
+describe("settle (#65)", () => {
+  const s: SettleInput = {
+    offerType: "event",
+    quoteZat: 1_000_000n,
+    quoteExpiresAt: 1_000_000,
+    createdAt: 0,
+    outputs: [],
+    requiredConfirmations: 1,
+    now: 500_000,
+  };
+  const out = (zat: bigint, at: number, confirmations = 1) => ({ zat, at, confirmations });
+
+  it("awaiting / seen / paid when covered in time", () => {
+    expect(settle(s)).toEqual({ status: "awaiting", requote: false });
+    expect(settle({ ...s, outputs: [out(1_000_000n, 10, 0)] })).toEqual({ status: "seen", requote: false });
+    expect(settle({ ...s, outputs: [out(600_000n, 10), out(400_000n, 20)] })).toEqual({ status: "paid", requote: false });
+  });
+  it("a dust payment before expiry does not lock the price", () => {
+    const later = s.quoteExpiresAt + LATE_GRACE_MS + 1;
+    const r = settle({ ...s, outputs: [out(1n, 10), out(999_999n, later)], now: later + 1 });
+    expect(r).toEqual({ status: "underpaid", requote: true });
+  });
+  it("counts what arrives within the grace after expiry as on time", () => {
+    expect(settle({ ...s, outputs: [out(1_000_000n, s.quoteExpiresAt + LATE_GRACE_MS)] }).status).toBe("paid");
+  });
+  it("asks for a re-quote only after the window, while confirmed, and before the hard deadline", () => {
+    const late = out(500_000n, s.quoteExpiresAt + LATE_GRACE_MS + 5);
+    expect(settle({ ...s, outputs: [late], now: s.quoteExpiresAt }).requote).toBe(false);
+    expect(settle({ ...s, outputs: [{ ...late, confirmations: 0 }], now: s.quoteExpiresAt + LATE_GRACE_MS + 10 })).toEqual({ status: "seen", requote: false });
+    expect(settle({ ...s, outputs: [late], now: s.quoteExpiresAt + LATE_GRACE_MS + 10 }).requote).toBe(true);
+    expect(settle({ ...s, outputs: [late], now: ORDER_MAX_AGE_MS + 1 })).toEqual({ status: "underpaid", requote: false });
+  });
+  it("fundraisers take any amount", () => {
+    expect(settle({ ...s, offerType: "fundraiser", outputs: [out(1n, 10)] }).status).toBe("paid");
   });
 });

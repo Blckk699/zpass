@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { orders } from "../db/schema";
 import { createOrder, loadOrder, OrderError, toPublic } from "./orders";
@@ -60,13 +61,27 @@ describe("createOrder", () => {
     expect((await createOrder({ offerId: COURSE, pubkey: PK, amountKzt: 1 }, deps())).amountKzt).toBe(3000);
   });
 
-  it("refuses sold-out events, counting only paid orders", async () => {
+  it("counts live quotes as reserved seats; an expired quote frees its seat (#65)", async () => {
     const d = deps(seededDb({ capacity: 1 }));
     const a = await createOrder({ offerId: EVENT, pubkey: PK }, d);
-    await createOrder({ offerId: EVENT, pubkey: PK }, d); // unpaid orders don't hold a seat
-    d.db.update(orders).set({ status: "paid" }).run();
-    void a;
+    expect(await code(createOrder({ offerId: EVENT, pubkey: PK }, d))).toBe("sold_out"); // a holds the only seat
+    d.db.update(orders).set({ quoteExpiresAt: 0 }).where(eq(orders.id, a.orderId)).run();
+    const b = await createOrder({ offerId: EVENT, pubkey: PK }, d); // a's quote expired
+    d.db.update(orders).set({ status: "paid" }).where(eq(orders.id, b.orderId)).run();
     expect(await code(createOrder({ offerId: EVENT, pubkey: PK }, d))).toBe("sold_out");
+  });
+
+  it("re-checks capacity atomically after the slow wallet call (#65)", async () => {
+    const db = seededDb({ capacity: 1 });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let calls = 0;
+    const slow = { newAddress: async () => { calls++; if (calls === 1) await gate; return `utest1race${calls}`; } };
+    const d = { db, zecd: slow, rate: async () => 150000, now: () => 1_000_000 };
+    const first = createOrder({ offerId: EVENT, pubkey: PK }, d); // waits inside newAddress
+    await createOrder({ offerId: EVENT, pubkey: PK }, d); // takes the seat meanwhile
+    release();
+    expect(await code(first)).toBe("sold_out");
   });
 
   it("refuses transparent addresses and reports rate/wallet outages", async () => {

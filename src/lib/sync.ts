@@ -4,7 +4,8 @@
 import { eq } from "drizzle-orm";
 import { getDb, type DB } from "../db";
 import { offers, orders, organizers, spends, syncState } from "../db/schema";
-import { evaluatePayment, quoteZat, type OrderStatus } from "./payment";
+import { QUOTE_TTL_MS, quoteZat, settle, type OrderStatus } from "./payment";
+import { canReserveSeat } from "./orders";
 import { parseMemo } from "./protocol";
 import { getKztPerZec } from "./rates";
 import { Zecd, type ZTx } from "./zecd";
@@ -92,32 +93,39 @@ export async function applyTransactions(
     outs.sort((a, b) => (a.time ?? Infinity) - (b.time ?? Infinity) || b.confirmations - a.confirmations);
     const first = outs[0];
     const receivedZat = outs.reduce((s, t) => s + BigInt(t.amountZat), 0n);
-    const minConfirmations = Math.min(...outs.map((t) => t.confirmations));
     const firstSeenAt = order.firstSeenAt ?? Math.min(now, ...outs.map((t) => (t.time ? t.time * 1000 : now)));
 
     const memoKeys = outs.map((t) => parseMemo(memoText(t))).filter((k): k is string => k !== null);
     const memoPubkeyMatch = memoKeys.length ? memoKeys.includes(order.pubkey) : null;
 
+    // #65: settle against the order's price window; a late, uncovered payment is re-quoted once per window.
+    const outputs = outs.map((t) => ({
+      zat: BigInt(t.amountZat),
+      at: t.time ? t.time * 1000 : t.blocktime ? t.blocktime * 1000 : now,
+      confirmations: t.confirmations,
+    }));
+    let quote = { quoteZat: order.quoteZat, quoteRateKzt: order.quoteRateKzt, quoteExpiresAt: order.quoteExpiresAt };
     let status: OrderStatus;
     if (order.status === "paid") {
       status = "paid"; // never downgrade a paid pass
     } else {
-      const late = firstSeenAt > order.quoteExpiresAt;
-      let currentQuoteZat: bigint | undefined;
-      if (late && offer.type !== "fundraiser" && minConfirmations >= offer.minConf) {
-        const r = await currentRate();
-        if (r) currentQuoteZat = quoteZat(order.amountKzt, r);
-      }
-      status = evaluatePayment({
+      const input = {
         offerType: offer.type,
-        quoteZat: BigInt(order.quoteZat),
-        quoteExpiresAt: order.quoteExpiresAt,
-        receivedZat,
-        minConfirmations,
+        createdAt: order.createdAt,
+        outputs,
         requiredConfirmations: offer.minConf,
-        paidAt: firstSeenAt,
-        currentQuoteZat,
-      });
+        now,
+      };
+      let r = settle({ ...input, quoteZat: BigInt(quote.quoteZat), quoteExpiresAt: quote.quoteExpiresAt });
+      if (r.requote && canReserveSeat(db, offer, order, now)) {
+        const rate = await currentRate();
+        if (rate) {
+          quote = { quoteZat: Number(quoteZat(order.amountKzt, rate)), quoteRateKzt: rate, quoteExpiresAt: now + QUOTE_TTL_MS };
+          // Everything received so far counts against the new quote, as if paid in its window.
+          r = settle({ ...input, outputs: outputs.map((o) => ({ ...o, at: Math.min(o.at, now) })), quoteZat: BigInt(quote.quoteZat), quoteExpiresAt: quote.quoteExpiresAt });
+        }
+      }
+      status = r.status;
     }
 
     const next = {
@@ -129,6 +137,7 @@ export async function applyTransactions(
       memoPubkeyMatch,
       firstSeenAt,
       paidAt: status === "paid" ? (order.paidAt ?? now) : null,
+      ...quote,
     };
     const changed = (Object.keys(next) as (keyof typeof next)[]).some((k) => next[k] !== order[k]);
     if (changed) {

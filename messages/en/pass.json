@@ -42,5 +42,11 @@
     "emptyBody": "Passes you buy or restore in this browser show up here.",
     "openDemo": "Open the demo",
     "haveBackup": "I have a backup link"
+  },
+  "import": {
+    "mismatch": "The key in this link does not belong to this pass. Nothing was changed.",
+    "conflict": "This browser already holds a different key for this pass. Replace it with the key from the link? Keep the current one if you are not sure where the link came from.",
+    "replace": "Use the key from the link",
+    "keep": "Keep the key in this browser"
   }
 }

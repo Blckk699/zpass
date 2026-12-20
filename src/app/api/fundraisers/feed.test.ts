@@ -63,8 +63,8 @@ describe("buildFeed", () => {
     const feed = (await buildFeed(setup(), FUND, { rate: async () => 200_000 }))!;
     expect(feed.count).toBe(2);
     expect(feed.donations).toEqual([
-      { amountZat: 50_000, day: "2026-12-19", fingerprint: fingerprint(PK1) },
-      { amountZat: 70_000, day: "2026-12-18", fingerprint: fingerprint(PK2) },
+      { amountZat: 50_000, day: "2026-12-19", fingerprint: fingerprint(PK1).slice(0, 8) },
+      { amountZat: 70_000, day: "2026-12-18", fingerprint: fingerprint(PK2).slice(0, 8) },
     ]);
     expect(feed.raisedZat).toBe(120_000);
     expect(feed.raisedZat).toBe(feed.donations.reduce((s, d) => s + d.amountZat, 0));
@@ -86,6 +86,14 @@ describe("buildFeed", () => {
     const feed = (await buildFeed(db, FUND))!;
     const fps = feed.donations.map((d) => d.fingerprint);
     expect(fps).toEqual([...fps].sort());
+  });
+
+  it("counts only donations in a block (#65)", async () => {
+    const db = setup();
+    db.insert(orders).values(order({ pubkey: PK3, receivedZat: 5_000_000, blockHeight: null })).run();
+    const feed = (await buildFeed(db, FUND))!;
+    expect(feed.raisedZat).toBe(120_000);
+    expect(feed.count).toBe(2);
   });
 
   it("returns null for unknown ids and non-fundraisers", async () => {

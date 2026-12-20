@@ -1,11 +1,11 @@
 // Orders (ticket #2): create an order with a fresh address and a 20-minute ZEC quote, and the public order view.
 // Server-side only. Contract: see CONTRIBUTING.md "Orders (#2)".
-import { and, count, eq, or } from "drizzle-orm";
+import { and, count, countDistinct, eq, gt, inArray, ne, or } from "drizzle-orm";
 import { getDb, type DB } from "../db";
 import { offers, orders, organizers, type OfferType, type OrderStatus } from "../db/schema";
 import { newId } from "./ids";
 import { QUOTE_TTL_MS, quoteZat } from "./payment";
-import { hasPaidOrder, memberCount } from "./membership";
+import { hasPaidOrder } from "./membership";
 import { buildZip321, encodeMemo, fingerprint, isTransparent, zatToZec } from "./protocol";
 import { getKztPerZec } from "./rates";
 import { sanitizeDonorMessage } from "./stream-message";
@@ -87,6 +87,40 @@ export function paidCount(db: DB, offerId: string): number {
   return row?.n ?? 0;
 }
 
+/**
+ * #65: seats taken = paid orders + orders still holding a seat: a payment already seen (on its way to a block), or an
+ * unpaid quote that has not expired. Memberships count distinct pass keys (a renewal is not a new member).
+ */
+export function reservedCount(
+  db: DB,
+  offer: { id: string; validityDays?: number | null },
+  now: number,
+  excludeOrderId?: string,
+): number {
+  const holding = or(
+    eq(orders.status, "paid"),
+    eq(orders.status, "seen"),
+    and(inArray(orders.status, ["awaiting", "underpaid"]), gt(orders.quoteExpiresAt, now)),
+  );
+  const where = and(eq(orders.offerId, offer.id), holding, excludeOrderId ? ne(orders.id, excludeOrderId) : undefined);
+  const [row] = offer.validityDays
+    ? db.select({ n: countDistinct(orders.pubkey) }).from(orders).where(where).all()
+    : db.select({ n: count() }).from(orders).where(where).all();
+  return row?.n ?? 0;
+}
+
+/** True if this order may (still) hold a seat: no capacity, a membership renewal, or a free seat besides it. */
+export function canReserveSeat(
+  db: DB,
+  offer: { id: string; type: OfferType; capacity: number | null; validityDays: number | null },
+  order: { id: string; pubkey: string },
+  now: number,
+): boolean {
+  if (offer.type !== "event" || offer.capacity == null) return true;
+  if (offer.validityDays && hasPaidOrder(offer.id, order.pubkey, db)) return true;
+  return reservedCount(db, offer, now, order.id) < offer.capacity;
+}
+
 export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {}): Promise<CreatedOrder> {
   const db = deps.db ?? getDb();
   const now = (deps.now ?? Date.now)();
@@ -125,13 +159,14 @@ export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {})
     donorMessage = m.message;
   }
 
-  if (offer.type === "event" && offer.capacity != null) {
-    // Memberships (#41): capacity counts members; a renewal (same pubkey, already paid once) is always allowed.
-    const full = offer.validityDays
-      ? !hasPaidOrder(offer.id, pubkey, db) && memberCount(offer.id, db) >= offer.capacity
-      : paidCount(db, offer.id) >= offer.capacity;
-    if (full) throw new OrderError("sold_out", 409);
-  }
+  // #65: capacity counts reserved seats (paid + live quotes), not only paid ones. Memberships (#41): a renewal
+  // (same pubkey, already paid once) is always allowed. Checked again atomically right before the insert.
+  const isFull = () =>
+    offer.type === "event" &&
+    offer.capacity != null &&
+    !(offer.validityDays && hasPaidOrder(offer.id, pubkey, db)) &&
+    reservedCount(db, offer, now) >= offer.capacity;
+  if (isFull()) throw new OrderError("sold_out", 409);
 
   let rateKzt: number;
   try {
@@ -151,21 +186,24 @@ export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {})
   const qZat = Number(quoteZat(amountKzt, rateKzt));
   const id = newId();
   const expiresAt = now + QUOTE_TTL_MS;
-  db.insert(orders)
-    .values({
-      id,
-      offerId: offer.id,
-      pubkey,
-      address,
-      quoteZat: qZat,
-      quoteRateKzt: rateKzt,
-      quoteExpiresAt: expiresAt,
-      amountKzt,
-      status: "awaiting",
-      donorMessage,
-      createdAt: now,
-    })
-    .run();
+  db.transaction(() => {
+    if (isFull()) throw new OrderError("sold_out", 409); // someone took the last seat while we fetched the address
+    db.insert(orders)
+      .values({
+        id,
+        offerId: offer.id,
+        pubkey,
+        address,
+        quoteZat: qZat,
+        quoteRateKzt: rateKzt,
+        quoteExpiresAt: expiresAt,
+        amountKzt,
+        status: "awaiting",
+        donorMessage,
+        createdAt: now,
+      })
+      .run();
+  });
 
   return {
     orderId: id,

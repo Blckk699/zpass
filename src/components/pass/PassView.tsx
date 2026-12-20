@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { fingerprint } from "@/lib/protocol";
-import { importBackup, stripFragment } from "@/lib/pass-backup";
-import { getPass, type StoredPass } from "@/lib/pass-store";
+import { readBackup, stripFragment } from "@/lib/pass-backup";
+import { getPass, savePass, type StoredPass } from "@/lib/pass-store";
 import { formatKzt } from "@/components/shell/format";
 import { MembershipBox } from "@/components/membership/MembershipBox";
 import { BackupLinkBox } from "./BackupLinkBox";
@@ -35,6 +35,10 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
   const [pass, setPass] = useState<StoredPass | null>(null);
   const [order, setOrder] = useState<OrderInfo | null>(null);
   const [importFailed, setImportFailed] = useState(false);
+  // #65: a link whose key does not belong to this order is refused; a different key already stored here is only
+  // replaced after the person confirms.
+  const [mismatch, setMismatch] = useState(false);
+  const [conflict, setConflict] = useState<StoredPass | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -43,9 +47,24 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
       const hash = window.location.hash;
       if (hash) {
         try {
-          p = await importBackup(orderId, hash);
-          if (p) stripFragment();
-          else setImportFailed(true);
+          const cand = await readBackup(orderId, hash);
+          stripFragment();
+          if (!cand) setImportFailed(true);
+          else {
+            const orderFp = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, { cache: "no-store" })
+              .then((r) => (r.ok ? (r.json() as Promise<{ fingerprint?: string }>) : null))
+              .then((d) => d?.fingerprint ?? null)
+              .catch(() => null);
+            const existing = (await getPass(orderId).catch(() => undefined)) ?? null;
+            if (orderFp && orderFp !== fingerprint(cand.pubkeyHex)) {
+              if (alive) setMismatch(true);
+            } else if (existing && existing.pubkeyHex !== cand.pubkeyHex) {
+              if (alive) setConflict(cand);
+            } else if (!existing) {
+              await savePass(cand);
+              p = cand;
+            }
+          }
         } catch {
           setImportFailed(true);
         }
@@ -114,6 +133,7 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
           <h1 className="text-display-md text-balance">{t("missing.title")}</h1>
           <p className="text-text-muted">{t("missing.body")}</p>
         </div>
+        {mismatch && <p role="alert" className="zp-alert">{t("import.mismatch")}</p>}
         <RestoreForm initialError={importFailed} />
         <Link href="/my" className="self-start underline decoration-1 underline-offset-[3px]">
           {t("allPasses")}
@@ -130,6 +150,28 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
       <h1 className="sr-only">{t("title")}</h1>
       <div className="zp-buy">
       <div className="zp-buy__main">
+      {mismatch && <p role="alert" className="zp-alert">{t("import.mismatch")}</p>}
+      {conflict && (
+        <section role="alert" className="flex flex-col gap-3">
+          <p className="zp-alert">{t("import.conflict")}</p>
+          <div className="flex flex-wrap gap-4">
+            <button
+              type="button"
+              className="zp-btn zp-btn--primary"
+              onClick={async () => {
+                await savePass(conflict).catch(() => undefined);
+                setPass(conflict);
+                setConflict(null);
+              }}
+            >
+              {t("import.replace")}
+            </button>
+            <button type="button" className="zp-btn zp-btn--text" onClick={() => setConflict(null)}>
+              {t("import.keep")}
+            </button>
+          </div>
+        </section>
+      )}
       <PassCard
         type={meta?.type}
         title={title}

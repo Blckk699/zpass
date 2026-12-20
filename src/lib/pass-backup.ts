@@ -42,6 +42,19 @@ export function parseBackupFragment(hash: string): BackupFragment | null {
 }
 
 /** Validates the fragment, derives the pubkey and stores the pass. Does not touch the URL. */
+/** Builds the pass a backup fragment describes, without storing it (#65: the caller checks it first). */
+export async function readBackup(orderId: string, hash: string): Promise<StoredPass | null> {
+  const frag = parseBackupFragment(hash);
+  if (!frag) return null;
+  return {
+    orderId,
+    offerId: frag.offerId,
+    secretHex: frag.secretHex,
+    pubkeyHex: await pubkeyFromSecret(frag.secretHex),
+    createdAt: Date.now(),
+  };
+}
+
 export async function importBackup(
   orderId: string,
   hash: string,

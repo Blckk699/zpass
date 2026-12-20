@@ -78,14 +78,32 @@ describe("stream orders", () => {
 });
 
 describe("overlay feed", () => {
-  function paid(db: ReturnType<typeof streamDb>, id: string, paidAt: number, message: string | null, hidden = false) {
+  function paid(
+    db: ReturnType<typeof streamDb>,
+    id: string,
+    paidAt: number,
+    message: string | null,
+    hidden = false,
+    o: { receivedZat?: number; blockHeight?: number | null } = {},
+  ) {
     db.insert(orders)
       .values({
-        id, offerId: STREAM, pubkey: PK, address: `ua-${id}`, quoteZat: 1, quoteRateKzt: 1, quoteExpiresAt: 0, amountKzt: 1000,
-        status: "paid", receivedZat: 500_000, paidAt, donorMessage: message, donorMessageHidden: hidden, createdAt: 0,
+        id, offerId: STREAM, pubkey: PK, address: `ua-${id}`, quoteZat: 500_000, quoteRateKzt: 1, quoteExpiresAt: 0, amountKzt: 1000,
+        status: "paid", receivedZat: o.receivedZat ?? 500_000, blockHeight: o.blockHeight === undefined ? 10 : o.blockHeight,
+        paidAt, donorMessage: message, donorMessageHidden: hidden, createdAt: 0,
       })
       .run();
   }
+
+  it("puts a message on air only for a pledge paid in full; public messages need a block (#65)", () => {
+    const db = streamDb();
+    const start = overlayFeed(db, STREAM, null);
+    paid(db, "e".repeat(32), 400, "dust spam", false, { receivedZat: 1 });
+    paid(db, "f".repeat(32), 500, "in mempool", false, { blockHeight: null });
+    const feed = overlayFeed(db, STREAM, start.cursor);
+    expect(feed.alerts.map((a) => [a.amountZat, a.message])).toEqual([[1, null], [500_000, "in mempool"]]);
+    expect(recentMessages(db, STREAM)).toEqual([]);
+  });
 
   it("starts at the latest donation, then returns new ones in order with masked / hidden messages", () => {
     const db = streamDb();
@@ -108,5 +126,21 @@ describe("overlay feed", () => {
     expect(overlayFeed(db, STREAM, "garbage").alerts).toEqual([]);
 
     expect(recentMessages(db, STREAM).map((m) => m.message)).toEqual(["f*** yeah", "old"]);
+  });
+});
+
+describe("donor message hardening (#65)", () => {
+  it("drops stacked combining marks but keeps composed letters", () => {
+    const zalgo = "h\u0301\u0302\u0303\u0304i\u0305\u0306";
+    expect(sanitizeDonorMessage(zalgo)).toEqual({ ok: true, message: "hi" });
+    expect(sanitizeDonorMessage("сәлем, йә ё")).toEqual({ ok: true, message: "сәлем, йә ё" });
+    expect(sanitizeDonorMessage("и\u0306")).toEqual({ ok: true, message: "й" }); // NFC composes it first
+  });
+  it("catches spaced-out and look-alike spellings without hurting normal words", () => {
+    expect(maskProfanity("х у й")).not.toMatch(/х\s?у\s?й/);
+    expect(maskProfanity("xyй тебе")).not.toContain("хуй");
+    expect(maskProfanity("б.л.я")).not.toContain("бля");
+    expect(maskProfanity("колебания и тебя")).toBe("колебания и тебя");
+    expect(maskProfanity("я и ты")).toBe("я и ты");
   });
 });
