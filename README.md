@@ -12,6 +12,7 @@
   <a href="https://zpass.systm.kz"><b>Live demo</b></a> ·
   <a href="https://github.com/Blckk699/zpass/releases/tag/apps-v1.0">Android APK</a> ·
   <a href="https://zpass.systm.kz/privacy-model">Who sees what</a> ·
+  <a href="#unstoppable-open-source-challenge">Unstoppable</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#run-it-locally">Run it locally</a>
 </p>
@@ -278,6 +279,35 @@ npm run build        # production build
 | [`docs`](docs) | Spec, design decisions, event rules |
 </details>
 
+## Unstoppable Open-Source Challenge
+
+We also enter the **Unstoppable Open-Source Challenge**, idea #3 *"Merchant payments"*, with this same repository, commit and demo video. The work is a feature in a fork of the Unstoppable iOS wallet: **Accept Payment** for shielded Zcash. ZPass sells online with no custody; this is the same checkout, built into the seller's own wallet for in-person sales.
+
+<p align="center">
+  <img alt="New invoice: POS keypad" src="docs/readme/unstoppable-new.webp" width="30%">
+  <img alt="Invoice waiting for payment: ZIP-321 QR" src="docs/readme/unstoppable-pending.webp" width="30%">
+  <img alt="Invoice paid" src="docs/readme/unstoppable-paid.webp" width="30%">
+</p>
+<p align="center"><sub>Real screens of the fork on the iOS simulator, Zcash testnet: keypad → QR → <b>Paid</b>.</sub></p>
+
+The merchant types an amount on a POS keypad (with the ≈ fiat value), adds an optional note and an expiry, and the wallet creates an invoice with a **fresh Orchard address** and a **ZIP-321 URI** whose memo is `INV-<id> <note>`. It shows the QR with Copy and Share, then watches the wallet's **own incoming shielded transactions** and matches them by memo: *Waiting → Payment seen → Paid* (block, time, txid), or *Underpaid* / *Expired*. There is an invoice list with today's total. EN and RU. The model is the same as in ZPass: a ZIP-321 request, a shielded memo, and viewing the incoming payment.
+
+| | |
+|---|---|
+| **Code (in the fork, not in this repo)** | [Blckk699/unstoppable-wallet-ios](https://github.com/Blckk699/unstoppable-wallet-ios), branch [`feat/merchant-payments`](https://github.com/Blckk699/unstoppable-wallet-ios/tree/feat/merchant-payments) |
+| **Pull request** | [Blckk699/unstoppable-wallet-ios#1](https://github.com/Blckk699/unstoppable-wallet-ios/pull/1) |
+| **Final commit** | [`fb54bb43591685beaa3df7fde37019145f7ce412`](https://github.com/Blckk699/unstoppable-wallet-ios/commit/fb54bb43591685beaa3df7fde37019145f7ce412) |
+| **Feature code** | [`packages/WalletCore/Sources/WalletCore/Modules/MerchantPayments/`](https://github.com/Blckk699/unstoppable-wallet-ios/tree/fb54bb43591685beaa3df7fde37019145f7ce412/packages/WalletCore/Sources/WalletCore/Modules/MerchantPayments) |
+| **How to run it** | [`docs/merchant-payments/README.md`](https://github.com/Blckk699/unstoppable-wallet-ios/blob/fb54bb43591685beaa3df7fde37019145f7ce412/docs/merchant-payments/README.md): build the Development scheme, turn on TestNet, create a wallet, Zcash → *Accept Payment* |
+
+**What was verified, honestly.**
+
+- **Live on Zcash testnet** (`testnet.zec.rocks`), in the full app build on the iOS simulator: invoice `INV-X6RKHK` for 0.002 TAZ was paid once, txid `5029b01d95f55d714e8ddad6880a697aa51af4724c7b8fab9b323351c13f5bfa`. It went *Waiting → Payment seen → Paid* at block 4766318. Expiry was also verified live.
+- **Unit tests only:** underpaid invoices, top-ups, a late payment after expiry. 27 test cases pass in the app's `AppTests` target.
+- **Not tried:** mainnet.
+
+Details and known caveats are in the status section of the fork's README.
+
 ## Limitations
 
 **Incomplete / not enabled**
@@ -322,6 +352,7 @@ npm run build        # production build
 ## Submitted version and demo
 
 - **Repository:** https://github.com/Blckk699/zpass
+- **Entries:** Zcash Build Weekend **Challenge I (Payments, Finance & Commerce)** with ZPass, and the **Unstoppable Open-Source Challenge** with the Merchant payments feature in the fork (see [above](#unstoppable-open-source-challenge)). Same repository, commit and video for both.
 - **Submitted version:** the exact 40-character commit hash of `main` is given in the submission form.
 - **Demo video (≤ 3 min, EN):** posted in the Build Weekend Telegram submission topic; link in the submission form.
 - **Application URL:** https://zpass.systm.kz (testnet demo server) · **Android APK:** [apps-v1.0](https://github.com/Blckk699/zpass/releases/tag/apps-v1.0)
