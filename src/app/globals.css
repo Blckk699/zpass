@@ -729,45 +729,218 @@
   .zp-block--accent.zp-tex { --tex-light: rgba(255,246,210,0.7); --tex-sky: rgba(255,255,255,0.16); }
   .zp-block--green.zp-tex { --tex-light: rgba(98,204,151,0.3); --tex-sky: rgba(255,255,255,0.06); }
 
-  /* scenes: a box pinned to the block's bottom-right corner; parts are placed inside it in percent */
-  .zp-scene { position: absolute; right: -14px; bottom: -20px; display: block; width: 240px; pointer-events: none; transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
-  .zp-scene > * { position: absolute; transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
-  .zp-scene__glow { inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, var(--glow, rgba(244,183,40,0.3)), transparent); }
+  /* UI vignettes (v4): crisp fragments of ZPass's own UI floating on the block, same language as the hero. One box
+     per card (.zp-ui, a size container); every length inside is in em of --fs (cqw of the box), so a vignette is
+     the same picture at 1440 and 390. Layers float on their own phase; one "moment" per card loops every 6 s (a
+     toast slides in, a tick draws, a bar fills, a cursor clicks). Every part's resting style is its final frame, so
+     the global reduced-motion rule leaves a finished still. [data-paused] (set by UiArt off-screen) stops the loops. */
+  .zp-ui { --ink: #17150F; --muted: #6B6656; --gold: #F4B728; --gold-text: #8A5C00; --green: #17663F; --green-2: #1F8A5B;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1); --spring: cubic-bezier(0.34, 1.4, 0.64, 1); --cycle: 6s;
+    --ui-drop: rgba(74,53,0,0.45); --ring: rgba(255,255,255,0.3); --ring-glow: rgba(255,246,210,0.45);
+    position: absolute; z-index: 0; display: block; container-type: inline-size; color: var(--ink); pointer-events: none; text-align: left; }
+  .zp-ui > * { position: absolute; font-size: var(--fs, 2.8cqw); }
+  .zp-ui[data-paused] *, .zp-ui[data-paused] *::before, .zp-ui[data-paused] *::after { animation-play-state: paused !important; }
+  .zp-ui__rings { inset: -40%; border-radius: 50%; background:
+      radial-gradient(circle at var(--rx, 50%) var(--ry, 50%), transparent 0 8em, var(--ring) 8em calc(8em + 1px), transparent calc(8em + 1px) 14em, var(--ring) 14em calc(14em + 1px), transparent calc(14em + 1px) 21em, color-mix(in srgb, var(--ring) 60%, transparent) 21em calc(21em + 1px), transparent calc(21em + 1px)),
+      radial-gradient(circle at var(--rx, 50%) var(--ry, 50%), var(--ring-glow), transparent 16em); }
+  .zp-ui__layer { display: block; animation: zp-ui-float 6s ease-in-out calc(var(--i, 0) * -2.1s) infinite alternate; }
+  .zp-ui__ico { display: block; width: 100%; height: 100%; flex: none; }
+  .zp-ui__ico path[pathLength] { stroke-dasharray: 1; }
 
-  .zp-scene--tickets { aspect-ratio: 250 / 200; }
-  .zp-scene--tickets .zp-scene__main { inset: 0; width: 100%; }
-  .zp-scene--tickets .zp-scene__badge { width: 19%; right: 5%; top: 3%; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.45)); }
-  .zp-scene--tickets .zp-scene__spark { width: 8%; left: 2%; top: 12%; }
+  /* shared pieces */
+  .zp-ui__card { display: flex; flex-direction: column; border-radius: 1.2em; background: #fff; box-shadow: 0 0 0 1px rgba(23,21,15,0.05), 0 0.2em 0.4em rgba(23,21,15,0.08), 0 1.8em 3.4em -1.2em var(--ui-drop); }
+  .zp-ui__card--ink { color: #F8F5EC; background: radial-gradient(120% 90% at 0% 0%, rgba(255,224,138,0.14), transparent 55%), linear-gradient(150deg, #34302A, #17150F 55%, #0D0C09); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 0.2em 0.4em rgba(0,0,0,0.2), 0 1.8em 3.4em -1.2em var(--ui-drop); }
+  .zp-ui__toast { display: flex; align-items: center; gap: 0.8em; padding: 0.8em 1.3em 0.8em 0.8em; border-radius: 1.1em; background: #fff; white-space: nowrap; box-shadow: 0 0 0 1px rgba(23,21,15,0.05), 0 0.2em 0.4em rgba(23,21,15,0.08), 0 1.6em 3em -1em var(--ui-drop); }
+  .zp-ui__toastText { display: flex; flex-direction: column; gap: 0.25em; min-width: 0; }
+  .zp-ui__toastText > b { font: 700 1.2em/1.2 var(--zp-sans); letter-spacing: -0.01em; }
+  .zp-ui__toastText > span { font: 500 1em/1.2 var(--zp-mono); color: var(--muted); }
+  .zp-ui__dot { display: grid; place-items: center; width: 2.7em; height: 2.7em; padding: 0.6em; flex: none; border-radius: 50%; color: #fff; }
+  .zp-ui__dot--green { background: linear-gradient(150deg, #3FBF80, var(--green)); box-shadow: 0 0 0 0.35em rgba(31,138,91,0.14); }
+  .zp-ui__tile { display: grid; place-items: center; width: 2.8em; height: 2.8em; padding: 0.6em; flex: none; border-radius: 0.8em; color: var(--ink); background: linear-gradient(150deg, #FFE08A, var(--gold) 60%, #E0A010); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), inset 0 -1px 0 rgba(122,80,0,0.3); }
+  .zp-ui__no, .zp-ui__mono { font: 500 1em/1.2 var(--zp-mono); color: var(--muted); white-space: nowrap; }
+  .zp-ui__no b, .zp-ui__mono b { font-weight: 600; color: var(--gold-text); }
+  .zp-ui__lines { display: flex; flex-direction: column; gap: 0.5em; flex: 1; min-width: 0; }
+  .zp-ui__lines i { display: block; height: 0.6em; border-radius: 99px; background: rgba(23,21,15,0.1); }
+  .zp-ui__lines i:first-child:not(:only-child) { height: 0.75em; background: rgba(23,21,15,0.75); }
+  .zp-ui__chip { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.6em 1em 0.6em 0.7em; border-radius: 99px; background: #fff; font: 600 1.1em/1.2 var(--zp-sans); white-space: nowrap; box-shadow: 0 0 0 1px rgba(23,21,15,0.05), 0 1.2em 2.4em -1em var(--ui-drop); }
+  .zp-ui__chip > .zp-ui__ico { width: 1.35em; height: 1.35em; }
+  .zp-ui > .zp-ui__chip { font-size: calc(var(--fs) * 1.1); }
+  .zp-ui__chip--ink { color: #F8F5EC; background: #17150F; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 1.2em 2.4em -1em var(--ui-drop); }
+  .zp-ui__chip--ink > .zp-ui__ico { color: var(--gold); }
+  .zp-ui__chip--gold { background: linear-gradient(150deg, #FFE08A, var(--gold) 60%, #E8A915); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 1.2em 2.4em -1em rgba(74,53,0,0.5); }
+  .zp-ui__badge { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.25em 0.7em; border-radius: 99px; font: 600 0.95em/1.3 var(--zp-sans); white-space: nowrap; }
+  .zp-ui__badge > .zp-ui__ico { width: 1.15em; height: 1.15em; }
+  .zp-ui__badge--green { color: var(--green); background: rgba(31,138,91,0.12); }
+  .zp-ui__badge--mint { color: #62CC97; background: rgba(98,204,151,0.14); box-shadow: inset 0 0 0 1px rgba(98,204,151,0.25); }
+  .zp-ui__avas { display: flex; }
+  .zp-ui__avas i, .zp-ui__ava { width: 1.9em; height: 1.9em; flex: none; border-radius: 50%; border: 0.2em solid #fff; background: var(--gold); }
+  .zp-ui__avas i { margin-left: -0.6em; }
+  .zp-ui__avas i:first-child { margin-left: 0; background: #17150F; }
+  .zp-ui__avas i:nth-child(2), .zp-ui__ava[data-n="1"] { background: var(--green-2); }
+  .zp-ui__avas i:nth-child(3), .zp-ui__ava[data-n="2"] { background: #2F93D9; }
+  .zp-ui__meter { position: relative; display: block; height: 0.45em; border-radius: 99px; background: #F1ECE0; overflow: hidden; }
+  .zp-ui__meter i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #3FBF80, var(--green)); transform-origin: left; transform: scaleX(0.7); }
+  .zp-ui__swap { display: inline-grid; }
+  .zp-ui__swap > * { grid-area: 1 / 1; }
+  .zp-ui__was { opacity: 0; }
 
-  .zp-scene--course { aspect-ratio: 300 / 250; --glow: rgba(255,246,210,0.9); }
-  .zp-scene--course .zp-scene__main { width: 80%; left: 0; top: 2%; transform: rotate(-6deg); }
-  .zp-scene--course .zp-scene__lock { width: 44%; right: 2%; bottom: 0; filter: drop-shadow(0 14px 12px rgba(74,53,0,0.4)); }
-  .zp-scene--course .zp-scene__spark { width: 9%; right: 8%; top: 6%; }
+  /* 1. tickets (ink block): the door checker's view */
+  .zp-ui--tickets { --ui-drop: rgba(0,0,0,0.6); --ring: rgba(248,245,236,0.07); --ring-glow: rgba(244,183,40,0.13); --rx: 50%; --ry: 50%; }
+  .zp-uit__passPos { left: 14%; top: var(--pt, 20%); width: 23em; }
+  .zp-uit__pass { gap: 0.6em; padding: 1.5em 1.5em 1.3em; }
+  .zp-uit__head { display: flex; align-items: center; gap: 0.9em; }
+  .zp-uit__mark { width: 2.8em; height: 2.8em; flex: none; }
+  .zp-uit__date { margin-top: 0.4em; font: 500 1em/1.2 var(--zp-mono); color: var(--muted); }
+  .zp-uit__perf { position: relative; display: block; height: 0; margin: 0.6em -1.5em 0.4em; border-top: 0.15em dashed rgba(23,21,15,0.16); }
+  .zp-uit__foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 1em; }
+  .zp-uit__num { font: 500 1em/1.45 var(--zp-mono); color: var(--muted); white-space: nowrap; }
+  .zp-uit__num b { font-weight: 600; color: var(--gold-text); }
+  .zp-uit__qr { position: relative; display: block; width: 6.4em; height: 6.4em; padding: 0.5em; flex: none; overflow: hidden; border-radius: 0.7em; background: #FAF7F0; box-shadow: inset 0 0 0 1px rgba(23,21,15,0.08); }
+  .zp-uit__qr > svg { display: block; width: 100%; height: 100%; }
+  .zp-uit__scan { position: absolute; left: 0; right: 0; top: 0; height: 1.4em; background: linear-gradient(180deg, rgba(98,204,151,0), rgba(98,204,151,0.7)); border-bottom: 0.15em solid #3FBF80; opacity: 0; animation: zp-ui-scan var(--cycle) linear infinite; }
+  .zp-uit__qrOk { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.5em; color: #fff; background: rgba(23,102,63,0.93); animation: zp-ui-show var(--cycle) ease infinite; }
+  .zp-uit__toastPos { right: 2%; top: 9%; }
+  .zp-uit__toast { animation: zp-ui-in var(--cycle) var(--spring) infinite; }
+  .zp-uit__toast .zp-ui__ico path, .zp-uit__qrOk .zp-ui__ico path { animation: zp-ui-draw var(--cycle) var(--ease) infinite; }
+  .zp-uit__seatsPos { left: 3%; top: calc(var(--pt, 20%) + 12.4em); }
+  .zp-uit__seats { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.6em 0.8em; width: 12.5em; padding: 0.9em 1.1em; }
+  .zp-uit__count { display: flex; align-items: baseline; gap: 0.3em; }
+  .zp-uit__count b { font: 800 1.7em/1 var(--zp-display); letter-spacing: -0.03em; }
+  .zp-uit__count small { font: 500 1em/1 var(--zp-mono); color: var(--muted); }
+  .zp-uit__seats .zp-ui__meter { flex-basis: 100%; }
+  .zp-uit__seats .zp-ui__was { animation: zp-ui-hide var(--cycle) ease infinite; }
+  .zp-uit__seats .zp-ui__now { animation: zp-ui-show var(--cycle) ease infinite; }
+  .zp-uit__seats .zp-ui__meter i { --from: 0.68; --to: 0.7; animation: zp-ui-fill var(--cycle) var(--ease) infinite; }
 
-  .zp-scene--fund { right: 0; left: 0; bottom: 0; width: auto; height: 170px; --glow: rgba(98,204,151,0.35); }
-  .zp-scene--fund .zp-scene__glow { inset: auto -4% -30% auto; width: 60%; height: 140%; }
-  .zp-scene--fund .zp-scene__panel { width: 214px; left: 14px; bottom: -50px; transform: rotate(-4deg); }
-  .zp-scene--fund .zp-scene__coins { width: 150px; right: -10px; bottom: -18px; }
-  /* one loose coin, out of focus behind the stack (depth of field), on the same tilt as the stack */
-  .zp-scene--fund .zp-scene__drop { width: 40px; right: 118px; top: 10px; transform: rotate(-6deg); filter: blur(1.2px) drop-shadow(0 10px 8px rgba(2,26,16,0.4)); opacity: 0.92; animation: zp-float 6s ease-in-out infinite alternate; }
-  @media (max-width: 63.99rem) { .zp-case--wide { padding-bottom: 176px; } }
+  /* 2. course (gold block): a lesson page opened by the pass */
+  .zp-ui--course { --ui-drop: rgba(74,53,0,0.5); --ring: rgba(255,255,255,0.38); --ring-glow: rgba(255,246,210,0.6); --rx: 58%; --ry: 52%; }
+  .zp-uic__pagePos { right: 4%; top: 7%; width: 18.5em; }
+  .zp-uic__page { gap: 0.9em; padding: 0.8em; }
+  .zp-uic__player { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 8.6; overflow: hidden; border-radius: 0.8em; background: radial-gradient(60% 70% at 50% 45%, rgba(244,183,40,0.28), transparent 70%), linear-gradient(160deg, #3D392F, #12110D); }
+  .zp-uic__play { display: grid; place-items: center; width: 3.8em; height: 3.8em; padding: 1.05em 0.9em 1.05em 1.2em; border-radius: 50%; color: var(--ink); background: linear-gradient(150deg, #FFE08A, var(--gold) 60%, #D99B17); box-shadow: 0 0 0 0.55em rgba(244,183,40,0.2), 0 0.4em 0.9em rgba(0,0,0,0.4); animation: zp-ui-press var(--cycle) ease infinite; }
+  .zp-uic__play path { fill: currentColor; }
+  .zp-uic__time { position: absolute; right: 0.9em; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.4em; background: rgba(0,0,0,0.45); font: 500 0.85em/1.3 var(--zp-mono); color: #F8F5EC; }
+  .zp-uic__bar { position: absolute; left: 0.9em; right: 0.9em; bottom: 0.8em; height: 0.4em; border-radius: 99px; background: rgba(248,245,236,0.22); overflow: hidden; }
+  .zp-uic__bar i { position: absolute; inset: 0; border-radius: inherit; background: var(--gold); transform-origin: left; transform: scaleX(0.62); --from: 0.2; --to: 0.62; animation: zp-ui-fill var(--cycle) cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  .zp-uic__list { display: flex; flex-direction: column; gap: 0.25em; padding: 0 0.2em 0.2em; }
+  .zp-uic__row { display: flex; align-items: center; gap: 0.8em; padding: 0.45em 0.5em; border-radius: 0.6em; }
+  .zp-uic__row > i { display: grid; place-items: center; width: 1.8em; height: 1.8em; padding: 0.4em; flex: none; border-radius: 50%; color: #fff; background: var(--green-2); }
+  .zp-uic__row em { font: 500 0.9em/1 var(--zp-mono); font-style: normal; color: var(--muted); }
+  .zp-uic__row .zp-ui__lines i { background: rgba(23,21,15,0.18); }
+  .zp-uic__row--now { background: rgba(244,183,40,0.16); }
+  .zp-uic__row--now > i { color: var(--ink); background: var(--gold); padding: 0.45em 0.35em 0.45em 0.5em; }
+  .zp-uic__row--now > i path { fill: currentColor; }
+  .zp-uic__row--now .zp-ui__lines i { background: rgba(23,21,15,0.7); }
+  .zp-uic__chipPos { left: 1%; top: 45%; }
+  .zp-uic__cursor { left: 63.5%; top: 29.5%; width: 2.4em; height: 2.4em; color: var(--ink); filter: drop-shadow(0 0.25em 0.3em rgba(0,0,0,0.35)); animation: zp-ui-click var(--cycle) var(--ease) infinite; }
+  .zp-uic__cursor path { fill: #fff; stroke: var(--ink); }
 
+  /* 3. fundraiser (green block): the public panel, a fresh donation and a spend in the open */
+  .zp-ui--fund { --ui-drop: rgba(2,26,16,0.55); --ring: rgba(243,248,239,0.09); --ring-glow: rgba(98,204,151,0.22); --rx: 46%; --ry: 50%; }
+  .zp-uif__panelPos { left: 8%; top: 9%; width: 27em; }
+  .zp-uif__panel { gap: 0.9em; padding: 1.4em 1.4em 1.1em; }
+  .zp-uif__top { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+  .zp-uif__sum { font: 500 1.05em/1 var(--zp-mono); color: var(--muted); white-space: nowrap; }
+  .zp-uif__sum b { font: 800 2.2em/1 var(--zp-display); letter-spacing: -0.03em; color: var(--ink); margin-right: 0.1em; }
+  .zp-uif__goal { position: relative; display: block; height: 0.8em; border-radius: 99px; background: #F1ECE0; overflow: hidden; }
+  .zp-uif__goal i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #FFD15C, var(--gold) 70%, #E0A010); transform-origin: left; transform: scaleX(0.68); --from: 0.6; --to: 0.68; animation: zp-ui-fill var(--cycle) var(--ease) infinite; }
+  .zp-uif__feed { display: block; height: 9.1em; margin-top: 0.2em; overflow: hidden; }
+  .zp-uif__rows { display: flex; flex-direction: column; gap: 0.35em; animation: zp-ui-push var(--cycle) var(--spring) infinite; }
+  .zp-uif__row { display: flex; align-items: center; gap: 0.8em; height: 2.8em; padding: 0 0.7em; border-radius: 0.7em; background: #FAF7F0; }
+  .zp-uif__row .zp-ui__ava { width: 1.7em; height: 1.7em; border: 0; }
+  .zp-uif__row strong { margin-left: auto; font: 600 1em/1.2 var(--zp-mono); white-space: nowrap; }
+  .zp-uif__row--new { background: rgba(244,183,40,0.18); animation: zp-ui-drop var(--cycle) var(--spring) infinite; }
+  .zp-uif__row--new strong { color: var(--gold-text); }
+  .zp-uif__spendPos { right: 3%; bottom: 11%; }
+  .zp-uif__spend { flex-direction: row; align-items: center; gap: 0.9em; padding: 0.9em 1.1em 0.9em 0.9em; white-space: nowrap; }
+  .zp-uif__spend .zp-ui__toastText > b { font-size: 1.15em; }
+  .zp-uif__spendAmt { color: #B9B3A3 !important; }
+  .zp-uif__spend .zp-ui__badge { margin-left: 0.4em; }
+
+  /* 4. the four small cards: a fixed-size strip on top of the card (px, not cqw) */
+  .zp-ui--more { position: relative; --fs: 10px; width: 100%; height: 108px; margin: -4px 0 var(--space-3); }
+  .zp-ui--more > * { left: 0; }
+  .zp-ui--stream { --ui-drop: rgba(110,20,20,0.4); --ph: 0s; }
+  .zp-ui--membership { --ph: -1.5s; }
+  .zp-ui--gift { --ui-drop: rgba(6,58,37,0.4); --ph: -3s; }
+  .zp-ui--telegram { --ui-drop: rgba(11,58,94,0.4); --ph: -4.5s; }
+  .zp-ui--more * { animation-delay: var(--ph) !important; }
+
+  .zp-uis__screen { top: 2px; width: 19em; height: 10.4em; overflow: hidden; border-radius: 1.1em; background: radial-gradient(80% 90% at 80% 100%, rgba(244,183,40,0.16), transparent 60%), linear-gradient(160deg, #2A271F, #121109 70%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 0 0 0.35em #fff, 0 1.6em 2.6em -1em var(--ui-drop); }
+  .zp-uis__live { position: absolute; left: 0.9em; top: 0.9em; display: inline-flex; align-items: center; gap: 0.4em; padding: 0.2em 0.6em; border-radius: 99px; background: #E5484D; color: #fff; font: 700 0.8em/1.3 var(--zp-sans); letter-spacing: 0.08em; }
+  .zp-uis__live i { width: 0.5em; height: 0.5em; border-radius: 50%; background: #fff; animation: zp-blink 1s ease-in-out infinite alternate; }
+  .zp-uis__cam { position: absolute; right: 0.9em; bottom: 0.9em; width: 4.6em; height: 3.4em; border-radius: 0.6em; background: radial-gradient(circle at 50% 40%, #5A5548 0 18%, transparent 19%), radial-gradient(ellipse at 50% 112%, #5A5548 0 46%, transparent 47%), #2E2B24; }
+  .zp-uis__alert { position: absolute; left: 50%; top: 2.6em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; margin-left: -5.6em; width: 11.2em; padding: 0.8em 0; border-radius: 0.8em; background: linear-gradient(160deg, rgba(20,18,12,0.96), rgba(42,34,12,0.96)); box-shadow: 0 0 0 0.15em var(--gold), 0 0 1.6em rgba(244,183,40,0.35); animation: zp-ui-pop var(--cycle) var(--spring) infinite; }
+  .zp-uis__alert b { font: 700 1.5em/1.1 var(--zp-mono); letter-spacing: -0.02em; color: #FFE08A; }
+  .zp-uis__alert .zp-ui__no { font-size: 0.9em; color: #B9B3A3; }
+  .zp-uis__alert .zp-ui__no b { color: var(--gold); }
+
+  .zp-uim__card { top: 4px; width: 17em; gap: 0.75em; padding: 1em 1.1em 1.1em; }
+  .zp-uim__head { display: flex; align-items: center; gap: 0.8em; }
+  .zp-uim__logo { display: grid; place-items: center; width: 2.6em; height: 2.6em; flex: none; border-radius: 0.7em; background: linear-gradient(150deg, #34302A, #0D0C09); }
+  .zp-uim__mark { width: 1.7em; height: 1.7em; }
+  .zp-uim__row { display: flex; align-items: center; gap: 0.5em; padding: 0.45em 0.6em; border-radius: 0.6em; background: #F7F3E8; }
+  .zp-uim__row > .zp-ui__ico { width: 1.3em; height: 1.3em; color: var(--gold-text); }
+  .zp-uim__until { font: 600 1.05em/1.2 var(--zp-sans); white-space: nowrap; }
+  .zp-uim__days { position: relative; display: block; height: 0.45em; border-radius: 99px; background: #F1ECE0; overflow: hidden; }
+  .zp-uim__days i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #3FBF80, var(--green)); transform-origin: left; --from: 0.12; --to: 1; animation: zp-ui-fill var(--cycle) var(--ease) infinite; }
+  .zp-ui--more > .zp-uim__renew { left: 10.5em; top: 68px; animation: zp-ui-in var(--cycle) var(--spring) infinite; }
+
+  .zp-uig__card { top: 4px; flex-direction: row; align-items: center; gap: 0.9em; width: 18em; padding: 0.8em; }
+  .zp-uig__cover { display: grid; place-items: center; width: 4.6em; height: 4.6em; padding: 1.1em; flex: none; border-radius: 0.8em; color: #fff; background: radial-gradient(80% 80% at 20% 10%, rgba(255,255,255,0.25), transparent 60%), linear-gradient(150deg, #2E9A69, #0B5236); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); }
+  .zp-uig__body { display: flex; flex-direction: column; gap: 0.6em; flex: 1; }
+  .zp-uig__body b { font: 800 1.35em/1.1 var(--zp-display); letter-spacing: -0.02em; }
+  .zp-uig__body .zp-ui__lines i:first-child:not(:only-child) { height: 0.6em; background: rgba(23,21,15,0.14); }
+  .zp-ui--more > .zp-uig__link { left: 6.5em; top: 70px; animation: zp-ui-in var(--cycle) var(--spring) infinite; }
+  .zp-uig__link > .zp-ui__ico { color: var(--green-2); }
+  .zp-uig__link .zp-ui__mono { color: var(--ink); font-size: 0.95em; }
+  .zp-uig__link .zp-ui__mono b { color: var(--green-2); }
+
+  .zp-uitg__chat { top: 2px; width: 19em; height: 10.4em; padding: 1em; border-radius: 1.1em; background: radial-gradient(circle at 30% 30%, rgba(47,147,217,0.12) 0 0.35em, transparent 0.4em) 0 0 / 2.4em 2.4em, linear-gradient(170deg, #E4F1FA, #CFE4F2); box-shadow: 0 0 0 1px rgba(11,58,94,0.06), 0 1.6em 2.6em -1em var(--ui-drop); }
+  .zp-uitg__bubble { display: flex; flex-direction: column; gap: 0.35em; width: 13.6em; padding: 0.9em 1em 0.8em; border-radius: 1em 1em 1em 0.3em; background: #fff; box-shadow: 0 0.15em 0 -0.05em rgba(23,21,15,0.1); }
+  .zp-uitg__bubble b { font: 800 1.3em/1.1 var(--zp-display); letter-spacing: -0.02em; white-space: nowrap; }
+  .zp-uitg__sum { font: 500 1em/1.2 var(--zp-mono); color: var(--muted); }
+  .zp-uitg__shares { display: flex; gap: 0.4em; margin-top: 0.35em; }
+  .zp-uitg__shares i { display: grid; place-items: center; width: 2em; height: 2em; padding: 0.45em; border-radius: 50%; color: #fff; background: var(--green-2); }
+  .zp-uitg__shares i:last-child { animation: zp-ui-tint var(--cycle) ease infinite; }
+  .zp-uitg__shares i:last-child path { animation: zp-ui-draw var(--cycle) var(--ease) infinite; }
+
+  /* the case blocks: the box sits in the bottom-right corner on desktop and in flow under the button on phones */
+  /* overflow: clip, not hidden: the rings spill past the box, and a clipped block is never a scroll container */
+  .zp-case:has(> .zp-ui), .zp-more__card { overflow: clip; }
+  .zp-case:has(> .zp-ui) .zp-case__text, .zp-case:has(> .zp-ui) .zp-case__cta { z-index: 1; }
+  @media (max-width: 63.99rem) {
+    .zp-case:has(> .zp-ui) { padding-bottom: var(--space-6); gap: var(--space-6); }
+    .zp-case > .zp-ui { position: relative; width: auto; margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-6)); }
+    .zp-ui--tickets { aspect-ratio: 10 / 7; --fs: 2.75cqw; --pt: 13%; }
+    .zp-ui--tickets .zp-uit__passPos { left: 16%; }
+    .zp-ui--course { aspect-ratio: 10 / 7.4; --fs: 2.75cqw; }
+    .zp-ui--course .zp-uic__pagePos { right: 12%; top: 18%; width: 24em; }
+    .zp-ui--course .zp-uic__chipPos { left: 6%; top: 5%; }
+    .zp-ui--course .zp-uic__cursor { left: 52%; top: 42%; }
+    .zp-ui--fund { aspect-ratio: 10 / 7.6; --fs: 2.75cqw; }
+    .zp-ui--fund .zp-uif__panelPos { left: 6%; top: 4%; width: 29em; }
+    .zp-ui--fund .zp-uif__spendPos { right: 4%; bottom: 6%; }
+  }
   @media (min-width: 64rem) {
-    .zp-scene--tickets { width: 400px; right: -14px; bottom: -46px; }
-    .zp-scene--course { width: 290px; right: -16px; bottom: -22px; }
-    .zp-scene--fund { left: auto; right: 44px; width: 640px; height: 100%; }
-    .zp-scene--fund .zp-scene__panel { width: 318px; left: 0; bottom: auto; top: 50%; transform: translateY(-50%) rotate(-3deg); }
-    .zp-scene--fund .zp-scene__coins { width: 330px; right: -20px; bottom: -22px; }
-    .zp-scene--fund .zp-scene__drop { width: 54px; right: 300px; top: 30px; }
+    .zp-ui--tickets { right: 0; top: 0; bottom: 0; width: 390px; --fs: 2.95cqw; }
+    .zp-ui--course { right: -8px; bottom: -16px; width: 290px; height: 236px; --fs: 3.45cqw; }
+    .zp-ui--fund { right: 24px; top: 0; bottom: 0; width: 680px; --fs: 1.5cqw; }
+    .zp-ui--fund .zp-uif__panelPos { left: 10%; top: 50%; margin-top: -10.8em; }
+    .zp-ui--fund .zp-uif__spendPos { right: 4%; bottom: auto; top: 50%; margin-top: 1.2em; }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .zp-case:hover .zp-scene--tickets .zp-scene__main { transform: translateY(-8px) rotate(-2deg); }
-    .zp-case:hover .zp-scene--tickets .zp-scene__badge { transform: translateY(-14px) scale(1.08); }
-    .zp-case:hover .zp-scene--course .zp-scene__main { transform: rotate(-9deg) translateY(-8px); }
-    .zp-case:hover .zp-scene--course .zp-scene__lock { transform: translateY(-4px) rotate(5deg); }
-    .zp-case:hover .zp-scene--fund .zp-scene__coins { transform: translateY(-6px); }
-    .zp-case:hover .zp-scene__spark { transform: scale(1.25) rotate(20deg); }
+    .zp-case:hover .zp-ui__layer { scale: 1.02; }
+    .zp-ui__layer { transition: scale 0.5s var(--ease); }
   }
+
+  /* scroll-in: each layer rises in on its own beat, only where scroll timelines exist */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .zp-ui__layer { animation: zp-ui-float 6s ease-in-out calc(var(--i, 0) * -2.1s) infinite alternate, zp-ui-rise linear both; animation-timeline: auto, view(); animation-range: normal, entry 0% cover 28%; }
+    }
+  }
+
 
   /* the four smaller cards: a tint per use, a drawn object on top, a bigger title */
   .zp-more__card { --tint: var(--accent); gap: var(--space-2); overflow: hidden; background: color-mix(in oklab, var(--tint) 13%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 22%, transparent); transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.35s ease; }
@@ -777,20 +950,10 @@
   .zp-more__card[data-k="telegram"] { --tint: #2F93D9; }
   .zp-more__card::before { content: ""; position: absolute; top: -70px; left: -50px; width: 260px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--tint) 30%, transparent), transparent); pointer-events: none; }
   .zp-more__card > * { position: relative; }
-  .zp-moreart { display: block; width: 132px; height: 96px; margin: -4px 0 var(--space-3) -4px; overflow: visible; }
-  .zp-moreart__pop { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.45s cubic-bezier(0.34, 1.45, 0.64, 1); }
-  .zp-moreart__blink { animation: zp-blink 1s ease-in-out infinite alternate; }
   .zp-more__card h4 { font-size: 22px; line-height: 27px; }
   .zp-more__card .zp-btn { background: color-mix(in oklab, var(--tint) 16%, var(--surface-strong)); }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .zp-more__card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 40%, transparent), 0 22px 32px -22px color-mix(in oklab, var(--tint) 55%, #17150F); }
-    .zp-more__card:hover .zp-moreart__pop { transform: translateY(-5px) rotate(-3deg) scale(1.04); }
-  }
-  @media (max-width: 39.99rem) {
-    .zp-more__card { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
-    .zp-more__card > :not(.zp-moreart) { grid-column: 1; }
-    .zp-moreart { grid-column: 2; grid-row: 1 / span 3; width: 104px; height: auto; margin: -4px -6px 0 0; }
-    .zp-more__card .zp-btn { grid-column: 1 / -1; justify-self: start; }
   }
 
   /* who sees what: role avatars, eye chips, and a hatched "doesn't see" column that reads as redacted */
@@ -841,42 +1004,14 @@
      the block it sits over; idle loops are slow and out of phase so a block never pulses as one; entrances are
      scroll-driven where the browser supports it (elsewhere the art is simply in place). The base state of every
      animated part is its final look, so the global reduced-motion rule leaves a finished still. */
-  .zp-scene__floor { left: 8%; right: 6%; bottom: 2%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, var(--floor, rgba(0,0,0,0.42)), transparent); filter: blur(3px); }
-  .zp-scene--course { --floor: rgba(74,53,0,0.38); }
-  .zp-scene--course .zp-scene__floor { left: 4%; right: 2%; bottom: -2%; }
-  .zp-scene--tickets .zp-scene__floor { bottom: 4%; }
 
   /* coin stacks: each coin occludes the one below it (a tight drop shadow on the seam), the pile sits on a soft shadow */
   :where(.zp-coinstack) { position: relative; }
   .zp-coinstack__coin { position: absolute; display: block; filter: drop-shadow(0 1.5px 1.2px rgba(40,24,0,0.45)); }
   .zp-coinstack__floor { position: absolute; left: 0; right: 2%; bottom: -4%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.45), transparent); filter: blur(4px); }
 
-  /* tickets: a scanner line runs down the QR, the check badge lands with a ripple */
+  /* the ticket stack (used on other pages): a scanner line runs down the QR */
   .zp-ts__scan { animation: zp-ts-scan 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-  .zp-scene--tickets .zp-scene__badge { animation: zp-bob 4.8s ease-in-out -1.2s infinite alternate; }
-  .zp-badge__ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: zp-ripple 3.6s cubic-bezier(0.23, 1, 0.32, 1) 1.5s infinite; }
-  .zp-badge__tick { stroke-dasharray: 1; animation: zp-draw 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-  .zp-scene__spark { animation: zp-twinkle 2.8s ease-in-out infinite alternate; }
-
-  /* course: the play button breathes, the progress bar creeps on, the padlock's shackle eases open and shut */
-  .zp-lp__halo { transform-box: fill-box; transform-origin: center; animation: zp-breathe 3.2s ease-in-out infinite alternate; }
-  .zp-lp__prog { animation: zp-prog 6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-  .zp-scene--course .zp-scene__lock { animation: zp-bob 5.6s ease-in-out -2s infinite alternate; }
-  .zp-scene--course .zp-lock__shackle { transform-box: fill-box; transform-origin: 18% 100%; animation: zp-shackle 5.6s cubic-bezier(0.34, 1.45, 0.64, 1) infinite; }
-
-  /* fundraiser: the goal bar glints, the newest donation slides into the feed */
-  .zp-fp__shine { animation: zp-glint 4.2s cubic-bezier(0.45, 0, 0.55, 1) 0.8s infinite; }
-  .zp-fp__new { animation: zp-feed 6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
-
-  /* the four cards: each object has its own small loop */
-  .zp-more__card[data-k="stream"] .zp-moreart__pop { animation: zp-alert 4.4s cubic-bezier(0.34, 1.45, 0.64, 1) infinite; }
-  .zp-moreart__burst { animation: zp-twinkle 2.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 100%; }
-  .zp-moreart__arc { stroke-dasharray: 1; animation: zp-renew 5s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-  .zp-moreart__lid { transform-box: fill-box; transform-origin: 10% 100%; animation: zp-lid 4.8s cubic-bezier(0.34, 1.45, 0.64, 1) infinite; }
-  .zp-more__card[data-k="gift"] .zp-moreart__pop { animation: zp-peek 4.8s cubic-bezier(0.34, 1.45, 0.64, 1) infinite; }
-  .zp-moreart__twinkle { transform-box: fill-box; transform-origin: center; animation: zp-twinkle 2.6s ease-in-out -0.8s infinite alternate; }
-  .zp-more__card[data-k="telegram"] .zp-moreart__pop { animation: zp-fly 5.2s ease-in-out infinite alternate; }
-  .zp-moreart__trail { animation: zp-dash 1.6s linear infinite; }
 
   /* who sees what: the orbits turn slowly, the chips ride them out of phase, the shield casts a breathing shadow */
   .zp-whoart__orbit ellipse { animation: zp-orbit 3s linear infinite; }
@@ -886,34 +1021,27 @@
   .zp-whoart__chip--c { animation-delay: -3.3s; }
   .zp-whoart::after { content: ""; position: absolute; left: 32%; right: 32%; bottom: 4%; height: 10%; border-radius: 50%; background: radial-gradient(closest-side, rgba(6,58,37,0.32), transparent); filter: blur(2px); animation: zp-shadow 6s ease-in-out infinite alternate; }
 
-  /* scroll-in: each layer of a scene rises in on its own beat (a small parallax), only where scroll timelines exist */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .zp-scene__main, .zp-scene__panel, .zp-scene__coins, .zp-moreart { animation: zp-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
-      .zp-scene__coins { --rise: 56px; }
-      .zp-scene__panel { --rise: 22px; }
-    }
-  }
 
 }
 @keyframes zp-blink { from { opacity: 1; } to { opacity: 0.3; } }
 @keyframes zp-float { from { translate: 0 -6px; } to { translate: 0 8px; } }
 @keyframes zp-bob { from { translate: 0 -4px; rotate: -1.5deg; } to { translate: 0 5px; rotate: 1.5deg; } }
 @keyframes zp-ts-scan { 0% { opacity: 0; transform: translateY(0); } 12% { opacity: 0.8; } 55% { opacity: 0.8; transform: translateY(38px); } 65%, 100% { opacity: 0; transform: translateY(38px); } }
-@keyframes zp-ripple { 0% { opacity: 0.7; transform: scale(1); } 45%, 100% { opacity: 0; transform: scale(1.45); } }
-@keyframes zp-draw { 0%, 8% { stroke-dashoffset: 1; opacity: 0; } 9% { opacity: 1; } 30%, 100% { stroke-dashoffset: 0; opacity: 1; } }
-@keyframes zp-twinkle { from { opacity: 0.35; scale: 0.72; rotate: -8deg; } to { opacity: 1; scale: 1; rotate: 8deg; } }
-@keyframes zp-breathe { from { opacity: 0.55; transform: scale(0.88); } to { opacity: 1; transform: scale(1.08); } }
-@keyframes zp-prog { 0% { transform: translateX(-14px); } 80%, 100% { transform: translateX(10px); } }
-@keyframes zp-shackle { 0%, 12% { transform: translateY(5px) rotate(14deg); } 32%, 78% { transform: none; } 92%, 100% { transform: translateY(5px) rotate(14deg); } }
-@keyframes zp-glint { 0% { transform: translateX(0); } 50%, 100% { transform: translateX(230px); } }
-@keyframes zp-feed { 0% { opacity: 0; transform: translateY(-14px); } 10%, 100% { opacity: 1; transform: none; } }
 @keyframes zp-alert { 0%, 8% { opacity: 0; transform: translateY(10px) scale(0.86); } 20%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(-4px) scale(0.97); } }
-@keyframes zp-renew { 0%, 10% { stroke-dashoffset: 0.82; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0.82; } }
-@keyframes zp-lid { 0%, 15% { transform: none; } 35%, 75% { transform: translateY(-5px) rotate(-6deg); } 95%, 100% { transform: none; } }
-@keyframes zp-peek { 0%, 15% { transform: translateY(14px); opacity: 0; } 38%, 75% { transform: none; opacity: 1; } 95%, 100% { transform: translateY(14px); opacity: 0; } }
-@keyframes zp-fly { from { transform: translate(-3px, 3px) rotate(-2deg); } to { transform: translate(4px, -5px) rotate(3deg); } }
-@keyframes zp-dash { to { stroke-dashoffset: -18; } }
 @keyframes zp-orbit { to { stroke-dashoffset: -20; } }
 @keyframes zp-shadow { from { opacity: 0.6; transform: scaleX(0.88); } to { opacity: 1; transform: scaleX(1.06); } }
 @keyframes zp-rise { from { opacity: 0; translate: 0 var(--rise, 36px); } }
+@keyframes zp-ui-float { from { translate: 0 -0.3em; } to { translate: 0 0.4em; } }
+@keyframes zp-ui-rise { from { opacity: 0; transform: translateY(2.4em); } }
+@keyframes zp-ui-in { 0%, 30% { opacity: 0; transform: translate3d(1.6em, 0, 0) scale(0.94); } 40%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: translate3d(0, -0.5em, 0); } }
+@keyframes zp-ui-show { 0%, 30% { opacity: 0; } 36%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes zp-ui-hide { 0%, 30% { opacity: 1; } 36%, 90% { opacity: 0; } 97%, 100% { opacity: 1; } }
+@keyframes zp-ui-draw { 0%, 38% { stroke-dashoffset: 1; } 52%, 100% { stroke-dashoffset: 0; } }
+@keyframes zp-ui-scan { 0%, 6% { opacity: 0; transform: translateY(-1.4em); } 10% { opacity: 1; } 26% { opacity: 1; transform: translateY(5.4em); } 30%, 100% { opacity: 0; transform: translateY(5.4em); } }
+@keyframes zp-ui-fill { 0%, 32% { transform: scaleX(var(--from)); } 70%, 94% { transform: scaleX(var(--to)); } 100% { transform: scaleX(var(--from)); } }
+@keyframes zp-ui-press { 0%, 30% { transform: none; } 33% { transform: scale(0.88); } 38%, 100% { transform: none; } }
+@keyframes zp-ui-click { 0%, 6% { opacity: 0; transform: translate(4em, 3.5em); } 14% { opacity: 1; } 28% { transform: none; } 31% { transform: scale(0.82); } 35%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: translate(1em, 1em); } }
+@keyframes zp-ui-drop { 0%, 30% { opacity: 0; transform: scale(0.9); } 42%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
+@keyframes zp-ui-push { 0%, 30% { transform: translateY(-3.15em); } 40%, 95% { transform: none; } 100% { transform: translateY(-3.15em); } }
+@keyframes zp-ui-pop { 0%, 26% { opacity: 0; transform: translateY(1em) scale(0.7); } 36%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: scale(0.96); } }
+@keyframes zp-ui-tint { 0%, 34% { background: #DCD6C6; } 40%, 94% { background: #1F8A5B; } 100% { background: #DCD6C6; } }
