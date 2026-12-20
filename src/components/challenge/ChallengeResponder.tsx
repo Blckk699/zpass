@@ -10,7 +10,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { signChallenge } from "@/lib/crypto";
 import { getPassesForOffer, type StoredPass } from "@/lib/pass-store";
 import { fingerprint, type ChallengePurpose } from "@/lib/protocol";
-import { Button, ButtonLink, Icon, Note, PassNumber, Spinner, buttonClass, cx } from "@/components/ui";
+import { SignalArt } from "@/components/art/pages";
+import { Button, ButtonLink, Note, PassNumber, Spinner, buttonClass, cx } from "@/components/ui";
 import { RestoreForm } from "@/components/pass/RestoreForm";
 
 type Failure =
@@ -110,7 +111,7 @@ export function ChallengeResponder({ challengeId, offerId, offerSlug, offerTitle
   if (state.kind === "success") {
     return (
       <Signal tone="admit">
-        <Icon name="check" size="signal" />
+        <SignalArt kind="admit" />
         <div className="flex flex-col gap-3">
           <h1 className="text-[56px] leading-[56px] font-semibold tracking-[-0.03em] text-balance">
             {t(checkin ? "success.checkin" : "success.access")}
@@ -130,7 +131,7 @@ export function ChallengeResponder({ challengeId, offerId, offerSlug, offerTitle
     const reason = state.reason as "already_used" | "bad_signature" | "wrong_event" | "unknown_order";
     return (
       <Signal tone="deny">
-        <Icon name="x" size="signal" />
+        <SignalArt kind="deny" />
         <div className="flex flex-col gap-3">
           <h1 className="text-[56px] leading-[56px] font-semibold tracking-[-0.03em] text-balance">{t("failed.title")}</h1>
           <p className="text-title-md">{t(`reason.${reason}`)}</p>
