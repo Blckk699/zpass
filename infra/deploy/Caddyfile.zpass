@@ -10,9 +10,23 @@ zpass.systm.kz {
 		X-Content-Type-Options "nosniff"
 		-Server
 	}
-	# Course file uploads are capped at 50 MB by the app; leave headroom for multipart overhead.
-	request_body {
-		max_size 52MB
+	# Body limits per route (#63). Only the course upload takes a file (streamed to disk and capped at 50 MB by the
+	# app); the course form carries up to 200 000 characters of markdown; everything else is small JSON or a form.
+	@upload path /dashboard/new/course/upload
+	request_body @upload {
+		max_size 51MB
+	}
+	@courseForm path /dashboard/new/course/submit
+	request_body @courseForm {
+		max_size 1MB
+	}
+	@small not path /dashboard/new/course/upload /dashboard/new/course/submit /api/account/vault
+	request_body @small {
+		max_size 64KB
+	}
+	@vault path /api/account/vault
+	request_body @vault {
+		max_size 300KB
 	}
 	reverse_proxy zpass:3000 {
 		header_down -Server

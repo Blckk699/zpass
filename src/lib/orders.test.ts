@@ -64,11 +64,12 @@ describe("createOrder", () => {
   it("counts live quotes as reserved seats; an expired quote frees its seat (#65)", async () => {
     const d = deps(seededDb({ capacity: 1 }));
     const a = await createOrder({ offerId: EVENT, pubkey: PK }, d);
-    expect(await code(createOrder({ offerId: EVENT, pubkey: PK }, d))).toBe("sold_out"); // a holds the only seat
+    expect(await code(createOrder({ offerId: EVENT, pubkey: "cd".repeat(32) }, d))).toBe("sold_out"); // a holds the only seat
+    expect((await createOrder({ offerId: EVENT, pubkey: PK }, d)).orderId).toBe(a.orderId); // #63: same key gets it back
     d.db.update(orders).set({ quoteExpiresAt: 0 }).where(eq(orders.id, a.orderId)).run();
     const b = await createOrder({ offerId: EVENT, pubkey: PK }, d); // a's quote expired
     d.db.update(orders).set({ status: "paid" }).where(eq(orders.id, b.orderId)).run();
-    expect(await code(createOrder({ offerId: EVENT, pubkey: PK }, d))).toBe("sold_out");
+    expect(await code(createOrder({ offerId: EVENT, pubkey: "cd".repeat(32) }, d))).toBe("sold_out");
   });
 
   it("re-checks capacity atomically after the slow wallet call (#65)", async () => {

@@ -79,7 +79,9 @@
     "file_too_large": "The file is larger than 50 MB.",
     "unauthorized": "Your dashboard session has ended. Sign in again.",
     "forbidden": "Request refused.",
-    "internal": "Something went wrong. Try again."
+    "internal": "Something went wrong. Try again.",
+    "quota_exceeded": "Your files have reached this account's storage limit. Upload a smaller file.",
+    "upload_failed": "The upload was interrupted. Try again."
   },
   "yourPass": "Your pass",
   "openUntil": "Open until {date}"

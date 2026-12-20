@@ -1,14 +1,18 @@
 // POST /api/orders { offerId, pubkey, amountKzt?, message? } → { orderId, address, amountKzt, rateKzt, quoteZat, quoteZec, uri, expiresAt }
 import { createOrder, OrderError } from "@/lib/orders";
+import { orderLimited } from "./limits";
+import { readJsonBody } from "@/lib/body";
 
 export async function POST(request: Request) {
   let body: unknown;
   try {
-    body = await request.json();
+    body = await readJsonBody(request);
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
   const b = (body ?? {}) as { offerId?: unknown; pubkey?: unknown; amountKzt?: unknown; message?: unknown };
+  const tooMany = orderLimited(request, typeof b.offerId === "string" ? b.offerId : "");
+  if (tooMany) return tooMany;
   try {
     const order = await createOrder({
       offerId: typeof b.offerId === "string" ? b.offerId : "",

@@ -11,6 +11,8 @@ export type PurchaseErrorCode =
   | "bad_message"
   | "unknown_offer"
   | "sold_out"
+  | "too_many_orders"
+  | "rate_limited"
   | "rate_unavailable"
   | "wallet_unavailable"
   | "storage_unavailable"

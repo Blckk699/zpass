@@ -3,12 +3,13 @@
 import { cookies } from "next/headers";
 import { ACCESS_COOKIE, ACCESS_SESSION_TTL_MS, respond } from "@/lib/challenges";
 import { limited } from "../../rate-limit";
+import { readJsonBody } from "@/lib/body";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/challenges/[id]/respond">) {
   const tooMany = limited("respond", req);
   if (tooMany) return tooMany;
   const { id } = await ctx.params;
-  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const body = (await readJsonBody(req).catch(() => null)) as Record<string, unknown> | null;
   if (
     !body ||
     typeof body.orderId !== "string" ||

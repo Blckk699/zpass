@@ -19,7 +19,7 @@ const KINDS: ContentKind[] = ["page", "file", "link"];
 /** Which field an API error belongs to; the rest are shown under the form. */
 const FIELD_OF: Record<string, "title" | "description" | "price" | "content"> = {
   title_required: "title", title_too_long: "title", description_too_long: "description", bad_price: "price",
-  content_required: "content", content_too_long: "content", bad_url: "content", file_missing: "content", file_too_large: "content",
+  content_required: "content", content_too_long: "content", bad_url: "content", file_missing: "content", file_too_large: "content", quota_exceeded: "content",
 };
 
 export function NewCourseForm({ maxFileMb, kztPerZec, header }: { maxFileMb: number; kztPerZec?: number | null; header?: ReactNode }) {
@@ -47,6 +47,21 @@ export function NewCourseForm({ maxFileMb, kztPerZec, header }: { maxFileMb: num
     setBusy(true);
     setErr(null);
     try {
+      if (kind === "file") {
+        // #63: the file goes first, streamed to disk by its own request; the form then refers to it by id.
+        const f = fd.get("file") as File;
+        fd.delete("file");
+        const up = await fetch("/dashboard/new/course/upload", {
+          method: "POST",
+          headers: { "content-type": "application/octet-stream", "x-file-name": encodeURIComponent(f.name) },
+          body: f,
+        });
+        const ub = (await up.json().catch(() => ({}))) as { uploadId?: string; error?: string };
+        if (!up.ok || !ub.uploadId) throw new Error(ub.error ?? "internal");
+        fd.set("uploadId", ub.uploadId);
+      } else {
+        fd.delete("file");
+      }
       const res = await fetch("/dashboard/new/course/submit", { method: "POST", body: fd });
       const body = (await res.json().catch(() => ({}))) as { slug?: string; error?: string };
       if (!res.ok || !body.slug) throw new Error(body.error ?? "internal");

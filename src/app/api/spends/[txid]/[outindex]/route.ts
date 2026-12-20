@@ -3,6 +3,7 @@
 import { getDb } from "@/db";
 import { getOrganizer } from "@/lib/session";
 import { parseSpendUpdate, SpendError, updateSpend } from "../../spends";
+import { readJsonBody } from "@/lib/body";
 
 const noStore = { "cache-control": "no-store" };
 
@@ -18,7 +19,7 @@ export async function PUT(request: Request, ctx: RouteContext<"/api/spends/[txid
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = await readJsonBody(request);
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400, headers: noStore });
   }
