@@ -94,6 +94,30 @@ services:
     <<: *hardening
     logging: *logging
 
+  bot:
+    # Telegram bot (#39, #40): same image, long polling, no HTTP server. Logs one line and exits 0 if
+    # TELEGRAM_BOT_TOKEN is unset, so `restart: on-failure` leaves it off until a token is added.
+    build:
+      context: .
+      dockerfile: infra/deploy/Dockerfile
+    image: zpass-app:latest
+    command: ["node", "dist/bot.mjs"]
+    env_file: .env.prod
+    environment: *app-env
+    volumes:
+      - app-data:/data
+    tmpfs:
+      - /tmp:size=16m
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: on-failure
+    mem_limit: 256m
+    <<: *hardening
+    logging: *logging
+
 networks:
   default:
   edge:

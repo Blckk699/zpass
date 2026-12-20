@@ -13,7 +13,8 @@
     "pay-test": "tsx --env-file=.env scripts/pay-test.ts",
     "db:generate": "drizzle-kit generate",
     "typecheck": "next typegen && tsc --noEmit",
-    "worker": "tsx --env-file=.env scripts/worker.ts"
+    "worker": "tsx --env-file=.env scripts/worker.ts",
+    "bot": "tsx --env-file=.env scripts/bot.ts"
   },
   "dependencies": {
     "@noble/ed25519": "^3.3.0",
