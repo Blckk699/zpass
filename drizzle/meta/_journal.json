@@ -19,8 +19,15 @@
     {
       "idx": 2,
       "version": "6",
-      "when": 1797751001144,
-      "tag": "0002_telegram",
+      "when": 1797750818155,
+      "tag": "0002_memberships",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797751151182,
+      "tag": "0003_telegram",
       "breakpoints": true
     }
   ]

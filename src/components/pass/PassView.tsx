@@ -8,6 +8,7 @@ import { fingerprint } from "@/lib/protocol";
 import { importBackup, stripFragment } from "@/lib/pass-backup";
 import { getPass, type StoredPass } from "@/lib/pass-store";
 import { formatKzt } from "@/components/shell/format";
+import { MembershipBox } from "@/components/membership/MembershipBox";
 import { BackupLinkBox } from "./BackupLinkBox";
 import { GiftPassNote } from "@/app/gift/_components/GiftPayPanel";
 import { PassCard } from "./PassCard";
@@ -129,6 +130,8 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
         own
         status={<StatusBadge status={order?.status ?? "unknown"} donation={meta?.type === "fundraiser"} />}
       />
+
+      <MembershipBox orderId={orderId} pass={pass} status={order?.status} />
 
       {meta?.type !== "fundraiser" && meta?.type !== "course" && (
         <section className="zp-sec" aria-labelledby="door-title">

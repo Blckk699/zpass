@@ -1,10 +1,11 @@
 // Event domain logic (ticket #6). Server-only: offer creation, seats left, checker-screen stats.
 // The check-in itself (challenges, single use) lives in src/lib/challenges.ts (#4).
 import { createHash, timingSafeEqual } from "node:crypto";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, gt } from "drizzle-orm";
 import { getDb, schema, type DB } from "../../../db";
 import { newId, newSecret, slugify } from "../../../lib/ids";
 import { paidCount } from "../../../lib/orders";
+import { DAY_MS, memberCount, membershipCounts, parseValidityDays } from "../../../lib/membership";
 
 export const LIMITS = {
   titleMax: 120,
@@ -17,7 +18,7 @@ export const LIMITS = {
 const PAST_GRACE_MS = 24 * 60 * 60_000;
 const FUTURE_MAX_MS = 2 * 365 * 24 * 60 * 60_000;
 
-export type EventField = "title" | "description" | "price" | "capacity" | "startsAt";
+export type EventField = "title" | "description" | "price" | "capacity" | "startsAt" | "validityDays";
 export type FieldError = "required" | "tooLong" | "notInteger" | "tooSmall" | "tooLarge" | "invalidDate" | "past";
 
 export interface EventInput {
@@ -26,6 +27,8 @@ export interface EventInput {
   priceKzt: number;
   capacity: number;
   startsAt: number;
+  /** Memberships (#41): passes valid this many days from payment; null = one-off ticket. */
+  validityDays?: number | null;
 }
 
 export type ParseResult =
@@ -71,10 +74,20 @@ export function parseEventInput(raw: Record<string, unknown>, now = Date.now()):
   else if (startsAt < now - PAST_GRACE_MS) errors.startsAt = "past";
   else if (startsAt > now + FUTURE_MAX_MS) errors.startsAt = "tooLarge";
 
+  const validityDays = parseValidityDays(raw.validityDays);
+  if (validityDays === "invalid") errors.validityDays = "notInteger";
+
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    value: { title, description, priceKzt: price as number, capacity: capacity as number, startsAt },
+    value: {
+      title,
+      description,
+      priceKzt: price as number,
+      capacity: capacity as number,
+      startsAt,
+      ...(typeof validityDays === "number" ? { validityDays } : {}),
+    },
   };
 }
 
@@ -100,6 +113,7 @@ export function createEvent(organizerId: string, input: EventInput, opts: { db?:
       capacity: input.capacity,
       startsAt: input.startsAt,
       checkerToken: created.checkerToken,
+      validityDays: input.validityDays ?? null,
       createdAt: now,
     })
     .run();
@@ -125,10 +139,14 @@ export function getOwnedEvent(organizerId: string, offerId: string, opts: { db?:
 }
 
 /** Seats left for sale: capacity − paid orders (never negative). null = unlimited. */
-export function seatsLeft(offer: { id: string; capacity: number | null }, opts: { db?: DB } = {}): number | null {
+export function seatsLeft(
+  offer: { id: string; capacity: number | null; validityDays?: number | null },
+  opts: { db?: DB } = {},
+): number | null {
   if (offer.capacity == null) return null;
   const db = opts.db ?? getDb();
-  return Math.max(0, offer.capacity - paidCount(db, offer.id));
+  const days = offer.validityDays !== undefined ? offer.validityDays : db.select({ d: schema.offers.validityDays }).from(schema.offers).where(eq(schema.offers.id, offer.id)).get()?.d;
+  return Math.max(0, offer.capacity - (days ? memberCount(offer.id, db) : paidCount(db, offer.id)));
 }
 
 function sameSecret(a: string, b: string): boolean {
@@ -143,6 +161,8 @@ export interface CheckerStats {
   capacity: number | null;
   sold: number;
   admitted: number;
+  /** Memberships (#41): multi-entry door; `admitted` counts entries of the last 24 h. */
+  membership?: { validityDays: number; active: number; expired: number };
 }
 
 export type StatsResult = { ok: true; stats: CheckerStats } | { ok: false; error: "unknown_offer" | "forbidden" };
@@ -154,6 +174,25 @@ export function checkerStats(offerId: string, token: unknown, opts: { db?: DB } 
   if (!offer || offer.type !== "event") return { ok: false, error: "unknown_offer" };
   if (!offer.checkerToken || typeof token !== "string" || !token || !sameSecret(token, offer.checkerToken))
     return { ok: false, error: "forbidden" };
+  if (offer.validityDays) {
+    const entries =
+      db
+        .select({ n: count() })
+        .from(schema.membershipEntries)
+        .where(and(eq(schema.membershipEntries.offerId, offerId), gt(schema.membershipEntries.checkedAt, Date.now() - DAY_MS)))
+        .get()?.n ?? 0;
+    return {
+      ok: true,
+      stats: {
+        title: offer.title,
+        startsAt: offer.startsAt,
+        capacity: offer.capacity,
+        sold: memberCount(offerId, db),
+        admitted: entries,
+        membership: { validityDays: offer.validityDays, ...membershipCounts(offerId, offer.validityDays, Date.now(), db) },
+      },
+    };
+  }
   const [row] = db
     .select({ n: count() })
     .from(schema.checkins)
