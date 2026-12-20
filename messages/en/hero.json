@@ -1,0 +1,37 @@
+{
+  "label": "A ZPass pass that works as an event ticket, a stream donation, course access and a membership. Paid in shielded ZEC, no name on it.",
+  "yours": "Your pass",
+  "name": "Name",
+  "ticket": {
+    "kind": "Event ticket",
+    "title": "Zcash Meetup Almaty",
+    "meta": "20 Dec, 19:00 · SmArt.Point",
+    "status": "Paid",
+    "done": "Checked in"
+  },
+  "donation": {
+    "kind": "Stream donation",
+    "title": "Live: shipping ZPass",
+    "meta": "Shown on stream, sender unknown",
+    "status": "Sent",
+    "done": "Alert on stream",
+    "amount": "+0.05 ZEC",
+    "message": "gg, keep building!",
+    "live": "LIVE"
+  },
+  "course": {
+    "kind": "Course",
+    "title": "Zcash from zero",
+    "meta": "Lesson 3 of 8 · Shielded pools",
+    "status": "Locked",
+    "done": "Unlocked"
+  },
+  "membership": {
+    "kind": "Membership",
+    "title": "Builders Club",
+    "meta": "Valid until 20 Jan",
+    "metaAfter": "Valid until 20 Feb",
+    "status": "Ends soon",
+    "done": "Renewed, +30 days"
+  }
+}

@@ -2,8 +2,8 @@
 // who-sees-what with trust points, the limits, and one call each for buyers and organizers.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CoinStack, Padlock, Shield, Ticket3D, TicketStack } from "@/components/art";
-import { HeroHeadline } from "@/components/hero/HeroHeadline";
+import { CoinStack, Padlock, Shield, TicketStack } from "@/components/art";
+import { Hero } from "@/components/hero/Hero";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
@@ -27,38 +27,30 @@ export default async function Home() {
     <main className="flex flex-col gap-20 pb-4 lg:gap-28">
       <div className="mx-auto w-full max-w-[1440px] px-2 md:px-4">
         <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
-          <div className="zp-hero__in">
-            <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
+          <Hero
+            headline={{
+              id: "hero-h",
+              words: h.raw("words") as string[],
+              before: h("before"),
+              after: h("after"),
+              tail: h("tail"),
+              label: h("a11y"),
+            }}
+            top={
               <ul className="zp-pills mb-4 justify-center lg:mb-6 lg:justify-start">
                 {POINTS.map((p) => (
                   <li key={p}><Tick />{h(`points.${p}`)}</li>
                 ))}
               </ul>
-              <HeroHeadline
-                id="hero-h"
-                words={h.raw("words") as string[]}
-                before={h("before")}
-                after={h("after")}
-                tail={h("tail")}
-                label={h("a11y")}
-              />
-              <p className="zp-hero__lead">{h("lead")}</p>
-              <div className="mt-2 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
-                <ButtonLink href="/login" variant="primary" size="lg">{h("create")}</ButtonLink>
-                <ButtonLink href="#how" size="lg">{h("how")}</ButtonLink>
-                <Link href="/o/demo-meetup" className="px-2 py-2 text-[15px] font-semibold hover:opacity-70">{h("demo")} →</Link>
-              </div>
+            }
+          >
+            <p className="zp-hero__lead">{h("lead")}</p>
+            <div className="mt-2 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
+              <ButtonLink href="/login" variant="primary" size="lg">{h("create")}</ButtonLink>
+              <ButtonLink href="#how" size="lg">{h("how")}</ButtonLink>
+              <Link href="/o/demo-meetup" className="px-2 py-2 text-[15px] font-semibold hover:opacity-70">{h("demo")} →</Link>
             </div>
-            <Ticket3D
-              label={t("passArt", { title: t("sample.title") })}
-              kind={t("sample.type")}
-              title={t("sample.title")}
-              meta={t("sample.meta")}
-              yours={t("sample.yours")}
-              paid={t("sample.paid")}
-              number={["3766", "1418", "5395", "cd8c"]}
-            />
-          </div>
+          </Hero>
         </section>
       </div>
 
