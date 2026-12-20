@@ -1,106 +1,162 @@
-// Landing (README Screens: Main, Landing-Desktop). A headline, one button, the pass block; then sections as
-// title-left (cols 1–4) / content-right (cols 5–12) rows. No cards, no icons, no pills.
-import Link from "next/link";
+// Landing (design v3). A gold hero with the tilted pass, three steps, the three offer types as coloured blocks,
+// who-sees-what with trust points, the limits, and one call each for buyers and organizers.
 import { getTranslations } from "next-intl/server";
+import { CoinStack, Padlock, Shield, Ticket3D, TicketStack } from "@/components/art";
 import { ButtonLink } from "@/components/ui/Button";
-import { PassNumber } from "@/components/ui/PassNumber";
-import { Kind, Status } from "@/components/ui/Status";
+import { Icon } from "@/components/ui/Icon";
 
-const DEMOS = [
-  { slug: "demo-meetup", key: "meetup" },
-  { slug: "demo-course", key: "course" },
-  { slug: "demo-fundraiser", key: "fundraiser" },
-] as const;
 const STEPS = ["pay", "pass", "prove"] as const;
+const POINTS = ["shielded", "browser", "direct"] as const;
+const TRUST = ["key", "watch", "open"] as const;
 const WHO = ["buyer", "organizer", "service", "checker", "public", "chain"] as const;
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Tick() {
   return (
-    <section aria-labelledby={id} className="zp-cols">
-      <h2 id={id} className="text-title-md lg:col-span-4 lg:text-title-lg scroll-mt-6">{title}</h2>
-      <div className="min-w-0 lg:col-span-8 lg:col-start-5">{children}</div>
-    </section>
+    <span className="zp-tick" aria-hidden>
+      <Icon name="check" />
+    </span>
   );
 }
 
 export default async function Home() {
   const t = await getTranslations("shell");
   return (
-    <main className="zp-container flex flex-col gap-16 pt-8 pb-12 lg:gap-24 lg:pt-16">
-      <section className="zp-cols items-end">
-        <div className="flex flex-col gap-4 lg:col-span-7">
-          <h1 className="text-display-md md:text-display-lg lg:text-display-xl">{t("heroTitle")}</h1>
-          <p className="t-body-lg zp-measure text-text-muted">{t("heroBody")}</p>
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-            <ButtonLink href="/o/demo-meetup" variant="primary" size="lg">{t("tryDemo")}</ButtonLink>
-            <ButtonLink href="/dashboard" variant="text" className="self-start sm:self-auto">{t("sell")}</ButtonLink>
+    <main className="flex flex-col gap-20 pb-4 lg:gap-28">
+      <div className="mx-auto w-full max-w-[1440px] px-2 md:px-4">
+        <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
+          <div className="zp-hero__in">
+            <div className="flex flex-col gap-5">
+              <h1 id="hero-h">{t("heroTitle")}</h1>
+              <p className="zp-hero__lead">{t("heroBody")}</p>
+              <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <ButtonLink href="/o/demo-meetup" variant="primary" size="lg">{t("tryDemo")}</ButtonLink>
+                <ButtonLink href="/dashboard" size="lg">{t("sell")}</ButtonLink>
+              </div>
+              <ul className="zp-pills mt-3">
+                {POINTS.map((p) => (
+                  <li key={p}><Tick />{t(`heroPoints.${p}`)}</li>
+                ))}
+              </ul>
+            </div>
+            <Ticket3D
+              label={t("passArt", { title: t("sample.title") })}
+              kind={t("sample.type")}
+              title={t("sample.title")}
+              meta={t("sample.meta")}
+              yours={t("sample.yours")}
+              paid={t("sample.paid")}
+              number={["3766", "1418", "5395", "cd8c"]}
+            />
           </div>
+        </section>
+      </div>
+
+      <section className="zp-container flex flex-col gap-10" aria-labelledby="how">
+        <h2 id="how" className="text-display-md lg:text-display-lg scroll-mt-6">{t("howTitle")}</h2>
+        <ol className="zp-flow">
+          {STEPS.map((s, i) => (
+            <li key={s}>
+              <span className="zp-flow__n" aria-hidden>{i + 1}</span>
+              <h3>{t(`steps.${s}.title`)}</h3>
+              <p className="text-body-lg text-text-muted">{t(`steps.${s}.body`)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="zp-container flex flex-col gap-8" aria-labelledby="sell">
+        <div className="flex flex-col gap-3">
+          <h2 id="sell" className="text-display-md lg:text-display-lg scroll-mt-6">{t("sellTitle")}</h2>
+          <p className="text-body-lg text-text-muted">{t("sellLead")}</p>
         </div>
-        <div className="lg:col-span-4 lg:col-start-9">
-          <article className="zp-pass" aria-label={t("sample.yours")}>
-            <div className="zp-pass__body">
-              <Kind>{t("sample.type")}</Kind>
-              <p className="zp-pass__title">{t("sample.title")}</p>
-              <p className="zp-pass__sub">{t("sample.meta")}</p>
+        <div className="zp-bento">
+          <article className="zp-block zp-block--ink zp-case lg:col-span-7">
+            <div className="zp-case__text">
+              <h3>{t("demos.meetup.title")}</h3>
+              <p>{t("demos.meetup.body")}</p>
             </div>
-            <div className="zp-pass__no">
-              <PassNumber value="37661418 5395cd8c" size="lg" own ownLabel={t("sample.yours")} />
-              <Status kind="paid">{t("sample.paid")}</Status>
+            <ButtonLink href="/o/demo-meetup" variant="primary" className="zp-case__cta">{t("demos.meetup.cta")}</ButtonLink>
+            <TicketStack className="zp-case__art" />
+          </article>
+          <article className="zp-block zp-block--accent zp-case lg:col-span-5">
+            <div className="zp-case__text">
+              <h3>{t("demos.course.title")}</h3>
+              <p>{t("demos.course.body")}</p>
             </div>
+            <ButtonLink href="/o/demo-course" variant="primary" className="zp-case__cta">{t("demos.course.cta")}</ButtonLink>
+            <Padlock className="zp-case__art !w-[150px] lg:!w-[180px]" />
+          </article>
+          <article className="zp-block zp-block--green zp-case zp-case--wide lg:col-span-12">
+            <div className="zp-case__text">
+              <h3>{t("demos.fundraiser.title")}</h3>
+              <p>{t("demos.fundraiser.body")}</p>
+            </div>
+            <ButtonLink href="/o/demo-fundraiser" variant="primary" className="zp-case__cta">{t("demos.fundraiser.cta")}</ButtonLink>
+            <CoinStack className="zp-case__art" />
           </article>
         </div>
       </section>
 
-      <Section id="how" title={t("howTitle")}>
-        <ol className="grid gap-6 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s} className="flex flex-col gap-1">
-              <span className="t-code text-text-muted">{i + 1}</span>
-              <h3 className="t-title-sm">{t(`steps.${s}.title`)}</h3>
-              <p className="text-text-muted">{t(`steps.${s}.body`)}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section id="sell" title={t("sellTitle")}>
-        <ul className="zp-list zp-list--flush">
-          {DEMOS.map((d) => (
-            <li key={d.slug} className="flex-col !items-start !gap-1 md:flex-row md:!items-baseline md:!gap-6">
-              <h3 className="t-title-sm md:w-1/4 md:shrink-0">{t(`demos.${d.key}.title`)}</h3>
-              <p className="flex-1 text-text-muted">{t(`demos.${d.key}.body`)}</p>
-              <Link href={`/o/${d.slug}`} className="inline-flex min-h-11 items-center font-medium underline decoration-1 underline-offset-[3px] md:min-h-0">
-                {t("demoLink")}
-              </Link>
+      <section className="zp-container" aria-labelledby="who">
+        <div className="zp-block gap-10">
+          <div className="zp-cols !gap-y-6">
+            <div className="flex flex-col gap-3 lg:col-span-8">
+              <h2 id="who" className="text-display-md lg:text-display-lg scroll-mt-6">{t("whoTitle")}</h2>
+              <p className="text-body-lg zp-measure text-text-muted">{t("whoLead")}</p>
+            </div>
+            <Shield className="hidden !w-[120px] justify-self-end lg:col-span-3 lg:col-start-10 lg:block" />
+          </div>
+          <table className="zp-who">
+            <thead>
+              <tr>
+                <th scope="col">{t("who.role")}</th>
+                <th scope="col">{t("who.sees")}</th>
+                <th scope="col">{t("who.notSees")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {WHO.map((w) => (
+                <tr key={w}>
+                  <td>{t(`who.rows.${w}.role`)}</td>
+                  <td data-k={t("who.sees")}>{t(`who.rows.${w}.sees`)}</td>
+                  <td data-k={t("who.notSees")}>{t(`who.rows.${w}.notSees`)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6 lg:mt-14">
+          {TRUST.map((k) => (
+            <li key={k} className="flex flex-col gap-2">
+              <h3 className="text-title-md">{t(`trust.${k}.title`)}</h3>
+              <p className="text-text-muted">{t(`trust.${k}.body`)}</p>
             </li>
           ))}
         </ul>
-      </Section>
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 lg:mt-14" id="limits">
+          <h2 className="text-title-sm">{t("limitsTitle")}</h2>
+          <p className="max-w-[44em] text-text-muted">{t("limitsBody")}</p>
+        </div>
+      </section>
 
-      <Section id="who" title={t("whoTitle")}>
-        <table className="zp-who">
-          <thead>
-            <tr>
-              <th scope="col">{t("who.role")}</th>
-              <th scope="col">{t("who.sees")}</th>
-              <th scope="col">{t("who.notSees")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {WHO.map((w) => (
-              <tr key={w}>
-                <td>{t(`who.rows.${w}.role`)}</td>
-                <td data-k={t("who.sees")}>{t(`who.rows.${w}.sees`)}</td>
-                <td data-k={t("who.notSees")}>{t(`who.rows.${w}.notSees`)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Section>
-
-      <Section id="limits" title={t("limitsTitle")}>
-        <p className="t-body-lg zp-measure">{t("limitsBody")}</p>
-      </Section>
+      <section className="zp-container" aria-label={t("tryDemo")}>
+        <div className="zp-split">
+          <div className="zp-block zp-block--accent gap-6 lg:min-h-[280px]">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-display-md lg:text-display-lg">{t("cta.buyerTitle")}</h2>
+              <p className="text-body-lg max-w-[26em]">{t("cta.buyerBody")}</p>
+            </div>
+            <ButtonLink href="/o/demo-meetup" variant="primary" size="lg" className="mt-auto self-start max-sm:w-full">{t("tryDemo")}</ButtonLink>
+          </div>
+          <div className="zp-block zp-block--ink gap-6 lg:min-h-[280px]">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-display-md lg:text-display-lg">{t("cta.orgTitle")}</h2>
+              <p className="text-body-lg max-w-[26em] text-text-muted">{t("cta.orgBody")}</p>
+            </div>
+            <ButtonLink href="/dashboard" variant="primary" size="lg" className="mt-auto self-start max-sm:w-full">{t("cta.orgButton")}</ButtonLink>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

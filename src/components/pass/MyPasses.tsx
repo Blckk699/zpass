@@ -9,6 +9,7 @@ import type { OfferType } from "@/db/schema";
 import { fingerprint } from "@/lib/protocol";
 import { listPasses, type StoredPass } from "@/lib/pass-store";
 import { offerKinds } from "@/app/my/actions";
+import { TicketStack } from "@/components/art";
 import { RestoreForm } from "./RestoreForm";
 import { StatusBadge, type PassStatus } from "./StatusBadge";
 
@@ -58,6 +59,7 @@ export function MyPasses() {
   if (passes !== null && passes.length === 0) {
     return (
       <main className="zp-narrow flex flex-col gap-8 pt-6 pb-16 lg:pt-12">
+        <TicketStack className="!w-[200px] -mb-2 -ml-3" />
         <div className="flex flex-col gap-3">
           <h1 className="text-display-md text-balance">{t("my.emptyTitle")}</h1>
           <p className="text-text-muted">{t("my.emptyBody")}</p>

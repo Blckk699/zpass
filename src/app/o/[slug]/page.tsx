@@ -1,4 +1,5 @@
-// Offer page (README "OfferHeader", Screens: Offer-Event, Offer-Event-Desktop, Fund). No cover: type word, title,
+// Offer page (v3: the buy column is a tonal panel, the type is a gold tag, three steps fill the space under a short
+// description). Base anatomy from README "OfferHeader", Screens: Offer-Event, Offer-Event-Desktop, Fund). No cover: type word, title,
 // organizer with a verified Status, facts as a two-column list, prose. Price + the slot's buy action sit in
 // columns 9–12 on desktop and after the content on phones. Slots own their insides (#6 #7 #8 #9).
 import { notFound } from "next/navigation";
@@ -11,7 +12,7 @@ import { formatKzt } from "@/components/shell/format";
 import { Facts } from "@/components/ui/Table";
 import { Note } from "@/components/ui/Note";
 import { PriceBlock } from "@/components/ui/PriceBlock";
-import { Kind, Status } from "@/components/ui/Status";
+import { Status } from "@/components/ui/Status";
 import { EventSlot } from "@/components/slots/EventSlot";
 import { CourseSlot } from "@/components/slots/CourseSlot";
 import { FundraiserSlot } from "@/components/slots/FundraiserSlot";
@@ -26,6 +27,8 @@ function decodeSlug(slug: string): string {
     return slug;
   }
 }
+
+const STEPS = ["pay", "pass", "prove"] as const;
 
 async function loadOffer(rawSlug: string) {
   const slug = decodeSlug(rawSlug);
@@ -77,6 +80,7 @@ export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
   if (!data) notFound();
   const { offer, orgName, verified } = data;
   const t = await getTranslations("offer");
+  const ts = await getTranslations("shell");
   const locale = await getLocale();
   const kztPerZec = offer.priceKzt != null || offer.type === "fundraiser" ? await rate() : null;
 
@@ -100,10 +104,10 @@ export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
 
   return (
     <main className="zp-container pt-6 pb-12 lg:pt-12">
-      <div className="zp-cols">
-        <div className="flex min-w-0 flex-col gap-8 lg:col-span-7">
-          <header className="flex flex-col gap-2">
-            <Kind>{t(`type.${offer.type}`)}</Kind>
+      <div className="zp-cols lg:grid-rows-[auto_1fr] lg:!gap-y-10">
+        <div className="flex min-w-0 flex-col gap-8 lg:col-span-6">
+          <header className="flex flex-col gap-3">
+            <span className="zp-tag">{t(`type.${offer.type}`)}</span>
             <h1 className={offer.title.length > 40 ? "text-title-lg lg:text-display-lg" : "text-display-md lg:text-display-lg"}>
               {offer.title}
             </h1>
@@ -117,26 +121,18 @@ export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
 
           {offer.descriptionMd && <Text>{offer.descriptionMd}</Text>}
 
-          {isFund && (
-            <>
-              <section aria-labelledby="spending" className="zp-sec">
-                <h2 id="spending">{t("spendingTitle")}</h2>
-                <SpendingSlot offer={offer} />
-              </section>
-            </>
-          )}
         </div>
 
-        {/* Fundraisers: the donate block sits in the right column on desktop and right after the description on phones. */}
+        {/* The action panel: right column on desktop, right after the description on phones. */}
         {isFund && (
-          <aside aria-label={t("actionLabel")} className="order-first flex flex-col gap-6 lg:order-none lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9 lg:self-start">
+          <aside aria-label={t("actionLabel")} className="zp-panel zp-panel--side lg:sticky lg:top-8 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
             {slot}
             {notes}
           </aside>
         )}
 
         {!isFund && (
-          <aside aria-label={t("actionLabel")} className="flex flex-col gap-6 lg:sticky lg:top-8 lg:col-span-4 lg:col-start-9">
+          <aside aria-label={t("actionLabel")} className="zp-panel zp-panel--side lg:sticky lg:top-8 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
             {offer.priceKzt != null && (
               <>
                 <PriceBlock
@@ -156,6 +152,29 @@ export default async function OfferPage({ params }: PageProps<"/o/[slug]">) {
             {notes}
           </aside>
         )}
+        {/* Second row of the left column: after the buy panel on phones, under the description on desktop. */}
+        <div className="flex min-w-0 flex-col gap-8 lg:col-span-6 lg:col-start-1 lg:row-start-2">
+          {!isFund && (
+            <section aria-labelledby="offer-how" className="flex flex-col gap-6 border-t border-line pt-8">
+              <h2 id="offer-how" className="text-title-lg">{ts("howTitle")}</h2>
+              <ol className="zp-flow zp-flow--sm">
+                {STEPS.map((s, i) => (
+                  <li key={s}>
+                    <span className="zp-flow__n" aria-hidden>{i + 1}</span>
+                    <h3>{ts(`steps.${s}.title`)}</h3>
+                    <p className="text-text-muted">{ts(`steps.${s}.body`)}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {isFund && (
+            <section aria-labelledby="spending" className="zp-sec">
+              <h2 id="spending">{t("spendingTitle")}</h2>
+              <SpendingSlot offer={offer} />
+            </section>
+          )}
+        </div>
       </div>
     </main>
   );

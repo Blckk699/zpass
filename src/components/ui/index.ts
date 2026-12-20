@@ -1,4 +1,4 @@
-// ZPass v2 primitives. See ./README.md and docs/design/README.md.
+// ZPass primitives (v2 base, v3 on top). See ./README.md and docs/design/README.md.
 export { cx } from "./cx";
 export { Icon, type IconName } from "./Icon";
 export { Spinner } from "./Spinner";
