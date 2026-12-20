@@ -93,7 +93,7 @@
             "CoinGecko. The server fetches the ZEC to tenge rate, at most once a minute. The request carries no user data.",
             "Telegram. If you message the bot, Telegram processes your messages under its own terms. The bot receives your Telegram id and commands through the Telegram Bot API.",
             "Zcash.me. If an organizer signs in with Zcash.me, sign-in happens on auth.zcash.me under its terms.",
-            "Hosting. The service runs on a rented server at zpass.systm.kz. The provider runs the hardware, and the database sits on its disks."
+            "Hosting. The service runs on a rented server at hoster.kz (Kazakhstan), at zpass.systm.kz. The provider runs the hardware, and the database sits on its disks."
           ]
         ]
       },
@@ -102,7 +102,7 @@
         "title": "Logs",
         "body": [
           [
-            "The proxy in front of the service keeps no request log. We do not record IP addresses, least of all next to pass, check or payment page paths.",
+            "The proxy in front of the service keeps no log of normal requests. If the service is unreachable (for example during an update), the proxy writes an error line with the IP address and page path; these lines stay in the server log for a few days at most and are then overwritten. The app itself does not record IP addresses.",
             "The app logs errors only: no IPs, no keys, no secret links. Container logs rotate: at most three files of 20 MB.",
             "To limit brute force, an IP is held in server memory for one minute and never written anywhere.",
             "Pages are served with Referrer-Policy: no-referrer, so sites you follow links to do not see where you came from."
@@ -116,7 +116,7 @@
           [
             "To remove a pass from your browser, clear the site’s data. Save the backup link first if you still need the pass.",
             "An organizer can hide a donor message and unlink their Telegram account and chats in the dashboard.",
-            "To ask us to delete data from the server, open a GitHub issue. Do not post keys, backup links or personal data there: issues are public.",
+            "To ask us to delete data from the server, email akislyansky@gmail.com or mr.nikstar@gmail.com, or open a GitHub issue. Do not post keys, backup links or personal data in issues: they are public.",
             "The code is MIT licensed. Run your own server and the ZPass team stores nothing at all."
           ]
         ]
@@ -132,7 +132,7 @@
         "id": "contact",
         "title": "Contact",
         "body": [
-          "Questions and requests go to GitHub issues: https://github.com/Blckk699/zpass/issues"
+          "Questions and requests: email akislyansky@gmail.com (Aleksandr) or mr.nikstar@gmail.com (Nikolay), or open a GitHub issue: https://github.com/Blckk699/zpass/issues"
         ]
       }
     ]
@@ -240,7 +240,7 @@
         "id": "contact",
         "title": "Contact",
         "body": [
-          "Questions and complaints go to GitHub issues: https://github.com/Blckk699/zpass/issues"
+          "Questions and complaints: email akislyansky@gmail.com (Aleksandr) or mr.nikstar@gmail.com (Nikolay), or open a GitHub issue: https://github.com/Blckk699/zpass/issues"
         ]
       }
     ]
