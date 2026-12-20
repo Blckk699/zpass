@@ -18,6 +18,7 @@ import { useFlash } from "@/components/pass/useFlash";
 import { groupDigits, zec8 } from "@/components/pass/meta";
 import { startPurchase } from "./startPurchase";
 import { GiftAwaitingNote, GiftPayPanel } from "@/app/gift/_components/GiftPayPanel";
+import { PayStateArt, QrFrame } from "@/components/art/pages";
 
 const POLL_MS = 2000;
 
@@ -187,6 +188,7 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
 
   const heading = (
     <div className="flex flex-col gap-6">
+      <PayStateArt key={phase} phase={phase} className="-mb-1" />
       <div className="flex flex-col gap-2">
         <p className="text-body-sm text-text-muted break-words">{kicker}</p>
         <h1 className="text-display-md text-balance" role="status">
@@ -271,8 +273,10 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
                   {zec8(initial.quoteZat)} ZEC
                 </span>
               </div>
-              <div>
-                <div className="zp-qrplate zp-qrplate--bare">{qrImg(expired ? "sm" : "lg")}</div>
+              <div className="py-2">
+                <QrFrame live={!expired}>
+                  <div className="zp-qrplate zp-qrplate--bare">{qrImg(expired ? "sm" : "lg")}</div>
+                </QrFrame>
               </div>
               {!expired && left !== null && (
                 <p className="text-body-sm text-text-muted">

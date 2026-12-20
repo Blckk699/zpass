@@ -1,0 +1,128 @@
+/* Art v3, app pages (src/components/art/pages.tsx). Every piece is absolutely positioned inside a sized .zp-pa box.
+   Motion: transform and opacity only, springy entrances, one payoff per state. The base styles are the final pose,
+   so the global prefers-reduced-motion rule (globals.css §4) leaves each piece resting where it ends. */
+@layer components {
+  .zp-pa { position: relative; display: block; flex: none; pointer-events: none; }
+  .zp-pa > * { position: absolute; display: block; }
+  :where(.zp-pa) svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .zp-pa__halo { inset: -18%; border-radius: 50%; background: radial-gradient(closest-side, var(--pa-glow, rgba(244,183,40,0.28)), transparent); }
+  .zp-pa__shadow { left: 22%; right: 22%; bottom: 2%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(23,21,15,0.38), rgba(23,21,15,0)); }
+  .zp-pa__spark { width: 16%; filter: drop-shadow(0 0 6px rgba(255,236,170,0.7)); }
+  .zp-pa__glyph, .zp-pa__sweep, .zp-pa__tsweep { transform-box: fill-box; transform-origin: center; }
+
+  /* /pay: awaiting and seen. A gold coin floating over its shadow. */
+  .zp-pa--awaiting, .zp-pa--seen, .zp-pa--underpaid { width: 104px; height: 104px; }
+  .zp-pa--awaiting .zp-pa__float, .zp-pa--seen .zp-pa__float, .zp-pa--underpaid .zp-pa__float { left: 12%; top: 8%; width: 76%; }
+  .zp-pa__coin { filter: drop-shadow(0 10px 10px rgba(122,80,0,0.22)); }
+  .zp-pa--seen { --pa-glow: rgba(98,204,151,0.3); }
+  .zp-pa__ping { left: 14%; top: 10%; width: 72%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #3DB979; opacity: 0; }
+  .zp-pa__badge { right: -4%; bottom: 2%; width: 44%; }
+  .zp-pa--underpaid { --pa-glow: rgba(243,164,95,0.3); }
+  .zp-pa--underpaid .zp-pa__float { transform: rotate(-9deg); }
+  .zp-pa--expired { width: 84px; height: 104px; --pa-glow: rgba(142,136,119,0.2); }
+  .zp-pa__glass { left: 6%; top: 0; width: 88%; }
+
+  /* /pay: paid. A minted green disc, two rings and three glints. */
+  .zp-pa--paid { width: 128px; height: 128px; --pa-glow: rgba(98,204,151,0.38); }
+  .zp-pa--paid .zp-pa__disc { left: 9%; top: 2%; width: 82%; }
+  .zp-pa__ring { left: 14%; top: 4%; width: 72%; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid #62CC97; opacity: 0; }
+  .zp-pa--paid .zp-pa__s1 { right: 0; top: 0; width: 20%; }
+  .zp-pa--paid .zp-pa__s2 { left: -2%; top: 34%; width: 12%; }
+  .zp-pa--paid .zp-pa__s3 { right: 2%; bottom: 24%; width: 11%; }
+
+  /* Checker signal: admit and deny, on the green or red field. */
+  .zp-pa--admit, .zp-pa--deny { width: clamp(168px, 24vw, 260px); aspect-ratio: 220 / 160; --pa-glow: rgba(255,255,255,0.22); }
+  .zp-pa--admit .zp-pa__ticket, .zp-pa--deny .zp-pa__ticket { left: 0; top: 8%; width: 76%; transform: rotate(-9deg); }
+  .zp-pa__stamp { right: -2%; bottom: -10%; width: 52%; }
+  .zp-pa--admit .zp-pa__ring { left: auto; right: 4%; top: auto; bottom: 14%; width: 38%; border-color: rgba(255,255,255,0.9); }
+  .zp-pa--admit .zp-pa__s1 { right: 34%; top: -4%; width: 13%; }
+  .zp-pa--admit .zp-pa__s2 { left: 2%; bottom: 2%; width: 8%; }
+  .zp-pa--admit .zp-pa__s3 { right: -4%; top: 16%; width: 9%; }
+  .zp-pa--deny { --pa-glow: rgba(255,255,255,0.14); }
+
+  /* Pass hero, empty passes, gift */
+  .zp-pa--passhero, .zp-pa--gift { width: 220px; aspect-ratio: 220 / 150; }
+  .zp-pa--passhero .zp-pa__ticket { left: 0; top: 10%; width: 84%; transform: rotate(-7deg); }
+  .zp-pa--passhero .zp-pa__shadow { left: 12%; right: 26%; bottom: 0; }
+  .zp-pa__shield { right: 0; top: -2%; width: 30%; transform: rotate(12deg); filter: drop-shadow(0 10px 12px rgba(5,46,30,0.3)); }
+  .zp-pa--passhero .zp-pa__s1 { left: -2%; top: 0; width: 10%; }
+  .zp-pa--emptypasses { width: 180px; aspect-ratio: 218 / 150; color: var(--text-muted); --pa-glow: rgba(244,183,40,0.16); }
+  .zp-pa__slot { inset: auto 0 0 0; }
+  .zp-pa--emptypasses .zp-pa__float { left: 24%; top: 22%; width: 30%; }
+  .zp-pa--emptypasses .zp-pa__shadow { left: 26%; right: 48%; bottom: 14%; height: 7%; }
+  .zp-pa--gift .zp-pa__ticket { left: 4%; top: 12%; width: 86%; transform: rotate(-6deg); }
+  .zp-pa__bow { left: 30%; top: -4%; width: 34%; }
+  .zp-pa--gift .zp-pa__s1 { right: 0; top: 2%; width: 12%; }
+  .zp-pa--gift .zp-pa__s2 { left: 0; bottom: 8%; width: 8%; }
+
+  /* QR frame: the plate gets real thickness, gold scanner corners sit just outside it. */
+  .zp-qrf { position: relative; display: inline-block; line-height: 0; }
+  .zp-qrf > .zp-qrplate { box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 0 #EAE4D4, 0 3px 0 #D6CEB8, 0 4px 0 #B9B19A, 0 14px 24px -10px rgba(23,21,15,0.35), 0 2px 4px rgba(23,21,15,0.12); }
+  .zp-qrf__corners { position: absolute; inset: -9px; pointer-events: none; }
+  .zp-qrf__corners i { position: absolute; width: 26px; height: 26px; border: 3px solid #F4B728; filter: drop-shadow(0 1px 0 #B87C00); }
+  .zp-qrf__corners i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
+  .zp-qrf__corners i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 12px; }
+  .zp-qrf__corners i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 12px; }
+  .zp-qrf__corners i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
+  .zp-qrf:not(.is-live) .zp-qrf__corners i { border-color: var(--line-strong); filter: none; }
+  .zp-qrf__clip { position: absolute; inset: 0; overflow: hidden; border-radius: var(--zp-r-lg); pointer-events: none; }
+  .zp-qrf__sweep { position: absolute; left: 0; right: 0; top: 0; height: 34%; opacity: 0; background: linear-gradient(180deg, rgba(244,183,40,0), rgba(244,183,40,0.16) 70%, rgba(244,183,40,0.5) 98%, rgba(244,183,40,0)); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zp-pa__halo { animation: zp-pa-fade 600ms ease-out both; }
+    .zp-pa__float { animation: zp-pa-bob 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+    .zp-pa--awaiting .zp-pa__shadow, .zp-pa--seen .zp-pa__shadow, .zp-pa--underpaid .zp-pa__shadow, .zp-pa--emptypasses .zp-pa__shadow { animation: zp-pa-shadow 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+    .zp-pa--underpaid .zp-pa__float { animation-name: zp-pa-bob-tilt; }
+    .zp-pa__ping { animation: zp-pa-ping 2s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+    .zp-pa__ping--2 { animation-delay: 1s; }
+    .zp-pa__badge { animation: zp-pa-pop 640ms cubic-bezier(0.34, 1.56, 0.64, 1) 180ms both; transform-origin: 30% 80%; }
+    .zp-pa--underpaid .zp-pa__badge { animation: zp-pa-pop 640ms cubic-bezier(0.34, 1.56, 0.64, 1) 180ms both, zp-pa-nudge 2.8s ease-in-out 1.2s infinite; }
+    .zp-pa__glass { animation: zp-pa-turn 1.1s cubic-bezier(0.34, 1.4, 0.64, 1) both; transform-origin: 50% 50%; }
+
+    .zp-pa--paid .zp-pa__disc { animation: zp-pa-mint 720ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: 50% 46%; }
+    .zp-pa--paid .zp-pa__glyph, .zp-pa--admit .zp-pa__glyph { animation: zp-pa-glyph 520ms cubic-bezier(0.34, 1.7, 0.64, 1) 300ms both; }
+    .zp-pa__sweep { animation: zp-pa-sweep 900ms cubic-bezier(0.4, 0, 0.2, 1) 700ms both; }
+    .zp-pa__ring { animation: zp-pa-ring 1s cubic-bezier(0.2, 0.7, 0.3, 1) 260ms both; }
+    .zp-pa__ring--2 { animation-delay: 480ms; }
+    .zp-pa__spark { animation: zp-pa-glint 560ms cubic-bezier(0.34, 1.7, 0.64, 1) both, zp-pa-twinkle 2.6s ease-in-out 1.4s infinite alternate; }
+    .zp-pa__s1 { animation-delay: 420ms, 1.4s; }
+    .zp-pa__s2 { animation-delay: 540ms, 1.9s; }
+    .zp-pa__s3 { animation-delay: 660ms, 2.3s; }
+
+    .zp-pa--admit .zp-pa__ticket, .zp-pa--deny .zp-pa__ticket { animation: zp-pa-rise 520ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+    .zp-pa__stamp { animation: zp-pa-stamp 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 200ms both; transform-origin: 50% 46%; }
+    .zp-pa--deny .zp-pa__stamp { animation: zp-pa-stamp 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 200ms both, zp-pa-shake 480ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 640ms both; }
+    .zp-pa--admit .zp-pa__ring { animation-delay: 420ms; }
+    .zp-pa__tsweep { animation: zp-pa-sweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) 500ms both; }
+
+    .zp-pa--passhero .zp-pa__ticket, .zp-pa--gift .zp-pa__ticket { animation: zp-pa-hover 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+    .zp-pa--passhero .zp-pa__shadow { animation: zp-pa-shadow 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+    .zp-pa--passhero .zp-pa__tsweep, .zp-pa--gift .zp-pa__tsweep { animation: zp-pa-sweep-loop 6s cubic-bezier(0.4, 0, 0.2, 1) 800ms infinite; }
+    .zp-pa__bow { animation: zp-pa-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms both; transform-origin: 50% 60%; }
+
+    .zp-qrf__corners { animation: zp-pa-breathe 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+    .zp-qrf__sweep { animation: zp-pa-scan 4.2s cubic-bezier(0.45, 0, 0.55, 1) 600ms infinite; }
+  }
+}
+
+@keyframes zp-pa-fade { from { opacity: 0; } }
+@keyframes zp-pa-bob { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+@keyframes zp-pa-bob-tilt { from { transform: translateY(-3px) rotate(-11deg); } to { transform: translateY(3px) rotate(-7deg); } }
+@keyframes zp-pa-shadow { from { transform: scaleX(0.82); opacity: 0.7; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes zp-pa-ping { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes zp-pa-pop { 0% { transform: scale(0.2) rotate(-25deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes zp-pa-nudge { 0%, 80%, 100% { transform: none; } 86% { transform: rotate(-9deg); } 92% { transform: rotate(7deg); } }
+@keyframes zp-pa-turn { from { transform: rotate(-180deg) scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes zp-pa-mint { 0% { transform: translateY(18px) scale(0.35) rotate(-24deg); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes zp-pa-glyph { from { transform: scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes zp-pa-sweep { from { transform: translateX(0); } to { transform: translateX(260px); } }
+@keyframes zp-pa-sweep-loop { 0% { transform: translateX(0); } 35%, 100% { transform: translateX(330px); } }
+@keyframes zp-pa-ring { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.75); opacity: 0; } }
+@keyframes zp-pa-glint { from { transform: scale(0) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes zp-pa-twinkle { from { transform: scale(1) rotate(0); } to { transform: scale(0.78) rotate(18deg); opacity: 0.75; } }
+@keyframes zp-pa-rise { from { transform: translateY(40%) rotate(4deg) scale(0.9); opacity: 0; } to { transform: rotate(-9deg); opacity: 1; } }
+@keyframes zp-pa-stamp { 0% { transform: scale(1.9) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes zp-pa-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px) rotate(-4deg); } 40% { transform: translateX(7px) rotate(3deg); } 60% { transform: translateX(-5px) rotate(-2deg); } 80% { transform: translateX(3px); } }
+@keyframes zp-pa-hover { from { transform: translateY(-4px) rotate(-8deg); } to { transform: translateY(4px) rotate(-6deg); } }
+@keyframes zp-pa-breathe { from { transform: scale(1); } to { transform: scale(1.025); } }
+@keyframes zp-pa-scan { 0% { transform: translateY(-110%); opacity: 0; } 8% { opacity: 1; } 50% { transform: translateY(300%); opacity: 1; } 56%, 100% { transform: translateY(300%); opacity: 0; } }
