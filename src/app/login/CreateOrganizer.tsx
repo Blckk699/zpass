@@ -21,7 +21,7 @@ export function CreateOrganizer() {
       const res = await fetch("/api/organizer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name }) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(["bad_name", "limit_reached", "rate_limited"].includes(body?.error) ? `error.${body.error}` : "error.generic");
+        setError(["bad_name", "limit_reached", "rate_limited", "already_signed_in"].includes(body?.error) ? `error.${body.error}` : "error.generic");
         return;
       }
       setLink(`${window.location.origin}${body.loginPath}`);

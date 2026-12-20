@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb, schema, type DB } from "../../../db";
-import { checkerStats, createEvent, getOwnedEvent, parseEventInput, seatsLeft } from "./events";
+import { checkerStats, createEvent, getOwnedEvent, parseEventInput, rotateCheckerToken, seatsLeft } from "./events";
 
 const T0 = 1_700_000_000_000;
 const HOUR = 3_600_000;
@@ -125,5 +125,17 @@ describe("checkerStats", () => {
       ok: true,
       stats: { title: "Zcash meetup", startsAt: T0 + 48 * HOUR, capacity: 3, sold: 2, admitted: 1 },
     });
+  });
+});
+
+describe("rotateCheckerToken (#64)", () => {
+  it("replaces the door token for the owner only", () => {
+    const ev = makeEvent();
+    expect(rotateCheckerToken("org2", ev.id, { db })).toBeNull();
+    expect(getOwnedEvent("org", ev.id, { db })?.checkerToken).toBe(ev.checkerToken);
+    const fresh = rotateCheckerToken("org", ev.id, { db });
+    expect(fresh).toMatch(/^[0-9a-f]{64}$/);
+    expect(fresh).not.toBe(ev.checkerToken);
+    expect(getOwnedEvent("org", ev.id, { db })?.checkerToken).toBe(fresh);
   });
 });

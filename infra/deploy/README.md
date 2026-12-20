@@ -39,8 +39,8 @@ docker compose -f docker-compose.prod.yml -p zpass exec zecd curl -s localhost:9
 
 # 5. Seed the demo organizer + demo offers (demo-meetup, demo-course, demo-fundraiser)
 sh infra/deploy/seed.sh
-#   -> prints "admin link (shown once, keep it private): /dashboard?k=..."
-#      open https://zpass.systm.kz/dashboard?k=... once; it sets the organizer cookie.
+#   -> prints "admin link (shown once, keep it private): /login/link#k=..."
+#      open https://zpass.systm.kz/login/link#k=... and confirm "Sign in" (the token stays in the URL fragment).
 #   -> prints DEMO_UFVK=...; put it and the printed birthday into .env.prod (DEMO_UFVK / DEMO_BIRTHDAY).
 #   The demo wallet's mnemonic is in the zecd volume: /data/demo-mnemonic.txt (testnet only).
 
@@ -55,8 +55,10 @@ curl -sI https://zpass.systm.kz/ | head -n 5
 curl -s -o /dev/null -w '%{http_code}\n' https://zpass.systm.kz/o/demo-meetup
 ```
 
-If the admin link was lost: the organizer keeps its token and `seed.sh` will not print it again. Read it with
-`docker compose -f docker-compose.prod.yml -p zpass exec app node -e "const D=require('better-sqlite3');console.log(new D('/data/zpass.sqlite',{readonly:true}).prepare(\"select admin_token from organizers where zecd_wallet='org-demo'\").get())"`.
+If the admin link was lost: only its SHA-256 is stored (#64), so it cannot be read back. While signed in, replace it
+in /dashboard/wallet ("Private sign-in link"). If no device is signed in, clear the hash and re-run the seed, which
+then prints a new link:
+`docker compose -f docker-compose.prod.yml -p zpass exec app node -e "const D=require('better-sqlite3');new D('/data/zpass.sqlite').prepare(\"update organizers set admin_token_hash=null, admin_token=null where zecd_wallet='org-demo'\").run()"`, then `sh infra/deploy/seed.sh`.
 
 ## Updates
 

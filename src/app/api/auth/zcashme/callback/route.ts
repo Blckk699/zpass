@@ -5,7 +5,8 @@ import { cookies } from "next/headers";
 import { getDb } from "@/db";
 import { completeLogin, decodePending, OIDC_COOKIE, oidcConfig } from "../../oidc";
 import { NO_UFVK, upsertZcashMeOrganizer } from "../../../organizer/organizer";
-import { isHttps, sessionCookie } from "../../../organizer/http";
+import { isHttps } from "@/lib/http-guard";
+import { createOrgSession, setOrgCookie } from "@/lib/session";
 import { eq } from "drizzle-orm";
 import { schema } from "@/db";
 
@@ -23,12 +24,12 @@ export async function GET(req: Request) {
   try {
     const profile = await completeLogin(cfg, pending, url.searchParams);
     const db = getDb();
-    const { id, adminToken } = upsertZcashMeOrganizer(db, profile);
+    const { id } = upsertZcashMeOrganizer(db, profile);
     const org = db.select({ ufvk: schema.organizers.ufvk }).from(schema.organizers).where(eq(schema.organizers.id, id)).get();
     const res = new NextResponse(null, { status: 303, headers: { Location: org?.ufvk === NO_UFVK ? "/dashboard/wallet" : "/dashboard" } });
     res.cookies.set(OIDC_COOKIE, "", { path: "/api/auth/zcashme", maxAge: 0 });
-    res.cookies.set(sessionCookie(adminToken, isHttps(req)));
-    return res;
+    // A GET that signs in is fine here: state, nonce and PKCE tie it to the login this browser started.
+    return setOrgCookie(res, createOrgSession(id, { db }).token, isHttps(req));
   } catch (e) {
     console.error("zcashme callback failed:", e instanceof Error ? e.message : "error");
     return fail("oidc_failed");

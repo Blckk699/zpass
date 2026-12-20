@@ -1,6 +1,7 @@
 // Organizer onboarding (ticket #10): create an organizer, register their UFVK as a zecd fleet watch-only wallet,
 // and check the strict binding `z_validateaddress(address).ismine` on that wallet. Server-only.
 // Invariant: nothing returned from this module ever contains the UFVK.
+import { hashToken } from "@/lib/session";
 import { and, eq, ne, sql } from "drizzle-orm";
 import type { DB } from "../../../db";
 import { organizers } from "../../../db/schema";
@@ -114,7 +115,10 @@ export function maxOrganizers(env: NodeJS.ProcessEnv = process.env): number {
   return Number.isInteger(n) && n > 0 ? n : 50;
 }
 
-/** "Create organizer without account": returns the admin token once; it is also the session cookie value. */
+/**
+ * "Create organizer without account": returns the sign-in link token once. Only its SHA-256 is stored (#64);
+ * the caller opens a separate session for this browser.
+ */
 export function createOrganizer(db: DB, name: unknown, opts: { now?: number; limit?: number } = {}) {
   const profileName = validateName(name);
   const count = db.select({ n: sql<number>`count(*)` }).from(organizers).get()?.n ?? 0;
@@ -123,13 +127,13 @@ export function createOrganizer(db: DB, name: unknown, opts: { now?: number; lim
   const adminToken = newSecret();
   db.insert(organizers)
     .values({
-      id, profileName, ufvk: NO_UFVK, birthday: 0, zecdWallet: walletName(id), adminToken, createdAt: opts.now ?? Date.now(),
+      id, profileName, ufvk: NO_UFVK, birthday: 0, zecdWallet: walletName(id), adminTokenHash: hashToken(adminToken), createdAt: opts.now ?? Date.now(),
     })
     .run();
   return { id, adminToken };
 }
 
-/** Sign in with zcash.me: find the organizer by `sub` or create one. Returns the session token. */
+/** Sign in with zcash.me: find the organizer by `sub` or create one. The caller opens a session (#64). */
 export function upsertZcashMeOrganizer(
   db: DB,
   profile: { sub: string; name?: string | null; username?: string | null },
@@ -140,19 +144,17 @@ export function upsertZcashMeOrganizer(
   const profileUrl = null;
   const existing = db.select().from(organizers).where(eq(organizers.zcashmeSub, profile.sub)).get();
   if (existing) {
-    const adminToken = existing.adminToken ?? newSecret();
-    db.update(organizers).set({ profileName: display, profileUrl, adminToken }).where(eq(organizers.id, existing.id)).run();
-    return { id: existing.id, adminToken, created: false };
+    db.update(organizers).set({ profileName: display, profileUrl }).where(eq(organizers.id, existing.id)).run();
+    return { id: existing.id, created: false };
   }
   const id = newId();
-  const adminToken = newSecret();
   db.insert(organizers)
     .values({
       id, zcashmeSub: profile.sub, profileName: display, profileUrl, ufvk: NO_UFVK, birthday: 0,
-      zecdWallet: walletName(id), adminToken, createdAt: opts.now ?? Date.now(),
+      zecdWallet: walletName(id), createdAt: opts.now ?? Date.now(),
     })
     .run();
-  return { id, adminToken, created: true };
+  return { id, created: true };
 }
 
 /** The address the strict binding checks: the zcash.me address if it is a testnet one, else the pasted one. */

@@ -1,10 +1,13 @@
-// POST /api/organizer { name } — "create organizer without account" (ticket #10).
-// Returns the private login link once and signs this browser in. GET → the signed-in organizer (no secrets).
+// POST /api/organizer { name } — "create organizer without account" (ticket #10, hardened in #64).
+// Returns the private sign-in link once (token in the fragment) and opens a session for this browser.
+// Refuses cross-site and non-JSON requests, and never replaces a session that is already open here.
+// GET → the signed-in organizer (no secrets).
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { getOrganizer } from "@/lib/session";
+import { guardWrite } from "@/lib/http-guard";
+import { createOrgSession, getOrganizer, loginLinkPath, setOrgCookie } from "@/lib/session";
 import { createOrganizer, organizerView } from "./organizer";
-import { errorResponse, isHttps, limited, noStore, readJson, sessionCookie } from "./http";
+import { errorResponse, isHttps, limited, noStore, readJson } from "./http";
 
 export async function GET() {
   const org = await getOrganizer();
@@ -13,14 +16,18 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const bad = guardWrite(req);
+  if (bad) return bad;
+  if (await getOrganizer()) return Response.json({ error: "already_signed_in" }, { status: 409, headers: noStore });
   const rl = limited(req);
   if (rl) return rl;
   try {
     const body = await readJson(req);
-    const { adminToken } = createOrganizer(getDb(), body.name);
-    const res = NextResponse.json({ loginPath: `/dashboard?k=${adminToken}` }, { status: 201, headers: noStore });
-    res.cookies.set(sessionCookie(adminToken, isHttps(req)));
-    return res;
+    const db = getDb();
+    const { id, adminToken } = createOrganizer(db, body.name);
+    const session = createOrgSession(id, { db });
+    const res = NextResponse.json({ loginPath: loginLinkPath(adminToken) }, { status: 201, headers: noStore });
+    return setOrgCookie(res, session.token, isHttps(req));
   } catch (e) {
     return errorResponse(e, "createOrganizer");
   }

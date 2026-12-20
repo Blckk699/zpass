@@ -1,16 +1,29 @@
+// Organizer sign-in by link (#64).
+// GET /api/session?k=… (old links): no longer signs in. Redirects to /login/link#k=… so the token moves into the
+//   fragment and the person confirms on a page; the GET itself sets nothing.
+// POST /api/session { token } (same-origin JSON, from /login/link): opens a session for that organizer.
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
-import { getDb, schema } from "@/db";
-import { ORG_COOKIE } from "@/lib/session";
+import { guardWrite, isHttps } from "@/lib/http-guard";
+import { createOrgSession, endOrgSession, loginLinkPath, organizerForLinkToken, orgSessionToken, setOrgCookie } from "@/lib/session";
+import { limited } from "@/app/api/organizer/http";
 
-// GET /api/session?k=<adminToken> sets the httpOnly organizer cookie and redirects to /dashboard without the token.
+const NO_STORE = { "cache-control": "no-store" } as const;
+
 export async function GET(req: Request) {
-  const url = new URL(req.url);
-  const k = url.searchParams.get("k") ?? "";
-  const org = k ? getDb().select({ id: schema.organizers.id }).from(schema.organizers).where(eq(schema.organizers.adminToken, k)).get() : null;
-  const res = new NextResponse(null, { status: 303, headers: { Location: "/dashboard" } }); // relative: safe behind proxies
-  if (org) {
-    res.cookies.set(ORG_COOKIE, k, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 30, secure: url.protocol === "https:" });
-  }
-  return res;
+  const k = new URL(req.url).searchParams.get("k") ?? "";
+  const to = /^[0-9a-f]{64}$/.test(k) ? loginLinkPath(k) : "/login";
+  return new NextResponse(null, { status: 303, headers: { Location: to, "Referrer-Policy": "no-referrer", ...NO_STORE } });
+}
+
+export async function POST(req: Request) {
+  const bad = guardWrite(req);
+  if (bad) return bad;
+  const rl = limited(req);
+  if (rl) return rl;
+  const body = (await req.json().catch(() => null)) as { token?: unknown } | null;
+  const org = organizerForLinkToken(body?.token);
+  if (!org) return Response.json({ error: "bad_link" }, { status: 401, headers: NO_STORE });
+  endOrgSession(await orgSessionToken()); // switching accounts on this device: close the previous session
+  const s = createOrgSession(org.id);
+  return setOrgCookie(NextResponse.json({ ok: true }, { headers: NO_STORE }), s.token, isHttps(req));
 }

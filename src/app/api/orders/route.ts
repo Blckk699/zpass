@@ -1,7 +1,10 @@
 // POST /api/orders { offerId, pubkey, amountKzt?, message? } → { orderId, address, amountKzt, rateKzt, quoteZat, quoteZec, uri, expiresAt }
+import { guardWrite } from "@/lib/http-guard";
 import { createOrder, OrderError } from "@/lib/orders";
 
 export async function POST(request: Request) {
+  const blocked = guardWrite(request);
+  if (blocked) return blocked;
   let body: unknown;
   try {
     body = await request.json();

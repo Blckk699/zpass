@@ -11,6 +11,7 @@ import { organizerView } from "@/app/api/organizer/organizer";
 import { Button, ButtonLink, Facts, Note, Status } from "@/components/ui";
 import { WalletForm, BindingForm } from "./WalletForms";
 import { PageHead } from "@/app/dashboard/_components/PageHead";
+import { LoginLink } from "./LoginLink";
 
 export const dynamic = "force-dynamic";
 
@@ -122,6 +123,13 @@ export default async function WalletPage() {
         <p>{t("keyHidden")}</p>
         <Note>{t("keyAdvice")}</Note>
       </aside>
+
+      {!org.zcashmeSub && (
+        <section className="flex flex-col gap-3 lg:col-span-8" aria-labelledby="link-h">
+          <h2 id="link-h" className="text-title-md">{t("rotate.title")}</h2>
+          <LoginLink />
+        </section>
+      )}
 
       <form action="/api/auth/logout" method="post" className="lg:col-span-12">
         <Button type="submit" variant="text">{t("logout")}</Button>
