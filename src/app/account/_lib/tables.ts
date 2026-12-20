@@ -1,7 +1,6 @@
 // Tables for accounts (#37). Defined here, not in src/db/schema.ts, because the schema and migrations are core-owned.
 // ACCOUNT_MIGRATION_SQL is the migration proposed in the PR; tests create the tables from it.
 // Once core moves these into schema.ts and generates the migration, import them from there instead.
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export { accounts, accountSessions } from "@/db/schema";
 

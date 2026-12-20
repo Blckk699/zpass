@@ -128,7 +128,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const creates = ["event", "course", "fundraiser"] as const;
   // Memberships (#41): active / expired passes under the sales figure.
   const members = new Map(
-    offers.filter((o) => o.validityDays).map((o) => [o.id, tm("dashboard.counts", membershipCounts(o.id, o.validityDays!, Date.now(), db))]),
+    offers.filter((o) => o.validityDays).map((o) => [o.id, tm("dashboard.counts", membershipCounts(o.id, o.validityDays!, undefined, db))]),
   );
 
   return (

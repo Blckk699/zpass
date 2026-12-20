@@ -129,7 +129,11 @@ describe("wrapping and the vault", () => {
     expect(await decryptVault(key, sealed, "acc1")).toEqual([entry(1, { offerTitle: "Meetup" }), entry(2)]);
     await expect(decryptVault(key, sealed, "acc2")).rejects.toThrow();
     const parts = sealed.split(".");
-    const flipped = `${parts[0]}.${parts[1]}.${parts[2].slice(0, -2)}${parts[2].endsWith("A") ? "B" : "A"}${parts[2].slice(-1)}`;
+    // Change the second-to-last char of the ciphertext (a full 6 bits of data). Pick a replacement that differs
+    // from that char itself: comparing against the last char left the sealed text unchanged ~1 run in 64.
+    const ct = parts[2];
+    const flipped = `${parts[0]}.${parts[1]}.${ct.slice(0, -2)}${ct.at(-2) === "A" ? "B" : "A"}${ct.slice(-1)}`;
+    expect(flipped).not.toBe(sealed);
     await expect(decryptVault(key, flipped, "acc1")).rejects.toThrow();
     expect(await decryptVault(key, null, "acc1")).toEqual([]);
   });

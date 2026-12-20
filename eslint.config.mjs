@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Native shells (Capacitor) have their own package.json and generated sources.
     "apps/**",
+    // Agent worktrees and local tooling: full repo copies, linted in their own checkouts.
+    ".claude/**",
   ]),
 ]);
 
