@@ -32,7 +32,9 @@
     "meta": "Valid until 20 Jan",
     "metaAfter": "Valid until 20 Feb",
     "status": "Ends soon",
-    "done": "Renewed, +30 days"
+    "done": "Renewed, +30 days",
+    "active": "Active",
+    "action": "Renew"
   },
   "fundraiser": {
     "kind": "Fundraiser contribution",
@@ -47,6 +49,8 @@
     "kind": "Split with friends",
     "title": "Dinner · 4 people",
     "status": "3 of 4 paid",
-    "done": "Bill settled, 4 of 4"
+    "done": "Bill settled, 4 of 4",
+    "action": "Pay my share",
+    "toast": "Share paid"
   }
 }
