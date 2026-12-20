@@ -32,6 +32,9 @@ const ICONS = {
   gift: "M4 10h16v4H4zM5.5 14h13v6.5h-13zM12 10v10.5M12 10S8.5 9.8 7.8 7.6 9.6 3.9 12 10zM12 10s3.5-.2 4.2-2.4S14.4 3.9 12 10z",
   play: "M8.5 6v12l9.5-6z",
   calendar: "M5 6.5h14v12H5zM5 10.5h14M9 4.5v4M15 4.5v4",
+  lock: "M6 11h12v9.5H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 14.5v2.5",
+  key: "M11.5 12a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zM11.5 12H20M16.5 12v3M20 12v2.5",
+  down: "M12 5v13.5M6 12.5l6 6 6-6",
 } as const;
 
 function Ico({ name, className }: { name: keyof typeof ICONS; className?: string }) {
@@ -64,54 +67,104 @@ function Layer({ i, className, children }: { i: number; className: string; child
   );
 }
 
-/** Билеты: the door checker's view. A pass with its QR is scanned, "entry allowed" slides in, seats tick to 42 / 60. */
+/** A number that ticks over during the card's moment: the old value rolls out, the new one rolls in. */
+function Swap({ was, now }: { was: string; now: string }) {
+  return (
+    <span className="zp-ui__swap">
+      <span className="zp-ui__was">{was}</span>
+      <span className="zp-ui__now">{now}</span>
+    </span>
+  );
+}
+
+const ENTRIES = [
+  { no: LAST, at: "19:02" },
+  { no: "71f0", at: "19:01" },
+  { no: "9a3e", at: "18:58" },
+] as const;
+
+/** Билеты: the door checker's phone. It scans the guest's pass, goes green, seats tick to 42 / 60, the entry joins the list. */
 export function TicketsArt({ className }: P) {
   const t = useTranslations("landingArt");
   return (
     <UiArt className={cx("zp-ui--tickets", className)}>
       <i className="zp-ui__rings" />
-      <Layer i={0} className="zp-uit__passPos">
+      <Layer i={0} className="zp-uit__phonePos">
+        <span className="zp-uit__phone">
+          <span className="zp-uit__screen">
+            <span className="zp-uit__go">
+              <i className="zp-uit__island" />
+              <span className="zp-uit__ok"><Ico name="check" /></span>
+              <b>{t("comeIn")}</b>
+              <No id={LAST} hot />
+              <span className="zp-uit__cam">
+                <span className="zp-uit__finder">
+                  <Qr />
+                  <i className="zp-uit__scan" />
+                </span>
+              </span>
+            </span>
+            <span className="zp-uit__sheet">
+              <span className="zp-uit__seats">
+                <span className="zp-uit__count">
+                  <b><Swap was="41" now="42" /></b>
+                  <small>/ 60</small>
+                </span>
+                <span className="zp-ui__avas"><i /><i /><i /><i /></span>
+                <span className="zp-ui__meter"><i /></span>
+              </span>
+              <span className="zp-uit__list">
+                <span className="zp-uit__rows">
+                  {ENTRIES.map((r, i) => (
+                    <span key={r.no} className={cx("zp-uit__row", i === 0 && "zp-uit__row--new")}>
+                      <i><Ico name="check" /></i>
+                      <No id={r.no} hot={i === 0} />
+                      <em>{r.at}</em>
+                    </span>
+                  ))}
+                </span>
+              </span>
+            </span>
+          </span>
+        </span>
+      </Layer>
+      <Layer i={1} className="zp-uit__passPos">
         <span className="zp-ui__card zp-uit__pass">
           <span className="zp-uit__head">
             <LogoMark className="zp-uit__mark" />
-            <span className="zp-ui__lines"><i style={{ width: "78%" }} /><i style={{ width: "52%" }} /></span>
+            <span className="zp-ui__lines"><i style={{ width: "82%" }} /><i style={{ width: "54%" }} /></span>
           </span>
-          <span className="zp-uit__date">20.12 · 19:00</span>
           <i className="zp-uit__perf" />
           <span className="zp-uit__foot">
             <span className="zp-uit__num">3766 1418<br />5395 <b>{LAST}</b></span>
             <span className="zp-uit__qr">
               <Qr />
-              <i className="zp-uit__scan" />
               <span className="zp-uit__qrOk"><Ico name="check" /></span>
             </span>
           </span>
         </span>
       </Layer>
-      <Layer i={1} className="zp-uit__toastPos">
+      <Layer i={2} className="zp-uit__toastPos">
         <span className="zp-ui__toast zp-uit__toast">
           <span className="zp-ui__dot zp-ui__dot--green"><Ico name="check" /></span>
           <span className="zp-ui__toastText">
             <b>{t("entryOk")}</b>
-            <span><No id={LAST} hot /> · 19:02</span>
+            <No id={LAST} hot />
           </span>
-        </span>
-      </Layer>
-      <Layer i={2} className="zp-uit__seatsPos">
-        <span className="zp-ui__card zp-uit__seats">
-          <span className="zp-ui__avas"><i /><i /><i /><i /></span>
-          <span className="zp-uit__count">
-            <b className="zp-ui__swap"><span className="zp-ui__was">41</span><span className="zp-ui__now">42</span></b>
-            <small>/ 60</small>
-          </span>
-          <span className="zp-ui__meter"><i /></span>
         </span>
       </Layer>
     </UiArt>
   );
 }
 
-/** Курсы: a lesson page. "Unlocked by pass" chip, a cursor clicks play, the progress bar fills, lessons tick off. */
+const LESSONS = [
+  { kind: "done", w: "70%", len: "08:12" },
+  { kind: "done", w: "58%", len: "10:05" },
+  { kind: "now", w: "82%", len: "12:40" },
+  { kind: "next", w: "64%", len: "09:30" },
+] as const;
+
+/** Курсы: a lesson page. A cursor clicks the locked player, the pass opens it, the toast says so, the lesson plays. */
 export function CourseArt({ className }: P) {
   const t = useTranslations("landingArt");
   return (
@@ -119,22 +172,40 @@ export function CourseArt({ className }: P) {
       <i className="zp-ui__rings" />
       <Layer i={0} className="zp-uic__pagePos">
         <span className="zp-ui__card zp-uic__page">
+          <span className="zp-uic__chrome">
+            <i /><i /><i />
+            <span className="zp-uic__url"><Ico name="unlock" /><span className="zp-ui__mono">/c/····<b>{LAST.slice(1)}</b></span></span>
+          </span>
           <span className="zp-uic__player">
             <span className="zp-uic__play"><Ico name="play" /></span>
             <span className="zp-uic__time">12:40</span>
             <span className="zp-uic__bar"><i /></span>
+            <span className="zp-uic__lock"><span><Ico name="lock" /></span></span>
           </span>
           <span className="zp-uic__list">
-            <span className="zp-uic__row zp-uic__row--done"><i><Ico name="check" /></i><span className="zp-ui__lines"><i style={{ width: "70%" }} /></span><em>08:12</em></span>
-            <span className="zp-uic__row zp-uic__row--done"><i><Ico name="check" /></i><span className="zp-ui__lines"><i style={{ width: "58%" }} /></span><em>10:05</em></span>
-            <span className="zp-uic__row zp-uic__row--now"><i><Ico name="play" /></i><span className="zp-ui__lines"><i style={{ width: "82%" }} /></span><em>12:40</em></span>
+            {LESSONS.map((l) => (
+              <span key={l.len} className={cx("zp-uic__row", `zp-uic__row--${l.kind}`)}>
+                <i>{l.kind !== "next" && <Ico name={l.kind === "now" ? "play" : "check"} />}</i>
+                <span className="zp-ui__lines"><i style={{ width: l.w }} /></span>
+                <em>{l.len}</em>
+              </span>
+            ))}
+          </span>
+          <span className="zp-uic__cursor"><Ico name="cursor" /></span>
+        </span>
+      </Layer>
+      <Layer i={1} className="zp-uic__keyPos">
+        <span className="zp-ui__chip zp-ui__chip--ink zp-uic__key"><Ico name="key" /><No id={LAST} hot /></span>
+      </Layer>
+      <Layer i={2} className="zp-uic__toastPos">
+        <span className="zp-ui__toast zp-uic__toast">
+          <span className="zp-ui__dot zp-ui__dot--green"><Ico name="unlock" /></span>
+          <span className="zp-ui__toastText">
+            <b>{t("unlocked")}</b>
+            <No id={LAST} hot />
           </span>
         </span>
       </Layer>
-      <Layer i={1} className="zp-uic__chipPos">
-        <span className="zp-ui__chip zp-ui__chip--ink"><Ico name="unlock" />{t("unlocked")}</span>
-      </Layer>
-      <span className="zp-uic__cursor"><Ico name="cursor" /></span>
     </UiArt>
   );
 }
@@ -144,9 +215,13 @@ const FEED = [
   { no: "71f0", amt: "0.20" },
   { no: "9a3e", amt: "0.01" },
   { no: "4b72", amt: "0.10" },
+  { no: "e05d", amt: "0.02" },
 ] as const;
 
-/** Сборы: the public fundraiser panel. A donation slides into the feed, the goal bar fills, a spend sits in the open. */
+/** Donations per day, as a share of the best day; the last bar is today and grows when the new one lands. */
+const DAYS = [34, 52, 28, 66, 44, 82, 58, 96] as const;
+
+/** Сборы: the public fundraiser dashboard. A donation lands (toast, feed, today's bar, the goal), spends sit in the open. */
 export function FundArt({ className }: P) {
   const t = useTranslations("landingArt");
   const num = useNum();
@@ -155,32 +230,56 @@ export function FundArt({ className }: P) {
       <i className="zp-ui__rings" />
       <Layer i={0} className="zp-uif__panelPos">
         <span className="zp-ui__card zp-uif__panel">
-          <span className="zp-uif__top">
-            <span className="zp-uif__sum"><b>{num("3.42")}</b> / 5 ZEC</span>
-            <span className="zp-ui__badge zp-ui__badge--green">68%</span>
+          <span className="zp-uif__stat">
+            <span className="zp-uif__top">
+              <span className="zp-uif__sum"><b><Swap was={num("3.37")} now={num("3.42")} /></b> / 5 ZEC</span>
+              <span className="zp-ui__badge zp-ui__badge--green"><Swap was="67%" now="68%" /></span>
+            </span>
+            <span className="zp-uif__goal"><i /></span>
+            <span className="zp-uif__chart">
+              {DAYS.map((h, i) => (
+                <i key={i} style={{ height: `${h}%` }} />
+              ))}
+            </span>
           </span>
-          <span className="zp-uif__goal"><i /></span>
           <span className="zp-uif__feed">
             <span className="zp-uif__rows">
-            {FEED.map((r, i) => (
-              <span key={r.no} className={cx("zp-uif__row", i === 0 && "zp-uif__row--new")}>
-                <i className="zp-ui__ava" data-n={i} />
-                <No id={r.no} hot={i === 0} />
-                <strong>+{num(r.amt)} ZEC</strong>
-              </span>
-            ))}
+              {FEED.map((r, i) => (
+                <span key={r.no} className={cx("zp-uif__row", i === 0 && "zp-uif__row--new")}>
+                  <i className="zp-ui__ava" data-n={i} />
+                  <No id={r.no} hot={i === 0} />
+                  <strong>+{num(r.amt)} ZEC</strong>
+                </span>
+              ))}
             </span>
           </span>
         </span>
       </Layer>
       <Layer i={1} className="zp-uif__spendPos">
         <span className="zp-ui__card zp-ui__card--ink zp-uif__spend">
-          <span className="zp-ui__tile"><Ico name="receipt" /></span>
-          <span className="zp-ui__toastText">
-            <b>{t("spend")}</b>
-            <span className="zp-uif__spendAmt">−{num("1.2")} ZEC</span>
+          <span className="zp-uif__spendHead">
+            <b>{t("spends")}</b>
+            <span className="zp-ui__badge zp-ui__badge--mint"><Ico name="globe" />{t("public")}</span>
           </span>
-          <span className="zp-ui__badge zp-ui__badge--mint"><Ico name="globe" />{t("public")}</span>
+          <span className="zp-uif__spendRow">
+            <span className="zp-ui__tile"><Ico name="receipt" /></span>
+            <span>{t("spendHosting")}</span>
+            <em>−{num("1.2")} ZEC</em>
+          </span>
+          <span className="zp-uif__spendRow">
+            <span className="zp-ui__tile"><Ico name="receipt" /></span>
+            <span>{t("spendPrint")}</span>
+            <em>−{num("0.4")} ZEC</em>
+          </span>
+        </span>
+      </Layer>
+      <Layer i={2} className="zp-uif__toastPos">
+        <span className="zp-ui__toast zp-uif__toast">
+          <span className="zp-uif__in"><Ico name="down" /></span>
+          <span className="zp-ui__toastText">
+            <b>+{num("0.05")} ZEC</b>
+            <span><No id={LAST} hot /> · 19:02</span>
+          </span>
         </span>
       </Layer>
     </UiArt>

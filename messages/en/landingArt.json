@@ -1,7 +1,10 @@
 {
   "entryOk": "Entry allowed",
   "unlocked": "Unlocked by pass",
-  "spend": "Spend · hosting",
+  "comeIn": "Come in",
+  "spends": "Spending",
+  "spendHosting": "Hosting",
+  "spendPrint": "Printing",
   "public": "public",
   "until": "until Feb 20",
   "renew": "Renew",
