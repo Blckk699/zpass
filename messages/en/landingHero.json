@@ -1,0 +1,19 @@
+{
+  "words": [
+    "Tickets",
+    "Donations",
+    "Courses",
+    "Memberships"
+  ],
+  "tail": "with no name, no sign-up",
+  "a11y": "Tickets, donations, courses and memberships with no name and no sign-up",
+  "lead": "Tickets, stream donations, courses and memberships paid in shielded ZEC. The payment goes straight to the seller over Zcash's shielded pool, and the pass lives as a key in the buyer's browser.",
+  "create": "Create an event",
+  "how": "How it works",
+  "demo": "or see the demo",
+  "points": {
+    "shielded": "Shielded ZEC",
+    "noAccount": "No email, no account",
+    "direct": "Money goes straight to the seller"
+  }
+}

@@ -1,12 +1,14 @@
 // Landing (design v3). A gold hero with the tilted pass, three steps, the three offer types as coloured blocks,
 // who-sees-what with trust points, the limits, and one call each for buyers and organizers.
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CoinStack, Padlock, Shield, Ticket3D, TicketStack } from "@/components/art";
+import { HeroHeadline } from "@/components/hero/HeroHeadline";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 const STEPS = ["pay", "pass", "prove"] as const;
-const POINTS = ["shielded", "browser", "direct"] as const;
+const POINTS = ["shielded", "noAccount", "direct"] as const;
 const TRUST = ["key", "watch", "open"] as const;
 const WHO = ["buyer", "organizer", "service", "checker", "public", "chain"] as const;
 
@@ -20,21 +22,28 @@ function Tick() {
 
 export default async function Home() {
   const t = await getTranslations("shell");
+  const h = await getTranslations("landingHero");
   return (
     <main className="flex flex-col gap-20 pb-4 lg:gap-28">
       <div className="mx-auto w-full max-w-[1440px] px-2 md:px-4">
         <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
           <div className="zp-hero__in">
             <div className="flex flex-col gap-5">
-              <h1 id="hero-h">{t("heroTitle")}</h1>
-              <p className="zp-hero__lead">{t("heroBody")}</p>
+              <HeroHeadline
+                id="hero-h"
+                words={h.raw("words") as string[]}
+                tail={h("tail")}
+                label={h("a11y")}
+              />
+              <p className="zp-hero__lead">{h("lead")}</p>
               <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <ButtonLink href="/o/demo-meetup" variant="primary" size="lg">{t("tryDemo")}</ButtonLink>
-                <ButtonLink href="/dashboard" size="lg">{t("sell")}</ButtonLink>
+                <ButtonLink href="/login" variant="primary" size="lg">{h("create")}</ButtonLink>
+                <ButtonLink href="#how" size="lg">{h("how")}</ButtonLink>
               </div>
-              <ul className="zp-pills mt-3">
+              <Link href="/o/demo-meetup" className="w-fit text-[15px] font-semibold underline underline-offset-4 decoration-1 hover:decoration-2">{h("demo")} →</Link>
+              <ul className="zp-pills mt-1">
                 {POINTS.map((p) => (
-                  <li key={p}><Tick />{t(`heroPoints.${p}`)}</li>
+                  <li key={p}><Tick />{h(`points.${p}`)}</li>
                 ))}
               </ul>
             </div>
