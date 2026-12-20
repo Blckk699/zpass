@@ -1,0 +1,18 @@
+{
+  "kicker": "App",
+  "title": "ZPass on your phone",
+  "lead": "In the app, passes live in your phone's secure storage instead of the browser. Buy a ticket, pay from your wallet and walk in: point the camera at the code by the door.",
+  "points": {
+    "vault": "Pass key encrypted on the phone",
+    "scan": "Get in by scanning the code at the door",
+    "import": "Move your passes over from the browser"
+  },
+  "android": "Download the Android APK",
+  "androidNote": "{size} MB · testnet only · sideload install",
+  "ios": "App Store",
+  "iosSoon": "soon",
+  "iosLabel": "App Store: the iPhone app is coming soon",
+  "pwa": "On iPhone, for now you can add the site to your Home Screen and it opens like an app.",
+  "shotAlt": "The “My passes” screen of the ZPass Android app with two Zcash Almaty Meetup tickets",
+  "hero": "There's an Android app"
+}

@@ -703,6 +703,22 @@
   .zp-more__card p { color: var(--text-muted); margin-bottom: var(--space-4); }
   .zp-more__card .zp-btn { background: var(--surface-strong); }
   .zp-more__card .zp-ico { width: 14px; height: 14px; }
+  /* landing: the mobile app block. The phone rises from the block's bottom edge and is clipped by it. */
+  .zp-app { display: grid; gap: var(--space-8); }
+  .zp-app__text { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .zp-app__phone { position: relative; justify-self: center; width: 240px; height: 380px; margin-bottom: calc(-1 * var(--space-6)); overflow: hidden; }
+  .zp-app__phone::before { content: ""; position: absolute; inset: 10% -40% -20%; background: radial-gradient(closest-side, rgba(244,183,40,0.28), transparent); pointer-events: none; }
+  .zp-app__device { position: relative; padding: 7px; border-radius: 38px; background: #0B0A08; box-shadow: 0 0 0 1px rgba(248,245,236,0.16), 0 30px 60px -24px rgba(0,0,0,0.7); }
+  .zp-app__device img { border-radius: 31px; }
+  .zp-app__soon { opacity: 0.62; cursor: not-allowed; }
+  .zp-app__soon:hover { background: var(--surface); }
+  @media (min-width: 64rem) {
+    .zp-app { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; }
+    .zp-app__text { align-self: center; padding-bottom: var(--space-4); }
+    .zp-app__phone { width: 300px; height: 520px; margin: -8px 32px -40px 0; }
+    .zp-app__device { padding: 9px; border-radius: 46px; }
+    .zp-app__device img { border-radius: 37px; }
+  }
   .zp-get { min-height: 240px; }
   .zp-get h2 { font: 800 28px/34px var(--zp-display); letter-spacing: -0.03em; }
   .zp-get .zp-case__text { max-width: 19em; }

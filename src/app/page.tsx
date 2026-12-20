@@ -1,11 +1,12 @@
 // Landing (design v3). A gold hero with the tilted pass, a trust strip, three steps, who it's for, the three offer
 // types as coloured blocks plus a row of four more uses, the usual way vs ZPass, who-sees-what with trust
-// points, a short FAQ, and one call each for buyers and organizers.
+// points, the mobile app (APK download, App Store soon), a short FAQ, and one call each for buyers and organizers.
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CourseArt, EyeChip, FundArt, MoreArt, TicketsArt, WhoIcon } from "@/components/art/landing";
 import { Hero } from "@/components/hero/Hero";
-import { ButtonLink } from "@/components/ui/Button";
+import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 const STEPS = ["pay", "pass", "prove"] as const;
@@ -17,6 +18,10 @@ const FOR = ["events", "streamers", "authors", "communities"] as const;
 const VS = ["need", "knows", "money", "fee", "data"] as const;
 const FAQ = ["legal", "lost", "anon", "telegram", "testnet"] as const;
 const GITHUB = "https://github.com/Blckk699/zpass";
+// The Android build lives on a GitHub Release, not in the repo. Bump both together when the APK changes.
+const APK_URL = "https://github.com/Blckk699/zpass/releases/download/apps-v1.0/zpass-android.apk";
+const APK_MB = "20";
+const APP_POINTS = ["vault", "scan", "import"] as const;
 const MORE = [
   { key: "stream", href: "/s/demo-stream" },
   { key: "membership", href: "/o/demo-club" },
@@ -81,6 +86,7 @@ export default async function Home() {
   const h = await getTranslations("landingHero");
   const b = await getTranslations("landingBullets");
   const f = await getTranslations("landingFor");
+  const a = await getTranslations("landingApp");
   return (
     <main className="flex flex-col gap-24 pb-4 lg:gap-36">
       <div className="mx-auto w-full max-w-[1440px] px-2 md:px-4">
@@ -116,6 +122,10 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+            <a href="#app" className="mt-1 inline-flex items-center gap-1.5 self-center text-[13px] font-semibold underline decoration-1 underline-offset-4 hover:opacity-70 lg:self-start">
+              <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="6" y="2.5" width="12" height="19" rx="3" /><path d="M10.5 18.5h3" /></svg>
+              {a("hero")}
+            </a>
           </Hero>
         </section>
         <ul className="zp-trust zp-container" aria-label={t("trustStripLabel")}>
@@ -288,6 +298,41 @@ export default async function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="zp-container" aria-labelledby="app">
+        <div className="zp-block zp-block--ink zp-ringsbg zp-ringsbg--left zp-app overflow-hidden">
+          <div className="zp-app__text">
+            <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-[#F4B728]">{a("kicker")}</span>
+            <h2 id="app" className="text-display-md lg:text-display-lg scroll-mt-6">{a("title")}</h2>
+            <p className="text-body-lg zp-measure text-text-muted">{a("lead")}</p>
+            <ul className="zp-ticks mt-2">
+              {APP_POINTS.map((k) => (
+                <li key={k}><Tick />{a(`points.${k}`)}</li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
+              <div className="flex flex-col gap-2">
+                <ButtonLink href={APK_URL} variant="primary" size="lg" className="max-sm:w-full">
+                  <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="currentColor" aria-hidden><path d="M17.6 9.48l1.84-3.18a.38.38 0 00-.66-.38l-1.86 3.22a11.5 11.5 0 00-9.84 0L5.22 5.92a.38.38 0 00-.66.38L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z" /></svg>
+                  {a("android")}
+                </ButtonLink>
+                <span className="text-[13px] text-text-muted max-sm:text-center">{a("androidNote", { size: APK_MB })}</span>
+              </div>
+              <button type="button" aria-disabled="true" aria-label={a("iosLabel")} className={`${buttonClass({ size: "lg" })} zp-app__soon max-sm:w-full`}>
+                <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="currentColor" aria-hidden><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.65zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.75-.96 2.79 1.02.08 2.05-.52 2.68-1.27z" /></svg>
+                {a("ios")}
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide">{a("iosSoon")}</span>
+              </button>
+            </div>
+            <p className="text-[13px] text-text-muted zp-measure">{a("pwa")}</p>
+          </div>
+          <div className="zp-app__phone">
+            <div className="zp-app__device">
+              <Image src="/landing/app-home.webp" alt={a("shotAlt")} width={540} height={1200} sizes="(min-width: 64rem) 300px, 240px" className="block h-auto w-full" />
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="zp-container -mt-4 flex flex-col gap-8 lg:-mt-10" aria-labelledby="faq">
