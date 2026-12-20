@@ -8,10 +8,10 @@
   "messageHint": "{left} of {max} characters left. It travels encrypted in the payment memo and shows on stream.",
   "errMessage": "The message is too long.",
   "donate": "Donate in ZEC",
-  "donateError": "Could not start the payment. Please try again.",
-  "privacy": "You stay anonymous: the stream shows only the amount and your message. No name, wallet or address.",
+  "donateError": "Could not start the payment. Try again.",
+  "privacy": "The stream shows only the amount and your message. Nobody sees your name, wallet or address.",
   "recentTitle": "Recent messages",
-  "recentEmpty": "No donations yet.",
+  "recentEmpty": "No donations yet. Be the first.",
   "nav": "Stream donations",
   "overlay": {
     "title": "Stream alerts",

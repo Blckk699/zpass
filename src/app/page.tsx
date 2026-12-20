@@ -1,6 +1,6 @@
-// Landing (design v3). A gold hero with the tilted pass, a trust strip, three steps, the three offer types as
-// coloured blocks plus a row of four more uses, who-sees-what with trust points, the limits, and one call each for
-// buyers and organizers.
+// Landing (design v3). A gold hero with the tilted pass, a trust strip, three steps, who it's for, the three offer
+// types as coloured blocks plus a row of four more uses, the usual way vs ZPass, who-sees-what with trust
+// points, a short FAQ, and one call each for buyers and organizers.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CoinStack, Padlock, Shield, TicketStack } from "@/components/art";
@@ -12,6 +12,9 @@ const STEPS = ["pay", "pass", "prove"] as const;
 const POINTS = ["shielded", "noAccount", "direct"] as const;
 const TRUST = ["key", "watch", "open"] as const;
 const WHO = ["buyer", "organizer", "service", "checker", "public", "chain"] as const;
+const FOR = ["events", "streamers", "authors", "communities"] as const;
+const VS = ["need", "knows", "money", "fee", "data"] as const;
+const FAQ = ["legal", "lost", "anon", "telegram", "testnet"] as const;
 const GITHUB = "https://github.com/Blckk699/zpass";
 const MORE = [
   { key: "stream", href: "/s/demo-stream" },
@@ -83,6 +86,21 @@ export default async function Home() {
         </ol>
       </section>
 
+      <section className="zp-container flex flex-col gap-8" aria-labelledby="for">
+        <div className="flex flex-col gap-3">
+          <h2 id="for" className="text-display-md lg:text-display-lg scroll-mt-6">{t("forTitle")}</h2>
+          <p className="text-body-lg zp-measure text-text-muted">{t("forLead")}</p>
+        </div>
+        <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          {FOR.map((k) => (
+            <li key={k} className="flex flex-col gap-2 border-t-2 border-line-strong pt-5">
+              <h3 className="text-title-md">{t(`for.${k}.title`)}</h3>
+              <p className="text-text-muted">{t(`for.${k}.body`)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="zp-container flex flex-col gap-8" aria-labelledby="sell">
         <div className="flex flex-col gap-3">
           <h2 id="sell" className="text-display-md lg:text-display-lg scroll-mt-6">{t("sellTitle")}</h2>
@@ -131,6 +149,35 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="zp-container" aria-labelledby="vs">
+        <div className="zp-block zp-block--ink gap-10">
+          <div className="flex flex-col gap-3">
+            <h2 id="vs" className="text-display-md lg:text-display-lg scroll-mt-6">{t("vsTitle")}</h2>
+            <p className="text-body-lg zp-measure text-text-muted">{t("vsLead")}</p>
+          </div>
+          <table className="zp-who">
+            <thead>
+              <tr>
+                <th scope="col">{t("vs.what")}</th>
+                <th scope="col">{t("vs.usual")}</th>
+                <th scope="col">{t("vs.zpass")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {VS.map((k) => (
+                <tr key={k}>
+                  <td>{t(`vs.rows.${k}.label`)}</td>
+                  <td data-k={t("vs.usual")} className="text-text-muted">{t(`vs.rows.${k}.usual`)}</td>
+                  <td data-k={t("vs.zpass")} className="!text-text">
+                    <span className="inline-flex items-start gap-2"><Tick />{t(`vs.rows.${k}.zpass`)}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section className="zp-container" aria-labelledby="who">
         <div className="zp-block gap-10">
           <div className="zp-cols !gap-y-6">
@@ -167,9 +214,20 @@ export default async function Home() {
             </li>
           ))}
         </ul>
-        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 lg:mt-14" id="limits">
-          <h2 className="text-title-sm">{t("limitsTitle")}</h2>
-          <p className="max-w-[44em] text-text-muted">{t("limitsBody")}</p>
+      </section>
+
+      <section className="zp-container flex flex-col gap-8" aria-labelledby="faq">
+        <h2 id="faq" className="text-display-md lg:text-display-lg scroll-mt-6">{t("faqTitle")}</h2>
+        <div className="flex flex-col border-t border-line">
+          {FAQ.map((k) => (
+            <details key={k} className="group border-b border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-title-md [&::-webkit-details-marker]:hidden">
+                {t(`faq.${k}.q`)}
+                <Icon name="chevron-down" className="shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="zp-measure pb-6 text-body-lg text-text-muted">{t(`faq.${k}.a`)}</p>
+            </details>
+          ))}
         </div>
       </section>
 
@@ -180,7 +238,7 @@ export default async function Home() {
               <h2 className="text-display-md lg:text-display-lg">{t("cta.buyerTitle")}</h2>
               <p className="text-body-lg max-w-[26em]">{t("cta.buyerBody")}</p>
             </div>
-            <ButtonLink href="/o/demo-meetup" variant="primary" size="lg" className="mt-auto self-start max-sm:w-full">{t("tryDemo")}</ButtonLink>
+            <ButtonLink href="/o/demo-meetup" variant="primary" size="lg" className="mt-auto self-start max-sm:w-full">{t("cta.buyerButton")}</ButtonLink>
           </div>
           <div className="zp-block zp-block--ink gap-6 lg:min-h-[280px]">
             <div className="flex flex-col gap-3">

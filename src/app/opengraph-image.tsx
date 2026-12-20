@@ -3,7 +3,7 @@
 import { ImageResponse } from "next/og";
 import { MARK_NOTCHES, MARK_PERF, MARK_Z } from "@/components/art";
 
-export const alt = "ZPass: a ticket with no name on it";
+export const alt = "ZPass: pay with no name, no sign-up";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,8 +33,8 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 64, letterSpacing: -2.5, ...bold }}>ZPass</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 108, lineHeight: 1, letterSpacing: -5, maxWidth: 900, ...bold }}>A ticket with no name on it</div>
-          <div style={{ fontSize: 36, letterSpacing: -0.8, maxWidth: 1000 }}>Pay in shielded ZEC, get an anonymous pass. No email, no account.</div>
+          <div style={{ fontSize: 108, lineHeight: 1, letterSpacing: -5, maxWidth: 900, ...bold }}>Pay with no name, no sign-up</div>
+          <div style={{ fontSize: 36, letterSpacing: -0.8, maxWidth: 1000 }}>Tickets, donations, courses and memberships in shielded ZEC.</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 28 }}>
           <div style={{ display: "flex" }}>zpass.systm.kz</div>

@@ -5,7 +5,7 @@
     "fundraiser": "Fundraiser",
     "membership": "Membership"
   },
-  "organizer": "Organizer",
+  "organizer": "Seller",
   "verified": "Address verified",
   "when": "When",
   "where": "Where",
@@ -20,13 +20,13 @@
   "soldOut": "Sold out",
   "starting": "Starting…",
   "purchaseError": "Could not start the payment. Try again.",
-  "privacyNote": "Paid in shielded ZEC. No account, no email.",
-  "passNote": "The pass is created in this browser. After payment you get a backup link.",
+  "privacyNote": "You pay in shielded ZEC. No account, no email.",
+  "passNote": "Your pass is created in this browser. After payment you get a backup link.",
   "rateNote": "1 ZEC ≈ {rate}. Testnet: the price is indicative.",
   "spendingTitle": "Where the money went",
   "spendingEmpty": "No spends yet.",
   "notFoundTitle": "Offer not found",
-  "notFoundBody": "This link does not lead to an active offer. Check it with the organizer.",
+  "notFoundBody": "This link doesn't lead to an active offer. Check it with the seller.",
   "backHome": "To the home page",
   "valid": "Valid",
   "validValue": "{days, plural, one {# day} other {# days}} from payment",
@@ -53,8 +53,8 @@
   "get": {
     "kicker": "What you get",
     "event": {
-      "title": "A ticket with no name on it",
-      "body": "One entry. The organizer sees a pass number, never who you are."
+      "title": "A pass with no name on it",
+      "body": "One entry. The seller sees a pass number, never who you are."
     },
     "membership": {
       "title": "A pass for {days, plural, one {# day} other {# days}}",
