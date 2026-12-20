@@ -1,16 +1,19 @@
 // Seeds the demo: registers the demo organizer's watch-only wallet in the zecd fleet, upserts the organizer row
-// and four demo offers (stable slugs demo-meetup, demo-club, demo-course, demo-fundraiser). Safe to re-run.
+// and the demo offers (stable slugs demo-meetup, demo-club, demo-course, demo-fundraiser, demo-stream), then adds
+// demo activity marked as seed data (src/lib/demo-seed.ts). Safe to re-run: nothing is duplicated, the admin token
+// and the demo dates stay.
 // UFVK comes from DEMO_UFVK, or is exported from the compose zecd container's spending wallet "default".
 // Usage: npm run seed
 import { execFileSync } from "node:child_process";
 import { eq } from "drizzle-orm";
 import { getDb } from "../src/db";
 import { offers, organizers } from "../src/db/schema";
+import { demoStart, seedDemoActivity } from "../src/lib/demo-seed";
 import { newId, newSecret } from "../src/lib/ids";
+import { getKztPerZec } from "../src/lib/rates";
 import { Zecd } from "../src/lib/zecd";
 
 const WALLET = "org-demo";
-const DAY = 24 * 60 * 60 * 1000;
 
 function exportUfvkFromContainer(): string {
   // -p: the compose project of the main checkout, so this also works from other directories (worktrees).
@@ -64,6 +67,8 @@ function upsertOffers(organizerId: string) {
   const db = getDb();
   const now = Date.now();
   type OfferInsert = typeof offers.$inferInsert;
+  const startOf = (slug: string, days: number) =>
+    demoStart(now, days, db.select({ startsAt: offers.startsAt }).from(offers).where(eq(offers.slug, slug)).get()?.startsAt);
   const demo: Omit<OfferInsert, "id" | "organizerId" | "createdAt">[] = [
     {
       type: "event",
@@ -72,17 +77,19 @@ function upsertOffers(organizerId: string) {
       descriptionMd: "An evening meetup about private payments on Zcash. Entry by anonymous pass, no registration.",
       priceKzt: 5000,
       capacity: 50,
-      startsAt: now + 7 * DAY,
+      startsAt: startOf("demo-meetup", 7), // 19:00 Astana time, kept across re-seeds while it is still ahead
+      venue: "SmArt.Point, Almaty",
     },
     {
       // Membership (#41): passes valid 30 days from payment, multi-entry at the door, renewable with the same key.
       type: "event",
       slug: "demo-club",
-      title: "Almaty Privacy Club · monthly membership",
-      descriptionMd: "Weekly evenings for people who care about private money. One pass, any number of visits for 30 days. Renew with the same pass.",
+      title: "Almaty Privacy Club",
+      descriptionMd: "Weekly evenings for people who care about private money. One membership pass gets you into every evening for 30 days. Renew it with the same pass.",
       priceKzt: 2000,
       capacity: 100,
-      startsAt: now + DAY,
+      startsAt: startOf("demo-club", 1),
+      venue: "SmArt.Point, Almaty",
       validityDays: 30,
     },
     {
@@ -146,6 +153,9 @@ async function main() {
   await registerWallet(zecd, ufvk, birthday);
   const organizerId = upsertOrganizer(ufvk, birthday);
   upsertOffers(organizerId);
+  const rateKzt = await getKztPerZec().catch(() => Number(process.env.ZPASS_FALLBACK_RATE) || 25_000);
+  const seeded = seedDemoActivity(getDb(), organizerId, { now: Date.now(), rateKzt });
+  console.log(`demo activity: +${seeded.ordersInserted} orders, +${seeded.spendsInserted} spends, +${seeded.checkinsInserted} check-ins (marked seed-demo)`);
   if (!fromEnv) {
     console.log("Add these to .env so later runs need no docker access:");
     console.log(`DEMO_UFVK=${ufvk}`);
