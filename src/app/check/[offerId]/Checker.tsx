@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SignalVignette } from "@/components/art/pages";
 import QRCode from "qrcode";
 import { useLocale, useTranslations } from "next-intl";
 import { Countdown } from "@/components/ui/Countdown";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Icon } from "@/components/ui/Icon";
 import { PassNumber } from "@/components/ui/PassNumber";
 import { Spinner } from "@/components/ui/Spinner";
 import { Status } from "@/components/ui/Status";
@@ -351,7 +351,7 @@ export function Checker({ offerId }: { offerId: string }) {
           style={{ animation: "zp-flip 160ms ease-out" }}
         >
           <div className="flex items-start justify-between gap-6">
-            <Icon name={result.kind === "ok" ? "check" : "x"} size="signal" className="size-16 md:size-24" />
+            <SignalVignette key={result.key} kind={result.kind === "ok" ? "admit" : "deny"} fp={result.kind === "ok" ? result.fp : undefined} label={result.kind === "ok" ? t("checker.ok") : t("checker.rejected")} />
             {counter && <p className="text-title-md md:text-title-lg">{counter}</p>}
           </div>
           <div role="alert" className="flex flex-col gap-5 md:gap-6">

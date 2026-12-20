@@ -18,6 +18,7 @@ import { useFlash } from "@/components/pass/useFlash";
 import { groupDigits, zec8 } from "@/components/pass/meta";
 import { startPurchase } from "./startPurchase";
 import { GiftAwaitingNote, GiftPayPanel } from "@/app/gift/_components/GiftPayPanel";
+import { PayVignette, QrFrame } from "@/components/art/pages";
 
 const POLL_MS = 2000;
 
@@ -187,6 +188,24 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
 
   const heading = (
     <div className="flex flex-col gap-6">
+      <PayVignette
+        key={phase}
+        phase={phase}
+        title={initial.offerTitle}
+        amount={`${zec8(initial.quoteZat)} ZEC`}
+        status={phase === "underpaid" || phase === "expired" ? t(`heading.${phase}`) : t(`steps.${phase}`)}
+        sub={
+          phase === "paid"
+            ? order.blockHeight != null ? `# ${groupDigits(order.blockHeight)}` : undefined
+            : phase === "underpaid"
+              ? `−${zec8(missingZat)} ZEC`
+              : phase === "awaiting" && left !== null
+                ? mmss(left)
+                : phase === "expired" ? "0:00" : `${zec8(order.receivedZat)} ZEC`
+        }
+        fp={order.fingerprint}
+        progress={order.receivedZat / Math.max(1, order.quoteZat)}
+      />
       <div className="flex flex-col gap-2">
         <p className="text-body-sm text-text-muted break-words">{kicker}</p>
         <h1 className="text-display-md text-balance" role="status">
@@ -271,8 +290,10 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
                   {zec8(initial.quoteZat)} ZEC
                 </span>
               </div>
-              <div>
-                <div className="zp-qrplate zp-qrplate--bare">{qrImg(expired ? "sm" : "lg")}</div>
+              <div className="py-2">
+                <QrFrame live={!expired}>
+                  <div className="zp-qrplate zp-qrplate--bare">{qrImg(expired ? "sm" : "lg")}</div>
+                </QrFrame>
               </div>
               {!expired && left !== null && (
                 <p className="text-body-sm text-text-muted">
