@@ -3,13 +3,15 @@ import { HERO_SCENES, sceneAt, scrambleFrame } from "./scenes";
 
 describe("sceneAt", () => {
   it("keeps the contract order", () => {
-    expect(HERO_SCENES).toEqual(["ticket", "donation", "course", "membership"]);
+    expect(HERO_SCENES).toEqual(["ticket", "donation", "course", "membership", "fundraiser", "split"]);
   });
   it("wraps any index", () => {
     expect(sceneAt(0)).toBe("ticket");
     expect(sceneAt(3)).toBe("membership");
-    expect(sceneAt(4)).toBe("ticket");
-    expect(sceneAt(-1)).toBe("membership");
+    expect(sceneAt(4)).toBe("fundraiser");
+    expect(sceneAt(5)).toBe("split");
+    expect(sceneAt(6)).toBe("ticket");
+    expect(sceneAt(-1)).toBe("split");
     expect(sceneAt(Number.NaN)).toBe("ticket");
   });
 });

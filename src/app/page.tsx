@@ -3,7 +3,7 @@
 // buyers and organizers.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CoinStack, Padlock, Shield, TicketStack } from "@/components/art";
+import { CourseArt, EyeChip, FundArt, MoreArt, TicketsArt, WhoIcon, WhoShield } from "@/components/art/landing";
 import { Hero } from "@/components/hero/Hero";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -111,36 +111,37 @@ export default async function Home() {
           <p className="text-body-lg text-text-muted">{t("sellLead")}</p>
         </div>
         <div className="zp-bento">
-          <article className="zp-block zp-block--ink zp-case lg:col-span-7">
+          <article className="zp-block zp-block--ink zp-case zp-tex lg:col-span-7">
             <div className="zp-case__text">
               <h3>{t("demos.meetup.title")}</h3>
               <p>{t("demos.meetup.body")}</p>
             </div>
             <ButtonLink href="/o/demo-meetup" variant="primary" className="zp-case__cta">{t("demos.meetup.cta")}</ButtonLink>
-            <TicketStack className="zp-case__art" />
+            <TicketsArt />
           </article>
-          <article className="zp-block zp-block--accent zp-case lg:col-span-5">
+          <article className="zp-block zp-block--accent zp-case zp-tex lg:col-span-5">
             <div className="zp-case__text">
               <h3>{t("demos.course.title")}</h3>
               <p>{t("demos.course.body")}</p>
             </div>
             <ButtonLink href="/o/demo-course" variant="primary" className="zp-case__cta">{t("demos.course.cta")}</ButtonLink>
-            <Padlock className="zp-case__art !w-[150px] lg:!w-[180px]" />
+            <CourseArt />
           </article>
-          <article className="zp-block zp-block--green zp-case zp-case--wide lg:col-span-12">
+          <article className="zp-block zp-block--green zp-case zp-case--wide zp-tex lg:col-span-12">
             <div className="zp-case__text">
               <h3>{t("demos.fundraiser.title")}</h3>
               <p>{t("demos.fundraiser.body")}</p>
             </div>
             <ButtonLink href="/o/demo-fundraiser" variant="primary" className="zp-case__cta">{t("demos.fundraiser.cta")}</ButtonLink>
-            <CoinStack className="zp-case__art" />
+            <FundArt />
           </article>
         </div>
         <div className="mt-4 flex flex-col gap-4 lg:mt-6 lg:gap-6">
           <h3 className="text-title-lg">{t("moreTitle")}</h3>
           <ul className="zp-more">
             {MORE.map(({ key, href }) => (
-              <li key={key} className="zp-block zp-more__card">
+              <li key={key} className="zp-block zp-more__card" data-k={key}>
+                <MoreArt kind={key} />
                 <h4>{t(`more.${key}.title`)}</h4>
                 <p>{t(`more.${key}.body`)}</p>
                 <ButtonLink href={href} external={href.startsWith("https:")} size="sm" className="mt-auto self-start">
@@ -154,28 +155,28 @@ export default async function Home() {
       </section>
 
       <section className="zp-container" aria-labelledby="who">
-        <div className="zp-block gap-10">
+        <div className="zp-block zp-whoblock gap-10">
           <div className="zp-cols !gap-y-6">
             <div className="flex flex-col gap-3 lg:col-span-8">
               <h2 id="who" className="text-display-md lg:text-display-lg scroll-mt-6">{t("whoTitle")}</h2>
               <p className="text-body-lg zp-measure text-text-muted">{t("whoLead")}</p>
             </div>
-            <Shield className="hidden !w-[120px] justify-self-end lg:col-span-3 lg:col-start-10 lg:block" />
+            <WhoShield className="max-lg:hidden lg:col-span-3 lg:col-start-10" />
           </div>
           <table className="zp-who">
             <thead>
               <tr>
                 <th scope="col">{t("who.role")}</th>
-                <th scope="col">{t("who.sees")}</th>
-                <th scope="col">{t("who.notSees")}</th>
+                <th scope="col"><span className="zp-who__cell"><EyeChip />{t("who.sees")}</span></th>
+                <th scope="col"><span className="zp-who__cell"><EyeChip off />{t("who.notSees")}</span></th>
               </tr>
             </thead>
             <tbody>
               {WHO.map((w) => (
                 <tr key={w}>
-                  <td>{t(`who.rows.${w}.role`)}</td>
-                  <td data-k={t("who.sees")}>{t(`who.rows.${w}.sees`)}</td>
-                  <td data-k={t("who.notSees")}>{t(`who.rows.${w}.notSees`)}</td>
+                  <td><span className="zp-who__role"><WhoIcon kind={w} />{t(`who.rows.${w}.role`)}</span></td>
+                  <td><span className="zp-who__cell"><EyeChip /><span data-k={t("who.sees")}>{t(`who.rows.${w}.sees`)}</span></span></td>
+                  <td><span className="zp-who__cell"><EyeChip off /><span data-k={t("who.notSees")}>{t(`who.rows.${w}.notSees`)}</span></span></td>
                 </tr>
               ))}
             </tbody>
