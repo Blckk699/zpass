@@ -51,11 +51,12 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
         <nav aria-label={t("tocLabel")} className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
           <div className="zp-panel !gap-3 !p-6">
             <p className="text-label text-text-muted">{t("tocLabel")}</p>
-            <ol className="flex flex-col gap-2 text-body-sm">
+            {/* touch screens: each row is a ~32 px tap target (the bare 18 px line was too small); mouse: as before */}
+            <ol className="flex flex-col gap-2 text-body-sm max-lg:gap-0">
               {sections.map((s, i) => (
-                <li key={s.id} className="flex gap-2">
+                <li key={s.id} className="flex items-baseline gap-2">
                   <span className="w-5 flex-none text-text-muted tabular-nums">{i + 1}.</span>
-                  <a href={`#${s.id}`} className="hover:underline underline-offset-2">
+                  <a href={`#${s.id}`} className="flex-1 hover:underline underline-offset-2 max-lg:py-[7px]">
                     {s.title}
                   </a>
                 </li>
