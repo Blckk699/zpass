@@ -1,6 +1,7 @@
 // POST /dashboard/new/course/submit (multipart) → { id, slug }. Creates a course offer for the logged-in organizer.
 // A route handler (not a Server Action) so uploads up to 50 MB are not cut by the action body limit.
 import fs from "node:fs";
+import { guardWrite } from "@/lib/http-guard";
 import { getOrganizer } from "@/lib/session";
 import {
   MAX_FILE_BYTES,
@@ -14,10 +15,9 @@ import {
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  // Same-origin only (the organizer cookie is SameSite=Lax; this is a second line).
-  const origin = req.headers.get("origin");
-  if (origin && origin !== new URL(req.url).origin && new URL(origin).host !== req.headers.get("host"))
-    return bad("forbidden", 403);
+  // Same-origin only (#64 shared guard); multipart, so no JSON requirement.
+  const blocked = guardWrite(req, { json: false });
+  if (blocked) return blocked;
   const org = await getOrganizer();
   if (!org) return bad("unauthorized", 401);
 

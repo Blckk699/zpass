@@ -4,6 +4,7 @@
 // and the demo dates stay.
 // UFVK comes from DEMO_UFVK, or is exported from the compose zecd container's spending wallet "default".
 // Usage: npm run seed
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { eq } from "drizzle-orm";
 import { getDb } from "../src/db";
@@ -44,22 +45,23 @@ function upsertOrganizer(ufvk: string, birthday: number): string {
   const existing = db.select().from(organizers).where(eq(organizers.zecdWallet, WALLET)).get();
   if (existing) {
     db.update(organizers).set({ ufvk, profileName: "Demo Organizer" }).where(eq(organizers.id, existing.id)).run();
-    if (existing.adminToken) {
-      console.log(`organizer ${existing.id} already exists (admin token unchanged)`);
+    if (existing.adminTokenHash || existing.adminToken) {
+      console.log(`organizer ${existing.id} already exists (sign-in link unchanged; replace it in /dashboard/wallet)`);
       return existing.id;
     }
   }
   const id = existing?.id ?? newId();
   const adminToken = newSecret();
+  const adminTokenHash = createHash("sha256").update(adminToken).digest("hex"); // #64: only the hash is stored
   if (existing) {
-    db.update(organizers).set({ adminToken }).where(eq(organizers.id, id)).run();
+    db.update(organizers).set({ adminTokenHash, adminToken: null }).where(eq(organizers.id, id)).run();
   } else {
     db.insert(organizers)
-      .values({ id, profileName: "Demo Organizer", ufvk, birthday, zecdWallet: WALLET, adminToken, createdAt: now })
+      .values({ id, profileName: "Demo Organizer", ufvk, birthday, zecdWallet: WALLET, adminTokenHash, createdAt: now })
       .run();
   }
   console.log(`organizer ${id} created`);
-  console.log(`admin link (shown once, keep it private): /dashboard?k=${adminToken}`);
+  console.log(`admin link (shown once, keep it private): /login/link#k=${adminToken}`);
   return id;
 }
 

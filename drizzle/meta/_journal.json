@@ -43,6 +43,13 @@
       "when": 1797756203171,
       "tag": "0005_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797765875052,
+      "tag": "0006_organizer_sessions",
+      "breakpoints": true
     }
   ]
 }

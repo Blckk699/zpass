@@ -7,6 +7,7 @@ import { getOrganizer } from "@/lib/session";
 import { getOwnedEvent } from "@/app/check/_lib/events";
 import { CopyLink } from "../CopyLink";
 import { PageHead } from "@/app/dashboard/_components/PageHead";
+import { rotateCheckerAction } from "../actions";
 
 export async function generateMetadata() {
   const t = await getTranslations("event");
@@ -42,6 +43,11 @@ export default async function EventLinksPage({ params }: PageProps<"/dashboard/n
         <a href={checkPath} target="_blank" rel="noopener noreferrer" className="zp-btn zp-btn--text self-start">
           {t("links.openChecker")}
         </a>
+        <form action={rotateCheckerAction} className="mt-2 flex flex-col gap-1">
+          <input type="hidden" name="offerId" value={ev.id} />
+          <button type="submit" className="zp-btn zp-btn--text self-start">{t("links.rotate")}</button>
+          <p className="text-body-sm text-text-muted">{t("links.rotateHint")}</p>
+        </form>
       </section>
     </main>
   );

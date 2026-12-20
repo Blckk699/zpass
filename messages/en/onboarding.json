@@ -89,9 +89,37 @@
     "zecd_rejected": "The wallet service rejected this key.",
     "zecd_unavailable": "The wallet service is not reachable. Try again in a minute.",
     "unauthorized": "Your session expired. Open your login link again.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "already_signed_in": "You are already signed in on this device. Sign out first to create another organizer."
   },
   "createLeadTitle": "Create an organizer",
   "createLeadBody": "Pick a name and get a private sign-in link. You connect a watch-only wallet in the next step.",
-  "signInTitle": "Already an organizer?"
+  "signInTitle": "Already an organizer?",
+  "link": {
+    "title": "Sign in to the dashboard",
+    "loading": "Checking the link…",
+    "noToken": "This link has no sign-in token. Open the full private link, or sign in another way.",
+    "toLogin": "Sign in",
+    "body": "You opened a private organizer sign-in link. Sign in on this device?",
+    "switch": "You are signed in here as {name}. Continuing will switch this device to the organizer of the link.",
+    "confirm": "Sign in",
+    "cancel": "Cancel",
+    "note": "Anyone with this link can sign in as the organizer. Keep it private; you can replace it in the dashboard.",
+    "error": {
+      "bad_link": "This link is not valid any more. It may have been replaced.",
+      "rate_limited": "Too many attempts. Wait ten minutes and try again.",
+      "generic": "Could not sign in. Try again."
+    }
+  },
+  "rotate": {
+    "title": "Private sign-in link",
+    "body": "Lost the link or shared it by mistake? Get a new one. The old link stops working and every other device is signed out.",
+    "sure": "Sign out my other devices and replace the link",
+    "button": "Get a new sign-in link",
+    "linkLabel": "Your new sign-in link",
+    "copy": "Copy the link",
+    "copied": "Copied",
+    "shownOnce": "Save it now: it is shown once. Anyone with this link can sign in as you.",
+    "error": "Could not replace the link. Try again."
+  }
 }

@@ -47,7 +47,9 @@
     "checkerHint": "Open it on a tablet or phone at the entrance. Guests scan the code; the screen turns green or red.",
     "openChecker": "Open door check",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "rotate": "Replace the door link",
+    "rotateHint": "The old door link stops working at once. Use it if the link reached someone it should not have."
   },
   "slot": {
     "seatsLeft": "{left} of {capacity} left",

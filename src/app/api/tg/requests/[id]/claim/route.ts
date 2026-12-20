@@ -1,5 +1,6 @@
 // POST /api/tg/requests/:id/claim { prefer?: number } → { idx, shortId, status, quoteZat, quoteZec, uri }
 // Gives the payer a share: a fresh address of the requester's own wallet and its amount.
+import { guardWrite } from "@/lib/http-guard";
 import { getDb } from "@/db";
 import { getKztPerZec } from "@/lib/rates";
 import { claimSlot } from "@/lib/tg/requests";
@@ -7,6 +8,8 @@ import { Zecd } from "@/lib/zecd";
 import { tgLimited } from "../../../limits";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/tg/requests/[id]/claim">) {
+  const blocked = guardWrite(req);
+  if (blocked) return blocked;
   const tooMany = tgLimited("claim", req);
   if (tooMany) return tooMany;
   const { id } = await ctx.params;
