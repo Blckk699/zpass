@@ -12,8 +12,15 @@
     {
       "idx": 1,
       "version": "6",
-      "when": 1797750189582,
-      "tag": "0001_telegram",
+      "when": 1797750157704,
+      "tag": "0001_stream_donations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797751001144,
+      "tag": "0002_telegram",
       "breakpoints": true
     }
   ]

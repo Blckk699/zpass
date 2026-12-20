@@ -1,0 +1,104 @@
+{
+  "buy": {
+    "label": "Buy as a gift",
+    "hint": "Pay as usual, then send a gift card with a claim link.",
+    "error": "Could not start the payment. Try again."
+  },
+  "pay": {
+    "title": "Your gift is paid",
+    "body": "Next: add a greeting and get the claim link. Whoever opens it accepts the pass into their browser.",
+    "cta": "Make the gift card",
+    "note": "Until you send the link, the pass lives in this browser.",
+    "awaiting": "This is a gift. After payment you get a gift card with a claim link to send."
+  },
+  "card": {
+    "label": "Gift card",
+    "kicker": "A gift for you"
+  },
+  "pass": {
+    "body": "You bought this pass as a gift.",
+    "cta": "Open the gift card"
+  },
+  "send": {
+    "metaTitle": "Gift card · ZPass",
+    "loading": "Loading…",
+    "untitled": "ZPass pass",
+    "toMy": "All passes in this browser",
+    "title": "Send the gift",
+    "lead": "Add a few words, copy the claim link and send it in any messenger. The recipient opens it and presses “Accept”.",
+    "previewNote": "This is what the recipient sees.",
+    "notPaid": "The payment is not confirmed yet. You can send the link now: the pass starts working once the payment lands.",
+    "greetingLabel": "Greeting (optional)",
+    "greetingHint": "{used} of {max}. Stays inside the link: ZPass never receives it.",
+    "greetingPlaceholder": "Happy birthday! See you there.",
+    "link": {
+      "title": "Claim link",
+      "body": "The link carries the pass itself. Send it only to the person it is for.",
+      "show": "Show",
+      "hide": "Hide",
+      "copy": "Copy the claim link",
+      "copied": "Copied",
+      "share": "Share",
+      "changed": "You changed the greeting. Copy the link again.",
+      "warning": "Whoever holds the link holds the pass. It works until someone uses the pass, like a paper ticket in an envelope."
+    },
+    "copiedToast": "Claim link copied",
+    "shareTitle": "A gift for you",
+    "shareText": "I got you a pass. Open the link and press “Accept”.",
+    "handover": {
+      "title": "Hand it over",
+      "body": "Once the link is sent, remove the pass from this browser so only the recipient has it here and on their devices.",
+      "remove": "Remove the pass from this browser",
+      "copyFirst": "Copy or share the claim link first: after removal it is the only way to the pass.",
+      "confirm": "After removal this browser cannot show or use the pass. Only the claim link opens it.",
+      "yes": "Yes, remove",
+      "no": "Cancel"
+    },
+    "removeError": "Could not remove the pass. Try again.",
+    "missing": {
+      "title": "This pass is not in this browser",
+      "body": "A gift card is made in the browser that bought the pass. Open this page there."
+    },
+    "removed": {
+      "title": "Gift sent",
+      "body": "The pass is no longer in this browser. The recipient opens it with the claim link."
+    }
+  },
+  "claim": {
+    "metaTitle": "A gift for you · ZPass",
+    "loading": "Opening the gift…",
+    "toMy": "My passes",
+    "kicker": "ZPass gift",
+    "notPaid": "The giver’s payment is not confirmed yet. You can accept now: the pass starts working once it lands.",
+    "invalid": {
+      "title": "The gift link is incomplete",
+      "body": "Ask the giver to send the claim link again and open all of it, including the part after #."
+    },
+    "mismatch": {
+      "title": "This link does not open a pass",
+      "body": "The claim link is damaged or belongs to another pass. Ask the giver to send it again."
+    },
+    "ready": {
+      "title": "Someone sent you a pass",
+      "body": "Press “Accept” and the pass moves into this browser. No account, no email: the pass is a key that lives on your device.",
+      "accept": "Accept the gift",
+      "error": "Could not save the pass in this browser. Check that site data is allowed and try again.",
+      "note": "Whoever holds the claim link holds the pass. Accept it on the device you will take to the event."
+    },
+    "accepted": {
+      "title": "The pass is yours",
+      "body": "It is saved in this browser. On the pass page you get your own backup link.",
+      "open": "Open my pass",
+      "note": "Save the backup link from the pass page: it restores the pass on any device."
+    },
+    "have": {
+      "title": "Already in this browser",
+      "body": "This pass is already saved here."
+    },
+    "own": {
+      "title": "This is the gift you are sending",
+      "body": "Opening the link here hands nothing over. Send it to the recipient: they accept it in their browser."
+    },
+    "back": "Back to the gift card"
+  }
+}
