@@ -1,6 +1,6 @@
 {
-  "loggedOutTitle": "Sell with ZPass",
-  "loggedOutBody": "Create an organizer in a minute: a name and a watch-only wallet. No password, no email.",
+  "loggedOutTitle": "Sell for shielded ZEC",
+  "loggedOutBody": "Tickets, courses, donations and Telegram access. You need a name and a watch-only wallet. The money lands straight in your wallet.",
   "loginCta": "Sign in or create an organizer",
   "verified": "Address verified",
   "synced": "Synced",
@@ -22,7 +22,7 @@
     "fundraiser": "New fundraiser"
   },
   "offersTitle": "Offers",
-  "noOffers": "No offers yet. Create the first one with the links above.",
+  "noOffers": "No offers yet. Pick what to sell above: an event, a course or a fundraiser.",
   "types": {
     "event": "Event",
     "course": "Course",
@@ -37,13 +37,13 @@
   "open": "Open",
   "checkerLink": "Open door check",
   "ordersTitle": "Recent orders",
-  "noOrders": "No payments yet.",
+  "noOrders": "No payments yet. Send buyers your offer link: paid orders show up here after the first confirmation.",
   "colOffer": "Offer",
   "colPass": "Pass number",
   "colStatus": "Status",
   "colReceived": "Received, ZEC",
   "memoOther": "memo: another key",
-  "ordersNote": "You see amounts and pass numbers. There is no buyer name, email or sender address to see.",
+  "ordersNote": "You see amounts and pass numbers. Buyer names, emails and sender addresses never reach you.",
   "toolsTitle": "Tools",
   "spends": "Describe spends",
   "wallet": "Wallet",
@@ -59,11 +59,11 @@
     "blankAlert": "{count, plural, one {# spend has no description. It is already public as “No description”.} other {# spends have no description. They are already public as “No description”.}}",
     "createFundraiser": "Create a fundraiser"
   },
-  "pitchTitle": "Sell tickets, courses and fundraisers for shielded ZEC",
+  "pitchTitle": "Sell tickets, courses and donations for shielded ZEC",
   "pitchPoints": {
-    "wallet": "Payments land in your own wallet",
+    "wallet": "Payments land straight in your own wallet",
     "buyers": "Buyers need no account and no email",
-    "door": "Check passes at the door from a phone browser"
+    "door": "Door check from a phone, OBS alerts and a Telegram bot"
   },
   "loggedOutLinkLabel": "Your sign-in link looks like this",
   "createCta": "Create an organizer",

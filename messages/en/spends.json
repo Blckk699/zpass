@@ -8,9 +8,9 @@
   "noDescription": "No description",
   "pending": "unconfirmed",
   "txid": "Transaction",
-  "unattached": "{count, plural, one {# more outgoing payment ({amount} ZEC) from the organizer's wallet is} other {# more outgoing payments ({amount} ZEC) from the organizer's wallet are}} not attached to any fundraiser.",
+  "unattached": "{count, plural, one {# more outgoing payment ({amount} ZEC) from this wallet is} other {# more outgoing payments ({amount} ZEC) from this wallet are}} not attached to any fundraiser.",
   "viewingKeyNote": "Recipient addresses are not shown. The report covers the registered wallet only.",
-  "testnetNote": "Testnet: TAZ valued at the ZEC rate for illustration.",
+  "testnetNote": "Testnet: TAZ is valued at the ZEC rate for illustration.",
   "dashTitle": "Spending report",
   "dashIntro": "Outgoing payments from your wallet appear here automatically. Attach each one to a fundraiser and describe it: donors see the amount, day, short transaction id and your description, never the recipient's address.",
   "dashEmpty": "No outgoing payments yet. Send a payment from your wallet and it will show up here within a minute.",
@@ -29,10 +29,10 @@
     "bad_offer": "Choose one of your fundraisers.",
     "not_found": "This spend is not in your wallet.",
     "unauthorized": "Your session expired. Open your login link again.",
-    "generic": "Could not save. Please try again."
+    "generic": "Couldn't save. Try again."
   },
   "noFundraisers": "You have no fundraisers yet. Create one to attach spends to it.",
   "spentShare": "Spent {percent}% of raised",
   "overspent": "Spent more than this fundraiser raised.",
-  "totalsNote": "Totals come from the organizer’s registered wallet."
+  "totalsNote": "Totals come from the fundraiser's registered wallet."
 }

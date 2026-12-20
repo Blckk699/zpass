@@ -1,6 +1,6 @@
 {
   "appName": "ZPass",
-  "tagline": "Pay in shielded ZEC and get an anonymous pass.",
+  "tagline": "Pay for tickets, donations, courses and memberships in shielded ZEC. No name, no sign-up.",
   "testnet": "testnet",
   "system": {
     "errorTitle": "Something broke on our side",
@@ -13,7 +13,7 @@
     "retry": "Retry",
     "tooMany": "Too many attempts. Wait a minute.",
     "orderNotFoundTitle": "Order not found",
-    "orderNotFoundBody": "We do not know this order. If you paid, the pass is still in “My passes”."
+    "orderNotFoundBody": "We don't know this order. If you paid, your pass is still in “My passes”."
   },
   "status": {
     "awaiting": "Awaiting payment",

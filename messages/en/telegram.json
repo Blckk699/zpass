@@ -1,13 +1,13 @@
 {
   "bot": {
-    "help": "ZPass bot.\n\nBuyers: open the link the organizer shared to join a paid channel or group with your ZPass pass.\n\nOrganizers: link this account on ZPass → Dashboard → Telegram. Then type @{bot} 5000 for dinner in any chat, or /request 5000 for dinner here. Add x4 to split among 4. ZEC: @{bot} 0.01 zec pizza.\n\nThe bot never holds money or keys: payers pay straight to your own wallet.",
+    "help": "ZPass bot.\n\nBuyers: open the link the seller shared to join a paid channel or group with your ZPass pass.\n\nOrganizers: link this account on ZPass → Dashboard → Telegram. Then type @{bot} 5000 for dinner in any chat, or /request 5000 for dinner here. Add x4 to split among 4. ZEC: @{bot} 0.01 zec pizza.\n\nThe bot never holds money or keys: payers pay straight to your own wallet.",
     "joinIntro": "“{offer}” → {chat}\n\nProve your ZPass pass to get a one-time invite. The page signs a one-time challenge with the pass stored in your browser:\n{link}\n\nThe channel owner will see the Telegram account that joins. Nothing else about you or your payment.",
     "joinButton": "Prove my pass",
-    "joinNotLinked": "This offer has no Telegram chat linked yet. Ask the organizer.",
+    "joinNotLinked": "This offer has no Telegram chat linked yet. Ask the seller.",
     "joinUnknown": "This link is not valid.",
     "inviteSent": "Pass verified. Your invite to {chat} works once and for 15 minutes:\n{link}",
     "inviteButton": "Join",
-    "inviteFailed": "Pass verified, but I could not create an invite to {chat}. Ask the organizer to make me an admin with the “Invite users” right, then open their link again.",
+    "inviteFailed": "Pass verified, but I could not create an invite to {chat}. Ask the seller to make me an admin with the “Invite users” right, then open their link again.",
     "linkedUser": "Done: this Telegram account now makes payment requests for {name}.\nTry it in any chat: @{bot} 5000 for dinner",
     "codeBad": "This code is unknown, used or expired. Get a fresh one on ZPass → Dashboard → Telegram.",
     "chatLinked": "Linked “{offer}” to this chat. Buyers join through:\n{link}",
@@ -43,7 +43,7 @@
     "noPassBody": "Telegram opens links in its own browser, which does not see passes saved elsewhere. Paste your backup link here, or open this page in the browser where you bought the pass.",
     "buy": "Buy a pass",
     "staleTitle": "This link has expired",
-    "staleBody": "Open the organizer's link in Telegram again to get a fresh one.",
+    "staleBody": "Open the seller’s link in Telegram again to get a fresh one.",
     "failTitle": "Not accepted",
     "reason": {
       "not_paid": "This pass is not paid yet. Wait for the payment to confirm and try again.",
@@ -51,13 +51,13 @@
       "bad_signature": "The key in this browser does not match the pass.",
       "wrong_offer": "This pass is for another offer.",
       "unknown_order": "ZPass does not know this pass.",
-      "expired": "This link has expired. Open the organizer's link in Telegram again.",
+      "expired": "This link has expired. Open the seller’s link in Telegram again.",
       "network": "Could not reach the server. Try again.",
       "rate_limited": "Too many attempts. Wait a minute."
     },
     "retry": "Try again",
     "notFoundTitle": "Link not found",
-    "notFoundBody": "Open the organizer's link in Telegram again.",
+    "notFoundBody": "Open the seller’s link in Telegram again.",
     "checkPay": "Check the payment"
   },
   "request": {
@@ -84,8 +84,8 @@
     },
     "full": "Every share is taken. Check back later or ask the requester.",
     "error": "Could not prepare the payment. Try again in a minute.",
-    "nonCustodial": "Non-custodial: the money goes straight to the requester's own wallet. ZPass and the bot only watch for it with a view key and never hold funds. Testnet (TAZ) demo.",
-    "privacy": "Shares are shown by a short code. No names.",
+    "nonCustodial": "The money goes straight to the requester’s own wallet. ZPass and the bot only see it arrive through a viewing key and never hold funds. Testnet (TAZ) demo.",
+    "privacy": "Shares are shown by a short code. Nobody’s name appears.",
     "notFoundTitle": "Request not found",
     "notFoundBody": "Check the link in the Telegram message."
   },
@@ -116,7 +116,7 @@
     "codeValid": "Valid 15 minutes, works once.",
     "buyerLink": "Buyer link",
     "unlinkChat": "Unlink",
-    "noOffers": "Create an offer first.",
+    "noOffers": "Create an offer first: an event, a course or a fundraiser.",
     "back": "Dashboard"
   }
 }

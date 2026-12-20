@@ -19,18 +19,18 @@ const golos = Golos_Text({
 const onest = Onest({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], weight: ["700", "800"], variable: "--font-onest", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains", display: "swap" });
 
-const DESCRIPTION = "Pay in shielded ZEC and get an anonymous pass: a key in your browser. No email, no account.";
+const DESCRIPTION = "Tickets, stream donations, courses and memberships paid in shielded ZEC. The money goes straight to the seller, and the pass is a key in your browser.";
 const SITE = process.env.ZPASS_PUBLIC_URL || "https://zpass.systm.kz";
 
 // Icons and the share image come from the file conventions next to this file (icon.svg, apple-icon.tsx,
 // opengraph-image.tsx).
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "ZPass · a ticket with no name on it", template: "%s · ZPass" },
+  title: { default: "ZPass · pay with no name, no sign-up", template: "%s · ZPass" },
   description: DESCRIPTION,
   applicationName: "ZPass",
-  openGraph: { type: "website", siteName: "ZPass", title: "ZPass · a ticket with no name on it", description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: "ZPass · a ticket with no name on it", description: DESCRIPTION },
+  openGraph: { type: "website", siteName: "ZPass", title: "ZPass · pay with no name, no sign-up", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "ZPass · pay with no name, no sign-up", description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

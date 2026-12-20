@@ -1,7 +1,7 @@
 {
   "form": {
     "label": "Membership: valid for, days",
-    "hint": "Optional. Leave empty for a one-off ticket. With a number, each pass works at the door any number of times until it expires, and the holder can renew it.",
+    "hint": "Optional. Leave empty for a one-time ticket. Set a number and each pass gets in any number of times until it expires. The holder can renew it.",
     "error": "A whole number of days, 1 to 3660."
   },
   "validFor": "Membership · valid {days, plural, one {# day} other {# days}} from payment",

@@ -4,8 +4,8 @@
   "opening": "Opening…",
   "goToCourse": "Open the course",
   "starting": "Starting…",
-  "purchaseError": "Could not start the payment. Please try again.",
-  "openError": "Could not open the course. Please try again.",
+  "purchaseError": "Couldn't start the payment. Try again.",
+  "openError": "Couldn't open the course. Try again.",
   "rateLimited": "Too many attempts. Wait a minute and try again.",
   "slot": {
     "buy": "Buy the course",
@@ -25,9 +25,9 @@
   "link": {
     "open": "Open the link",
     "title": "Private link",
-    "note": "Please keep the link to yourself: it is what you paid for."
+    "note": "Keep the link to yourself: it's what you paid for."
   },
-  "empty": "The organizer has not added content to this course yet.",
+  "empty": "The seller hasn't added content to this course yet.",
   "sessionNote": "Access stays open for 24 hours on this device. Then sign again: one tap.",
   "new": {
     "title": "New course",
@@ -79,7 +79,7 @@
     "file_too_large": "The file is larger than 50 MB.",
     "unauthorized": "Your dashboard session has ended. Sign in again.",
     "forbidden": "Request refused.",
-    "internal": "Something went wrong. Please try again."
+    "internal": "Something went wrong. Try again."
   },
   "yourPass": "Your pass",
   "openUntil": "Open until {date}"
