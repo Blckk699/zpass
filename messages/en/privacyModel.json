@@ -1,0 +1,206 @@
+{
+  "metaTitle": "Who sees what — ZPass privacy model",
+  "metaDescription": "Who learns what when you buy and use a ZPass: buyer, seller, server, door checker, the public, the blockchain and Telegram.",
+  "badge": "Privacy model",
+  "title": "Who sees what",
+  "lead": "One purchase involves several parties. Here is what each of them learns, what stays hidden from it, and why.",
+  "intro": {
+    "key": { "title": "The key stays in your browser", "body": "Your browser creates the pass key. The server only ever gets its public half." },
+    "watch": { "title": "The server only watches", "body": "It reads the seller's payments with a viewing key, which cannot spend." },
+    "direct": { "title": "Money goes straight to the seller", "body": "You pay the seller's own shielded wallet. ZPass never holds funds." }
+  },
+  "art": {
+    "sellerSees": "Seller sees",
+    "pass": "Pass",
+    "amount": "Amount",
+    "time": "Time",
+    "name": "Name",
+    "email": "Email",
+    "from": "Paid from",
+    "yourKey": "Key in your browser"
+  },
+  "sees": "Sees",
+  "notSees": "Does not see",
+  "why": "Why",
+  "partiesTitle": "Party by party",
+  "partiesLead": "Seven parties can touch a purchase. Each learns only what it needs to do its part.",
+  "parties": {
+    "buyer": {
+      "role": "Buyer",
+      "tag": "Holds the pass key",
+      "sees": [
+        "Their own pass: number ···· cd8c, the key and the backup link",
+        "The payment request: a one-time address, 0.016 ZEC and the memo",
+        "Their payment in their own wallet, and the pass status"
+      ],
+      "notSees": [
+        "Other buyers or their passes",
+        "The seller's other payments: each order gets a new address"
+      ],
+      "why": "The key pair is made in your browser and kept in IndexedDB. Only the public half goes into the payment memo, so only you can prove the pass is yours."
+    },
+    "organizer": {
+      "role": "Seller / organizer",
+      "tag": "Gets the money",
+      "sees": [
+        "In the dashboard: pass ···· cd8c, 0.016 ZEC received, status",
+        "In their own wallet: the payment time and the ZPASS1 memo",
+        "Donor messages on streams, and the wallet's outgoing payments"
+      ],
+      "notSees": [
+        "The buyer's name, email or phone: ZPass has no such fields",
+        "The address the buyer paid from",
+        "The pass private key"
+      ],
+      "why": "The money lands in the seller's own shielded wallet. A shielded note tells the receiver the amount, memo and time, never the sender."
+    },
+    "service": {
+      "role": "ZPass server",
+      "tag": "Watch-only",
+      "sees": [
+        "The seller's viewing key (UFVK): incoming and outgoing payments of that wallet",
+        "Each order: one-time address, price in tenge and ZEC, rate, pass public key, txid, block and time",
+        "Check-ins, course sessions and membership entries, by pass key"
+      ],
+      "notSees": [
+        "The pass private key, or backup and gift links: the part after # never reaches the server",
+        "The address the buyer paid from",
+        "A spending key: it cannot move money",
+        "Names, emails, phones; there are no analytics or trackers"
+      ],
+      "why": "To mark an order paid, the server must see the payment arrive. A viewing key can read the wallet but not spend from it, so funds never pass through ZPass."
+    },
+    "checker": {
+      "role": "Door checker",
+      "tag": "Scans at the entrance",
+      "sees": [
+        "A result on screen: valid, already used or wrong event",
+        "The pass number of the person in front of them: ···· cd8c"
+      ],
+      "notSees": [
+        "The person's name or wallet",
+        "The payment, its amount or the key",
+        "Other guests' passes"
+      ],
+      "why": "The door page shows a fresh QR challenge. The guest's browser signs it with the pass key and the server checks the signature. Each pass checks in once."
+    },
+    "public": {
+      "role": "The public",
+      "tag": "Fundraiser pages",
+      "sees": [
+        "The fundraiser feed: amount, day and pass number, like 0.05 ZEC · 18 Dec · ···· cd8c",
+        "Spends the organizer attached: amount, day, short txid and a label",
+        "Offer pages: title, price, date and venue"
+      ],
+      "notSees": [
+        "Who donated",
+        "Exact times, addresses or transaction ids of donations",
+        "Who received a spend"
+      ],
+      "why": "The feed lets each donor find their own donation by pass number, and lets anyone check the total. Nothing else is published."
+    },
+    "chain": {
+      "role": "Blockchain and network",
+      "tag": "Zcash testnet",
+      "sees": [
+        "That a shielded transaction happened, its block and the network fee",
+        "The light-wallet server our node uses (testnet.zec.rocks) sees our server fetching blocks, not your browser"
+      ],
+      "notSees": [
+        "Sender, receiver, amount and memo: they are encrypted",
+        "That the payment was for ZPass"
+      ],
+      "why": "Payments go through the Zcash shielded pool. Only someone with the matching viewing key can decrypt a note."
+    },
+    "telegram": {
+      "role": "Telegram",
+      "tag": "Only if you use the bot",
+      "sees": [
+        "Your Telegram account and your messages to the bot",
+        "Which paid chat you join"
+      ],
+      "notSees": [
+        "The pass key: your browser signs the join request",
+        "Your wallet or your payment"
+      ],
+      "why": "The bot ties one pass to one Telegram account so it can let you into the chat. ZPass stores that link: Telegram id and pass number."
+    }
+  },
+  "flowTitle": "One purchase, step by step",
+  "flowLead": "What happens between opening the buy page and walking through the door, and who learns what at each step.",
+  "learns": "Who learns what",
+  "flow": {
+    "key": {
+      "chip": "Key in browser",
+      "title": "Your browser makes a key",
+      "body": "The buy page creates an Ed25519 key pair. The private half is saved in IndexedDB on your device.",
+      "learns": [
+        { "who": "ZPass server", "what": "the public key and which offer it is for" },
+        { "who": "Everyone else", "what": "nothing yet" }
+      ]
+    },
+    "request": {
+      "chip": "ZIP-321 QR",
+      "title": "A payment request",
+      "body": "The server asks the seller's wallet for a fresh address and builds a ZIP-321 link and QR: address, amount and the memo ZPASS1:<pubkey>.",
+      "learns": [
+        { "who": "Buyer", "what": "a one-time address and 0.016 ZEC to pay" },
+        { "who": "ZPass server", "what": "which address belongs to which order" }
+      ]
+    },
+    "pay": {
+      "chip": "Shielded payment",
+      "title": "A shielded payment",
+      "body": "Your wallet sends ZEC straight to the seller's address. The memo travels inside the encrypted note.",
+      "learns": [
+        { "who": "Blockchain", "what": "a shielded transaction, nothing readable" },
+        { "who": "Seller", "what": "the money, in their own wallet" }
+      ]
+    },
+    "sync": {
+      "chip": "Watch-only sync",
+      "title": "The server sees it arrive",
+      "body": "A worker reads the seller's wallet with the viewing key and matches the payment by its receiving address. The memo only confirms the key.",
+      "learns": [
+        { "who": "ZPass server", "what": "amount, txid, block, time and whether the memo matched" },
+        { "who": "Seller", "what": "pass ···· cd8c paid 0.016 ZEC, in the dashboard" }
+      ]
+    },
+    "pass": {
+      "chip": "Pass ···· cd8c",
+      "title": "You get the pass",
+      "body": "Once confirmed, the order is paid and your browser shows the pass with its number and a backup link.",
+      "learns": [
+        { "who": "Buyer", "what": "the pass and a backup link (#k=…, never sent to the server)" },
+        { "who": "The public", "what": "for a fundraiser only: amount, day and pass number in the feed" }
+      ]
+    },
+    "check": {
+      "chip": "Signed check-in",
+      "title": "Check-in at the door",
+      "body": "The checker shows a QR challenge. Your browser signs ZPASS1|checkin|<challenge>|<offer>, and the server verifies the signature and marks the pass used.",
+      "learns": [
+        { "who": "Door checker", "what": "valid, pass ···· cd8c" },
+        { "who": "ZPass server", "what": "when this pass key checked in" }
+      ]
+    }
+  },
+  "limitsTitle": "Honest limits",
+  "limitsLead": "What this model does not protect against, today.",
+  "limits": {
+    "testnet": { "title": "Testnet only", "body": "ZPass runs on Zcash testnet. Its coins have no value. Do not send real ZEC." },
+    "link": { "title": "The server can link a pass to its history", "body": "It keeps the pass public key next to its order, payment and check-ins. That does not say who you are, but it ties those events together." },
+    "telegram": { "title": "Telegram ties a pass to an account", "body": "If you join a chat through the bot, the server knows which Telegram account holds which pass, and Telegram knows you joined." },
+    "backup": { "title": "A backup link is the pass itself", "body": "Whoever has the backup or gift link holds the pass. Keep it like cash: it cannot be revoked." },
+    "feed": { "title": "Fundraiser feeds are public", "body": "Anyone sees the amount, day and pass number of each donation. If you share your pass number, people can find your donation." },
+    "ufvk": { "title": "The server stores the seller's viewing key", "body": "It can read every incoming and outgoing payment of that wallet. A server breach would expose that history, though not the funds." },
+    "retention": { "title": "Nothing is deleted automatically yet", "body": "Records stay until the team wipes the demo database. You can ask us to delete data sooner." }
+  },
+  "linksTitle": "Read more",
+  "links": {
+    "privacy": { "title": "Privacy policy", "body": "Everything the server stores, cookies, logs and third parties." },
+    "terms": { "title": "Terms of use", "body": "Testnet, non-custodial payments and who is responsible for what." },
+    "github": { "title": "Source code on GitHub", "body": "Check every claim on this page in the code, or run your own server." }
+  },
+  "landingMore": "More on who sees what"
+}
