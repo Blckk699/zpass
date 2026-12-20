@@ -14,7 +14,7 @@ export default async function NewFundraiserPage() {
   const org = await getOrganizer();
   if (!org) {
     return (
-      <main>
+      <main className="zp-panel zp-center">
         <EmptyState
           title={t("newTitle")}
           body={t("loggedOut")}

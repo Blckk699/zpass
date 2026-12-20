@@ -257,7 +257,7 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-6 lg:col-span-4 lg:col-start-8">
+          <div className="zp-panel zp-panel--side min-w-0 lg:col-span-5 lg:col-start-8">
             <section className="flex flex-col gap-4" aria-label={t("sendExactly")}>
               <div className="flex flex-col">
                 <span className="text-label text-text-muted">{t("sendExactly")}</span>
@@ -306,7 +306,7 @@ export function PayScreen({ initial, when }: { initial: PayView; when?: string |
   return (
     <main className="zp-container pt-6 pb-16 lg:pt-12">
       <div className="zp-cols">
-        <div className="flex min-w-0 flex-col gap-8 lg:col-span-5">
+        <div className="flex min-w-0 flex-col gap-8 lg:col-span-6 lg:col-start-4">
           {heading}
 
           {phase === "seen" && (

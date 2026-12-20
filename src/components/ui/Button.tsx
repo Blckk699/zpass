@@ -1,10 +1,11 @@
-// README "Button": primary (ink fill, one per screen), default (tonal), text (underlined). No outlines, no icons inside.
+// Button: primary (gold in v3; ink inside a gold block), default (tonal), text (underlined), ink (the second
+// strong action next to a gold one). No outlines, no icons inside.
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "./cx";
 import { Spinner } from "./Spinner";
 
-export type ButtonVariant = "primary" | "default" | "text";
+export type ButtonVariant = "primary" | "default" | "text" | "ink";
 export type ButtonSize = "sm" | "md" | "lg";
 
 type Common = {
@@ -23,6 +24,7 @@ export function buttonClass({ variant = "default", size = "md", block, className
     "zp-btn",
     variant === "primary" && "zp-btn--primary",
     variant === "text" && "zp-btn--text",
+    variant === "ink" && "zp-btn--ink",
     size === "lg" && "zp-btn--lg",
     size === "sm" && "zp-btn--sm",
     block && "zp-btn--block",
