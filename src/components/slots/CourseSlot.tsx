@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Note } from "@/components/ui/Note";
 import { BuyCourseButton } from "@/app/course/_components/BuyCourseButton";
 import { OpenCourseButton } from "@/app/course/_components/OpenCourseButton";
+import { GiftBuyButton } from "@/app/gift/_components/GiftBuyButton";
 import type { OfferPublic } from "./types";
 
 export async function CourseSlot({ offer }: { offer: OfferPublic }) {
@@ -25,6 +26,7 @@ export async function CourseSlot({ offer }: { offer: OfferPublic }) {
   return (
     <div className="flex flex-col gap-4">
       <BuyCourseButton offerId={offer.id} offerTitle={offer.title} label={t("slot.buy")} />
+      <GiftBuyButton offerId={offer.id} offerTitle={offer.title} />
       <div className="flex flex-col gap-1">
         <Note>{t("slot.havePass")}</Note>
         <OpenCourseButton offerId={offer.id} />

@@ -8,6 +8,7 @@ import { QUOTE_TTL_MS, quoteZat } from "./payment";
 import { hasPaidOrder, memberCount } from "./membership";
 import { buildZip321, encodeMemo, fingerprint, isTransparent, zatToZec } from "./protocol";
 import { getKztPerZec } from "./rates";
+import { sanitizeDonorMessage } from "./stream-message";
 import { Zecd } from "./zecd";
 
 const PUBKEY_HEX = /^[0-9a-f]{64}$/;
@@ -19,6 +20,7 @@ export type OrderErrorCode =
   | "bad_request"
   | "bad_pubkey"
   | "bad_amount"
+  | "bad_message"
   | "unknown_offer"
   | "sold_out"
   | "rate_unavailable"
@@ -45,6 +47,8 @@ export interface CreateOrderInput {
   offerId: string;
   pubkey: string;
   amountKzt?: number;
+  /** Stream donations (#36) only: donor message, carried in the memo after the ZPASS1 line. */
+  message?: string;
 }
 
 export interface CreatedOrder {
@@ -60,12 +64,15 @@ export interface CreatedOrder {
   offerTitle: string;
 }
 
-/** ZIP-321 URI for an order (spec §6.2): amount, ZPASS1 memo, offer title as message. */
-export function orderUri(o: { address: string; quoteZat: number; pubkey: string }, offerTitle: string): string {
+/** ZIP-321 URI for an order (spec §6.2): amount, ZPASS1 memo (+ donor message for streams, #36), offer title as message. */
+export function orderUri(
+  o: { address: string; quoteZat: number; pubkey: string; donorMessage?: string | null },
+  offerTitle: string,
+): string {
   return buildZip321({
     address: o.address,
     amountZat: BigInt(o.quoteZat),
-    memo: encodeMemo(o.pubkey),
+    memo: encodeMemo(o.pubkey, o.donorMessage),
     message: offerTitle,
   });
 }
@@ -110,6 +117,14 @@ export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {})
     amountKzt = offer.priceKzt;
   }
 
+  let donorMessage: string | null = null;
+  if (input.message !== undefined && input.message !== null && input.message !== "") {
+    if (!offer.overlayToken) throw new OrderError("bad_message", 400, "messages are only for stream donations");
+    const m = sanitizeDonorMessage(input.message);
+    if (!m.ok) throw new OrderError("bad_message", 400, m.error);
+    donorMessage = m.message;
+  }
+
   if (offer.type === "event" && offer.capacity != null) {
     // Memberships (#41): capacity counts members; a renewal (same pubkey, already paid once) is always allowed.
     const full = offer.validityDays
@@ -147,6 +162,7 @@ export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {})
       quoteExpiresAt: expiresAt,
       amountKzt,
       status: "awaiting",
+      donorMessage,
       createdAt: now,
     })
     .run();
@@ -158,7 +174,7 @@ export async function createOrder(input: CreateOrderInput, deps: OrderDeps = {})
     rateKzt,
     quoteZat: qZat,
     quoteZec: zatToZec(qZat),
-    uri: orderUri({ address, quoteZat: qZat, pubkey }, offer.title),
+    uri: orderUri({ address, quoteZat: qZat, pubkey, donorMessage }, offer.title),
     expiresAt,
     offerTitle: offer.title,
   };

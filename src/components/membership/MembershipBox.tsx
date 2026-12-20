@@ -60,33 +60,37 @@ export function MembershipBox({ orderId, pass, status }: { orderId: string; pass
   }
 
   const until = view.validUntil != null ? formatValidUntil(view.validUntil, locale) : null;
+  // v3: an active membership is the gold block (the thing you hold), an expired one the ink block with a gold Renew.
   return (
-    <section className="zp-sec" aria-labelledby="membership-title">
-      <h2 id="membership-title">{t("title")}</h2>
+    <section
+      className={`zp-block ${view.active || !until ? "zp-block--accent" : "zp-block--ink"} gap-5`}
+      aria-labelledby="membership-title"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="membership-title" className="text-label">{t("title")}</h2>
+        {until && <Status kind={view.active ? "paid" : "expired"}>{view.active ? t("active") : t("expired")}</Status>}
+      </div>
       {until ? (
-        <dl className="zp-kv zp-kv--split">
-          <dt>{view.active ? t("validUntil") : t("expiredOn")}</dt>
-          <dd>
-            <span className="mr-3">{until}</span>
-            <span className="mr-3 text-body-sm text-text-muted">{t("payments", { count: view.payments })}</span>
-            <Status kind={view.active ? "paid" : "expired"}>{view.active ? t("active") : t("expired")}</Status>
-          </dd>
-        </dl>
+        <div className="flex flex-col gap-1">
+          <p className="text-body-sm text-text-muted">{view.active ? t("validUntil") : t("expiredOn")}</p>
+          <p className="text-display-md">{until}</p>
+          <p className="text-body-sm text-text-muted">{t("payments", { count: view.payments })}</p>
+        </div>
       ) : (
-        <p className="text-text-muted">{t("pending")}</p>
+        <p className="text-body">{t("pending")}</p>
       )}
       {view.payments > 0 && (
-      <div className="flex flex-col gap-2">
-        <Button variant={view.active ? "default" : "primary"} size="lg" loading={busy} onClick={renew} className="self-start">
-          {t("renew", { days: view.validityDays })}
-        </Button>
-        <p className="zp-measure text-body-sm text-text-muted">{t("renewHint")}</p>
-        {err && (
-          <p role="alert" className="text-body-sm text-danger">
-            {t("renewError")}
-          </p>
-        )}
-      </div>
+        <div className="flex flex-col gap-2">
+          <Button variant="primary" size="lg" loading={busy} onClick={renew} className="self-start">
+            {t("renew", { days: view.validityDays })}
+          </Button>
+          <p className="text-body-sm text-text-muted">{t("renewHint")}</p>
+          {err && (
+            <p role="alert" className="text-body-sm text-danger">
+              {t("renewError")}
+            </p>
+          )}
+        </div>
       )}
     </section>
   );

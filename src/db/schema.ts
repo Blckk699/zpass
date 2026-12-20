@@ -39,6 +39,9 @@ export const offers = sqliteTable("offers", {
   checkerToken: text("checker_token"), // events only: secret for /check/<offerId>#t=…
   minConf: integer("min_conf").notNull().default(1),
   validityDays: integer("validity_days"), // memberships (#41): a paid pass is valid this many days; null = one-off
+  // Stream donations (#36): a fundraiser with an overlay token is a streamer page. Secret: the OBS alert overlay URL
+  // /overlay/<token> is held by the organizer only; never return it from public APIs.
+  overlayToken: text("overlay_token").unique(),
   createdAt: integer("created_at").notNull(),
 });
 
@@ -63,6 +66,9 @@ export const orders = sqliteTable("orders", {
   memoPubkeyMatch: integer("memo_pubkey_match", { mode: "boolean" }), // null = no ZPass memo seen
   firstSeenAt: integer("first_seen_at"),
   paidAt: integer("paid_at"),
+  // Stream donations (#36): the donor's message, also carried in the memo after the ZPASS1 line.
+  donorMessage: text("donor_message"),
+  donorMessageHidden: integer("donor_message_hidden", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at").notNull(),
 });
 

@@ -24,6 +24,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   if (k) redirect(`/api/session?k=${encodeURIComponent(k)}`);
 
   const t = await getTranslations("dashboard");
+  const tStream = await getTranslations("stream"); // #36: one link to /dashboard/streams
   const ts = await getTranslations("common.status");
   const tm = await getTranslations("membership");
   const org = await getOrganizer();

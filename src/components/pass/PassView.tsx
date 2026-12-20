@@ -10,6 +10,7 @@ import { getPass, type StoredPass } from "@/lib/pass-store";
 import { formatKzt } from "@/components/shell/format";
 import { MembershipBox } from "@/components/membership/MembershipBox";
 import { BackupLinkBox } from "./BackupLinkBox";
+import { GiftPassNote } from "@/app/gift/_components/GiftPayPanel";
 import { PassCard } from "./PassCard";
 import { RestoreForm } from "./RestoreForm";
 import { StatusBadge, type PassStatus } from "./StatusBadge";
@@ -139,6 +140,7 @@ export function PassView({ orderId, meta }: { orderId: string; meta: PassMeta | 
         </section>
       )}
 
+      {pass.gift && <GiftPassNote orderId={orderId} />}
       <BackupLinkBox pass={pass} />
 
       {paid && order && (

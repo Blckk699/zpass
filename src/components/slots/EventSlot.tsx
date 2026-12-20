@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { seatsLeft } from "@/app/check/_lib/events";
 import { MembershipNote } from "@/components/membership/MembershipNote";
 import { BuyButton } from "./BuyButton";
+import { GiftBuyButton } from "@/app/gift/_components/GiftBuyButton";
 import type { OfferPublic } from "./types";
 
 // Ticket #6 (README Offer-Event, Offer-Event-SoldOut): seats left as one quiet line (no bar), one buy button.
@@ -32,6 +33,7 @@ export async function EventSlot({ offer }: { offer: OfferPublic }) {
         </p>
       )}
       <BuyButton offerId={offer.id} label={t("slot.buy")} />
+      <GiftBuyButton offerId={offer.id} offerTitle={offer.title} />
     </div>
   );
 }
