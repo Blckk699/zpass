@@ -1,0 +1,42 @@
+/* /pay and /p: the two-column buyer layout (desktop fits one 1440×900 viewport) and the copy-field rows.
+   Stacks on phones. Uses only existing tokens. */
+@layer components {
+  .zp-buy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  @media (min-width: 64rem) {
+    .zp-buy { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 56px; }
+    .zp-buy__side { position: sticky; top: var(--space-6); }
+  }
+  .zp-buy__main { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+  .zp-buy__side { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+  .zp-buy__head { display: flex; flex-direction: column; gap: var(--space-2); }
+  .zp-buy__head h1 { animation: zp-buy-in 360ms var(--zp-ease) both; }
+
+  /* Copy fields: label over a mono value, one copy button at the right. */
+  .zp-fields { display: flex; flex-direction: column; border-radius: var(--zp-r-lg); background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
+  .zp-field-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 8px 8px 8px var(--space-4); }
+  .zp-field-row + .zp-field-row { border-top: 1px solid var(--line); }
+  .zp-field-row__text { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+  .zp-field-row__label { font: 500 12px/16px var(--zp-sans); color: var(--text-muted); }
+  .zp-field-row__label em { font-style: normal; color: var(--warning); }
+  .zp-field-row__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/20px var(--zp-mono); }
+  .zp-copybtn { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: var(--control-sm); padding: 6px 12px; border: 0; border-radius: 999px; background: var(--surface); color: var(--text); font: 500 13px/18px var(--zp-sans); cursor: pointer; transition: background var(--dur-fast) var(--zp-ease), color var(--dur-fast) var(--zp-ease); }
+  .zp-copybtn:hover { background: var(--surface-strong); }
+  .zp-copybtn.is-done { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+
+  /* Phones: QR behind a disclosure. */
+  .zp-qrfold > summary { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-md); border-radius: var(--zp-r-md); font: 500 15px/22px var(--zp-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+  .zp-qrfold > summary::-webkit-details-marker { display: none; }
+  .zp-qrfold[open] > summary .zp-ico { transform: rotate(180deg); }
+  .zp-qrfold__body { display: flex; justify-content: center; padding: var(--space-4) 0 var(--space-2); }
+
+  /* "What next" list after payment. */
+  .zp-next { display: flex; flex-direction: column; gap: var(--space-3); counter-reset: zp-next; }
+  .zp-next li { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .zp-next li::before { counter-increment: zp-next; content: counter(zp-next); display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font: 800 13px/1 var(--zp-display); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zp-copybtn.is-done .zp-ico { animation: zp-buy-pop 300ms cubic-bezier(0.34, 1.7, 0.64, 1); }
+  }
+}
+@keyframes zp-buy-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes zp-buy-pop { from { transform: scale(0.4); } }

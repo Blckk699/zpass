@@ -24,5 +24,6 @@
     "paid": "Paid",
     "underpaid": "Underpaid",
     "used": "Used at the door"
-  }
+  },
+  "descriptor": "ZPass — private payments and passes on Zcash, no name, no sign-up"
 }

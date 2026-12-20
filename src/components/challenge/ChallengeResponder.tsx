@@ -320,7 +320,11 @@ function Signal({ tone, children }: { tone: "admit" | "deny"; children: ReactNod
         </Link>
         <span aria-hidden>{locale === "kk" ? "KZ" : locale.toUpperCase()}</span>
       </div>
-      <div className="mx-auto flex w-full max-w-[440px] flex-col gap-6" role="alert">
+      {/* Desktop: the vignette left, verdict and action right, so it reads at a glance in one screen. */}
+      <div
+        className="mx-auto flex w-full max-w-[440px] flex-col gap-6 lg:my-auto lg:grid lg:max-w-[1040px] lg:grid-cols-2 lg:items-center lg:gap-x-16 lg:[&>*:first-child]:row-span-4 lg:[&>*:first-child]:justify-self-center lg:[&>*:not(:first-child)]:col-start-2"
+        role="alert"
+      >
         {children}
       </div>
     </main>

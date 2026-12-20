@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Golos_Text, JetBrains_Mono, Onest } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Header } from "@/components/shell/Header";
 import { Footer } from "@/components/shell/Footer";
 import "./globals.css";
@@ -24,14 +24,18 @@ const SITE = process.env.ZPASS_PUBLIC_URL || "https://zpass.systm.kz";
 
 // Icons and the share image come from the file conventions next to this file (icon.svg, apple-icon.tsx,
 // opengraph-image.tsx).
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
-  title: { default: "ZPass · pay with no name, no sign-up", template: "%s · ZPass" },
-  description: DESCRIPTION,
-  applicationName: "ZPass",
-  openGraph: { type: "website", siteName: "ZPass", title: "ZPass · pay with no name, no sign-up", description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: "ZPass · pay with no name, no sign-up", description: DESCRIPTION },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("common");
+  const title = t("descriptor");
+  return {
+    metadataBase: new URL(SITE),
+    title: { default: title, template: "%s · ZPass" },
+    description: DESCRIPTION,
+    applicationName: "ZPass",
+    openGraph: { type: "website", siteName: "ZPass", title, description: DESCRIPTION },
+    twitter: { card: "summary_large_image", title, description: DESCRIPTION },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

@@ -84,7 +84,7 @@ export default async function Home() {
   return (
     <main className="flex flex-col gap-24 pb-4 lg:gap-36">
       <div className="mx-auto w-full max-w-[1440px] px-2 md:px-4">
-        <section className="zp-block zp-block--accent zp-hero" aria-labelledby="hero-h">
+        <section className="zp-block zp-block--accent zp-hero zp-ringsbg" aria-labelledby="hero-h">
           <Hero
             headline={{
               id: "hero-h",
@@ -142,8 +142,8 @@ export default async function Home() {
         </ol>
       </section>
 
-      <section className="zp-container" aria-labelledby="for">
-        <div className="zp-block zp-block--ink relative gap-10 overflow-hidden">
+      <section className="zp-container -my-4 lg:-my-10" aria-labelledby="for">
+        <div className="zp-block zp-block--ink zp-ringsbg zp-ringsbg--top relative gap-10 overflow-hidden">
           <span className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(244,183,40,0.18),transparent)]" aria-hidden />
           <div className="relative flex flex-col gap-3">
             <h2 id="for" className="text-display-md lg:text-display-lg scroll-mt-6">{t("forTitle")}</h2>
@@ -214,8 +214,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="zp-container" aria-labelledby="vs">
-        <div className="zp-block zp-block--ink gap-10">
+      <section className="zp-container -my-4 lg:-my-10" aria-labelledby="vs">
+        <div className="zp-block zp-block--ink zp-ringsbg zp-ringsbg--left gap-10">
           <div className="flex flex-col gap-3">
             <h2 id="vs" className="text-display-md lg:text-display-lg scroll-mt-6">{t("vsTitle")}</h2>
             <p className="text-body-lg zp-measure text-text-muted">{t("vsLead")}</p>
@@ -244,7 +244,7 @@ export default async function Home() {
       </section>
 
       <section className="zp-container" aria-labelledby="who">
-        <div className="zp-block zp-whoblock gap-10">
+        <div className="zp-block zp-whoblock zp-ringsbg zp-ringsbg--top gap-10">
           <div className="flex items-start gap-4">
             <span className="mt-1 grid size-12 shrink-0 place-items-center rounded-2xl bg-[#0E5B3C] text-[#F4B728] max-sm:hidden" aria-hidden>
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -290,7 +290,7 @@ export default async function Home() {
         </ul>
       </section>
 
-      <section className="zp-container flex flex-col gap-8" aria-labelledby="faq">
+      <section className="zp-container -mt-4 flex flex-col gap-8 lg:-mt-10" aria-labelledby="faq">
         <h2 id="faq" className="text-display-md lg:text-display-lg scroll-mt-6">{t("faqTitle")}</h2>
         <div className="flex flex-col">
           {FAQ.map((k) => (
@@ -307,14 +307,14 @@ export default async function Home() {
 
       <section className="zp-container -mt-6 -mb-6 lg:-mt-12 lg:-mb-8" aria-label={t("tryDemo")}>
         <div className="zp-split">
-          <div className="zp-block zp-block--accent gap-6 lg:min-h-[280px]">
+          <div className="zp-block zp-block--accent zp-ringsbg zp-ringsbg--top gap-6 lg:min-h-[280px]">
             <div className="flex flex-col gap-3">
               <h2 className="text-display-md lg:text-display-lg">{t("cta.buyerTitle")}</h2>
               <p className="text-body-lg max-w-[26em]">{t("cta.buyerBody")}</p>
             </div>
             <ButtonLink href="/o/demo-meetup" variant="primary" size="lg" className="mt-auto self-start max-sm:w-full">{t("cta.buyerButton")}</ButtonLink>
           </div>
-          <div className="zp-block zp-block--ink gap-6 lg:min-h-[280px]">
+          <div className="zp-block zp-block--ink zp-ringsbg zp-ringsbg--top gap-6 lg:min-h-[280px]">
             <div className="flex flex-col gap-3">
               <h2 className="text-display-md lg:text-display-lg">{t("cta.orgTitle")}</h2>
               <p className="text-body-lg max-w-[26em] text-text-muted">{t("cta.orgBody")}</p>
